@@ -36,7 +36,10 @@
             jwProjectSubDatasBindingSource = new BindingSource(components);
             button1 = new AntdUI.Button();
             button2 = new AntdUI.Button();
-            button3 = new AntdUI.Button();
+            panel1 = new Panel();
+            panel2 = new Panel();
+            panel1.Dock = DockStyle.Top;
+            panel2.Dock = DockStyle.Fill;
             panel1.SuspendLayout();
             panel2.SuspendLayout();
             ((System.ComponentModel.ISupportInitialize)jwProjectMainDataBindingSource).BeginInit();
@@ -44,20 +47,13 @@
             ((System.ComponentModel.ISupportInitialize)jwProjectSubDatasBindingSource).BeginInit();
             SuspendLayout();
             // 
-            // uiLine1
-            // 
-            uiLine1.Size = new Size(1422, 29);
-            // 
             // panel1
             // 
-            panel1.Controls.Add(button3);
             panel1.Controls.Add(button2);
             panel1.Controls.Add(button1);
             panel1.Size = new Size(1422, 43);
-            panel1.Controls.SetChildIndex(uiButton1, 0);
             panel1.Controls.SetChildIndex(button1, 0);
             panel1.Controls.SetChildIndex(button2, 0);
-            panel1.Controls.SetChildIndex(button3, 0);
             // 
             // panel2
             // 
@@ -129,22 +125,12 @@
             button2.Type = AntdUI.TTypeMini.Primary;
             button2.Click += button2_Click;
             // 
-            // button3
-            // 
-            button3.IconSvg = "BgColorsOutlined";
-            button3.Location = new Point(485, 4);
-            button3.Name = "button3";
-            button3.Size = new Size(188, 34);
-            button3.TabIndex = 3;
-            button3.Text = "識別色確認";
-            button3.Type = AntdUI.TTypeMini.Primary;
-            button3.Visible = false;
-            button3.Click += button3_Click;
-            // 
             // NewProjectMainPage
             // 
             AutoScaleMode = AutoScaleMode.None;
             ClientSize = new Size(1422, 865);
+            Controls.Add(panel2);
+            Controls.Add(panel1);
             Name = "NewProjectMainPage";
             Text = "工事一覧";
             FormClosed += NewProjectMainPage_FormClosed;
@@ -166,6 +152,7 @@
         private AntdUI.Button button1;
         private AntdUI.Button button2;
         private AntdUI.Table table1;
-        private AntdUI.Button button3;
+        private Panel panel1;
+        private Panel panel2;
     }
 }

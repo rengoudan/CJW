@@ -76,9 +76,6 @@ namespace RGBJWMain.Pages
             base.InitData();
             _k = DeviceDpi / 96f;
             // 旧い表示（BasePage の見出し・保存ボタン・表）は使わない
-            uiLine1.Visible = false;
-            panel1.Visible = false;
-            panel2.Visible = false;
             BuildPage();
             VisibleChanged += async (s, e) => { if (Visible) await ReloadAsync(); };
         }

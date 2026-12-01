@@ -41,15 +41,5 @@ namespace RGBJWMain.Pages
             //this.dbContext = null;
         }
 
-        private void uiButton1_Click(object sender, EventArgs e)
-        {
-            this.dbContext?.SaveChanges();
-        }
-
-        public void WarningMsg(string msg)
-        {
-            AntdUI.Message.warn(Form.ActiveForm ?? FindForm(), msg, Font);
-        }
-
     }
 }

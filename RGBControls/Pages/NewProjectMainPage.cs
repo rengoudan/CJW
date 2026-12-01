@@ -186,43 +186,6 @@ namespace RGBControls.Pages
         /// 2026年11月22日「識別色確認」：原来只是读取文件（早期的测试代码，读完什么也不显示）。
         /// 改为打开「色分布の確認」（参照のみ）。工事を選択していれば、その顧客の保存済みの色設定と照合する。
         /// </summary>
-        private async void button3_Click(object sender, EventArgs e)
-        {
-            using var f = new OpenFileDialog { Filter = "Jw_cad 図面 (*.jww)|*.jww", Title = "色分布を確認する図面を選択" };
-            if (f.ShowDialog() != DialogResult.OK) return;
-
-            var assignments = new List<ColorPreviewForm.Assignment>();
-            JwProjectMainData? main = projectmaintable.SelectedIndex > 0
-                ? projectmaintable[projectmaintable.SelectedIndex - 1].record as JwProjectMainData : null;
-            try
-            {
-                if (main?.JwCustomerDataId != null)
-                {
-                    long cid = main.JwCustomerDataId.Value;
-                    var c = await jwqitaService.FindCustDesignConstData(t => t.JwCustomerDataId == cid);
-                    if (c != null)
-                    {
-                        assignments.Add(new("梁輪郭線", c.BeamParseColorNumber));
-                        assignments.Add(new("梁符号の文字", c.BeamSymbolTextColorNumber));
-                        assignments.Add(new("柱", c.BeamPillarParseColor));
-                        assignments.Add(new("継手記号", c.BeamSplitParseColor));
-                        assignments.Add(new("下階柱記号", c.DownPillarColorNumber));
-                        assignments.Add(new("ブレース", c.LianjieColorNumber));
-                    }
-                }
-
-                JwwColorStats stats = null!;
-                await Progress(async () => stats = await Task.Run(() => JwwColorStats.Read(f.FileName)));
-                string title = main != null ? $"{Path.GetFileName(f.FileName)}（{main.ProjectName} の顧客設定と照合）" : Path.GetFileName(f.FileName);
-                using var dlg = new ColorPreviewForm(stats, title, assignments, allowAssign: false);
-                dlg.ShowDialog(this);
-            }
-            catch (Exception ex)
-            {
-                RGBControls.Errors.ErrorReporter.Report(ex, "図面を読み込めませんでした。");
-            }
-        }
-
         #endregion
 
         #region data event
