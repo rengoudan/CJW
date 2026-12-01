@@ -62,7 +62,7 @@ namespace RGBJWMain.Pages
             root.RowStyles.Add(new RowStyle(SizeType.Absolute, S(58)));   // 見出し＋操作（操作が折り返すとき BuildHeader で高さを増やす）
             root.RowStyles.Add(new RowStyle(SizeType.Absolute, S(104)));  // 数字カード
             root.RowStyles.Add(new RowStyle(SizeType.Percent, 100));      // 対応が必要なもの／最近の工事
-            root.RowStyles.Add(new RowStyle(SizeType.Absolute, S(150)));  // 作業の流れ／準備状況
+            root.RowStyles.Add(new RowStyle(SizeType.Absolute, S(240)));  // 機能カード／準備状況
             root.Controls.Add(BuildHeader(), 0, 0);
             root.Controls.Add(BuildKpis(), 0, 1);
             root.Controls.Add(BuildLists(), 0, 2);
@@ -214,42 +214,43 @@ namespace RGBJWMain.Pages
 
         // ───────── 作業の流れ／準備状況 ─────────
 
+        /// <summary>機能の入口カード（押すと画面を開く）。</summary>
+        private Control ModuleCard(WorkbenchNav nav, string title, string hint)
+        {
+            var box = new Panel { Size = new Size(S(230), S(96)), Margin = new Padding(0, 0, S(10), S(10)), BackColor = Color.FromArgb(240, 246, 255), Cursor = Cursors.Hand };
+            var t = new WLabel { Text = title, AutoSize = false, Dock = DockStyle.Top, Height = S(34), TextAlign = ContentAlignment.MiddleLeft, ForeColor = Blue, Font = new Font("Microsoft Sans Serif", 11f, FontStyle.Bold), Padding = new Padding(S(10), 0, 0, 0), Cursor = Cursors.Hand };
+            var h = new WLabel { Text = hint, AutoSize = false, Dock = DockStyle.Fill, TextAlign = ContentAlignment.TopLeft, ForeColor = Muted, Font = new Font("Microsoft Sans Serif", 9f), Padding = new Padding(S(10), 0, S(8), 0), Cursor = Cursors.Hand };
+            box.Controls.Add(h);
+            box.Controls.Add(t);
+            foreach (Control c in new Control[] { box, t, h }) c.Click += (s, e) => _host!.ShowNav(nav);
+            return box;
+        }
+
+        /// <summary>ホームの画面を読み直す（画面を開いたときに呼ばれる）。</summary>
+        public Task RefreshHomeAsync() => ReloadHomeAsync();
+
         private Control BuildBottom()
         {
             var grid = new TableLayoutPanel { Dock = DockStyle.Fill, ColumnCount = 2, RowCount = 1, Margin = new Padding(0) };
             grid.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 62));
             grid.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 38));
 
-            var flowCard = Card(new Padding(0, 0, S(6), 0));
-            flowCard.Padding = new Padding(1);
-            // 5 つの手順を幅いっぱいに等分（間に矢印）
-            var steps = new TableLayoutPanel { Dock = DockStyle.Fill, ColumnCount = 9, RowCount = 1, Padding = new Padding(S(10), S(4), S(10), S(12)) };
-            for (int c = 0; c < 9; c++)
-                steps.ColumnStyles.Add(c % 2 == 0 ? new ColumnStyle(SizeType.Percent, 20) : new ColumnStyle(SizeType.Absolute, S(26)));
-            (string Text, string Hint, Func<Task> Run)[] defs =
+            // 機能の入口（カード）。押すと画面を開く（AntdUI demo の Overview と同じ、タブは使わない）
+            var modules = Card(new Padding(0, 0, S(6), 0));
+            modules.Padding = new Padding(1);
+            var cards = new FlowLayoutPanel { Dock = DockStyle.Fill, WrapContents = true, AutoScroll = true, Padding = new Padding(S(10), S(34), S(10), S(8)), BackColor = Color.White };
+            (WorkbenchNav Nav, string Title, string Hint)[] mods =
             {
-                ("① 顧客・解析設定", "顧客ごとの解析設定", () => { _host!.ShowNav(WorkbenchNav.Customers); return Task.CompletedTask; }),
-                ("② 工事登録", "工事名・顧客・階数", () => RunAsync(() => _host!.AddProjectAsync())),
-                ("③ 図面取り込み・解析", "階ごとの .jww", () => PickAndRunAsync("図面を取り込む工事を選択", id => _host!.ImportAsync(id), importable: true)),
-                ("④ 確認", "要確認の梁・工区", () => _host!.ShowProjectsAsync(NeedCheckMainIds(), "要確認の階がある工事")),
-                ("⑤ 出力", "CSV・Excel・施工図", () => PickAndRunAsync("一括出力する工事を選択", id => _host!.BatchExportAsync(id), parsedOnly: true)),
+                (WorkbenchNav.Customers, "顧客・解析設定", "顧客ごとの解析設定"),
+                (WorkbenchNav.Projects, "工事一覧", "工事の登録・図面の取り込み・出力"),
+                (WorkbenchNav.Budget, "予算管理", "工事ごとの予算の作成・Excel出力"),
+                (WorkbenchNav.BaseData, "データ管理", "材料・梁の鋼材・穴の設定"),
+                (WorkbenchNav.Logs, "ログ", "処理の記録とエラー"),
             };
-            for (int i = 0; i < defs.Length; i++)
-            {
-                var d = defs[i];
-                var box = new Panel { Dock = DockStyle.Fill, Margin = new Padding(0), BackColor = Color.FromArgb(240, 246, 255), Cursor = Cursors.Hand };
-                var t = new WLabel { Text = d.Text, AutoSize = false, Dock = DockStyle.Top, Height = S(36), TextAlign = ContentAlignment.BottomCenter, ForeColor = Blue, Font = new Font("Microsoft Sans Serif", 10.5f, FontStyle.Bold), Cursor = Cursors.Hand };
-                var h = new WLabel { Text = d.Hint, AutoSize = false, Dock = DockStyle.Fill, TextAlign = ContentAlignment.TopCenter, ForeColor = Muted, Font = new Font("Microsoft Sans Serif", 9f), Cursor = Cursors.Hand };
-                box.Controls.Add(h);
-                box.Controls.Add(t);
-                foreach (Control c in new Control[] { box, t, h }) c.Click += async (s, e) => await d.Run();
-                steps.Controls.Add(box, i * 2, 0);
-                if (i < defs.Length - 1)
-                    steps.Controls.Add(new WLabel { Text = "→", AutoSize = false, Dock = DockStyle.Fill, Margin = new Padding(0), TextAlign = ContentAlignment.MiddleCenter, ForeColor = Muted, Font = new Font("Microsoft Sans Serif", 13f) }, i * 2 + 1, 0);
-            }
-            flowCard.Controls.Add(steps);
-            flowCard.Controls.Add(SectionTitle("作業の流れ"));
-            grid.Controls.Add(flowCard, 0, 0);
+            foreach (var m in mods) cards.Controls.Add(ModuleCard(m.Nav, m.Title, m.Hint));
+            modules.Controls.Add(cards);
+            modules.Controls.Add(SectionTitle("機能"));
+            grid.Controls.Add(modules, 0, 0);
 
             var readyCard = Card(new Padding(S(6), 0, 0, 0));
             readyCard.Padding = new Padding(1);

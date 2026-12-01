@@ -11,18 +11,26 @@ using System.Windows.Forms;
 namespace RGBControls
 {
     /// <summary>
-    /// 2026年12月2日 外壳を AntdUI に統一。上部のメニュー（AntdUI.Menu）で切り替え、
-    /// 内容は AntdUI.Tabs（タブ見出しは非表示）に各ページを載せる。
-    /// SunnyUI の UITabControl / UINavBar の代わり（表示のみ。解析・出力には関与しない）。
+    /// 2026年12月3日 外壳を「顶部栏 + 内容 + 戻る」に変更。タブは使わず、ホームのカード入口から画面を開く。
+    /// 画面は初めて開くときに作り、以後は保持する（AntdUI demo の Overview と同じ考え方）。
+    /// 解析・出力の処理には関与しない。
     /// </summary>
-    public partial class MainForm : AntdUI.Window, IAppFrame
+    public partial class MainForm : AntdUI.Window, IWorkbenchHost
     {
-        private readonly List<AppPage> _pages = new();
-        private readonly List<AppPage> _navPages = new();
-        private readonly Dictionary<AppPage, AntdUI.MenuItem> _navItemByPage = new();
-        private readonly Dictionary<AntdUI.MenuItem, AppPage> _pageByNavItem = new();
-        private AppPage? selectedPage;
-        private bool _syncing;
+        private static readonly Dictionary<WorkbenchNav, string> Titles = new()
+        {
+            [WorkbenchNav.Projects] = "工事一覧",
+            [WorkbenchNav.Budget] = "予算管理",
+            [WorkbenchNav.Customers] = "顧客管理",
+            [WorkbenchNav.BaseData] = "データ管理",
+            [WorkbenchNav.Logs] = "ログ",
+        };
+
+        private readonly Dictionary<WorkbenchNav, Func<AppPage>> _factories = new();
+        private readonly Dictionary<WorkbenchNav, AppPage> _pages = new();
+        private EmptyPage? _home;
+        private AppPage? _current;
+        private const string AppTitle = "JW設計図の自動認識-予算を自動生成";
 
         public MainForm()
         {
@@ -31,16 +39,17 @@ namespace RGBControls
             RGBControls.Classes.AntdJapanese.Install(); // 2026年11月22日 AntdUI の組み込み文言（データなし・OK/キャンセル）を日本語に
             InitializeComponent();
             //InstallDatabaseButton(); // 2026年11月24日 データベース設定（MainForm.Database.cs）
-            int pageIndex = 1000;
 
-            // 2026年11月24日 ワークベンチ（ホーム）から工事一覧の操作を呼べるよう、工事一覧のページを先に作って渡す（MainForm.Workbench.cs）
-            _projectsPage = new NewProjectMainPage(this);
-            AddNavPage(new EmptyPage(this), ++pageIndex);
-            AddNavPage(_projectsPage, ++pageIndex);
-            AddNavPage(new JwBudgePage(), ++pageIndex);
-            AddNavPage(new JwCustomerPage(), ++pageIndex);
-            AddNavPage(new NewBaseDataPage(), ++pageIndex);
-            AddNavPage(new LogPage(), ++pageIndex);
+            _factories[WorkbenchNav.Projects] = () => ProjectsPage;
+            _factories[WorkbenchNav.Budget] = () => new JwBudgePage();
+            _factories[WorkbenchNav.Customers] = () => new JwCustomerPage();
+            _factories[WorkbenchNav.BaseData] = () => new NewBaseDataPage();
+            _factories[WorkbenchNav.Logs] = () => new LogPage();
+
+            // 2026年11月24日 ワークベンチ（ホーム）は EmptyPage。工事一覧はホームの操作から使うため MainForm が保持する（MainForm.Workbench.cs）
+            _home = new EmptyPage(this);
+            ShowNav(WorkbenchNav.Home);
+
             var config = AppConfigManager.Current;
             JwFileConsts.CsvHxJianju = config.Csv.Hxjianju;
             JwFileConsts.CsvHxNum = config.Csv.Hxnum;
@@ -51,8 +60,40 @@ namespace RGBControls
             JwFileConsts.CsvAllowDecimal = config.Csv.AllowDecimal; // 2026年12月1日
             JwFileConsts.ExcludeDegenerateRectangles = config.Parse.ExcludeDegenerateRectangles;
             RGBControls.Classes.HoleRuleConfig.ApplyFromConfig(); // 2026年12月1日 穴の由来ごとの上・中・下
+        }
 
-            if (_navPages.Count > 0) ShowPageAt(_pages.IndexOf(_navPages[0]));
+        /// <summary>画面を切り替える。Home はホーム（毎回読み直す）。</summary>
+        public void ShowNav(WorkbenchNav nav)
+        {
+            if (nav == WorkbenchNav.Home)
+            {
+                SetContent(_home!, AppTitle, isHome: true);
+                _ = _home!.RefreshHomeAsync();
+                return;
+            }
+            if (!_pages.TryGetValue(nav, out var page))
+            {
+                page = _factories[nav]();
+                _pages[nav] = page;
+            }
+            SetContent(page, AppTitle + "　／　" + Titles[nav], isHome: false);
+        }
+
+        private void SetContent(AppPage page, string title, bool isHome)
+        {
+            if (ReferenceEquals(page, _current))
+            {
+                pageHeader1.Text = title;
+                return;
+            }
+            contentHost.SuspendLayout();
+            contentHost.Controls.Clear(); // 画面は破棄せず、外して保持する
+            page.Dock = DockStyle.Fill;
+            contentHost.Controls.Add(page);
+            contentHost.ResumeLayout();
+            _current = page;
+            pageHeader1.Text = title;
+            btnBack.Visible = !isHome;
         }
 
         private void button1_Click(object sender, EventArgs e)
@@ -81,99 +122,5 @@ namespace RGBControls
                 Refresh();
             }
         }
-
-        /// <summary>ページを外壳に載せる（上部メニューには出さない）。</summary>
-        public AppPage AddPage(AppPage page, int pageIndex)
-        {
-            page.PageIndex = pageIndex;
-            return AddPage(page);
-        }
-
-        public AppPage AddPage(AppPage page, Guid pageGuid)
-        {
-            page.PageGuid = pageGuid;
-            return AddPage(page);
-        }
-
-        public AppPage AddPage(AppPage page)
-        {
-            page.Dock = DockStyle.Fill;
-            page.Frame = this;
-            var tab = new AntdUI.TabPage { Name = "page" + _pages.Count };
-            tab.Controls.Add(page);
-            pageTabs.Pages.Add(tab);
-            _pages.Add(page);
-            return page;
-        }
-
-        /// <summary>ページを上部メニューにも登録する（ワークベンチの ShowNav と並びは登録順）。</summary>
-        private void AddNavPage(AppPage page, int pageIndex)
-        {
-            AddPage(page, pageIndex);
-            string text = string.IsNullOrEmpty(page.Text) ? "Page " + pageIndex : page.Text;
-            var item = new AntdUI.MenuItem(text);
-            navMenu.Items.Add(item);
-            _navPages.Add(page);
-            _navItemByPage[page] = item;
-            _pageByNavItem[item] = page;
-        }
-
-        /// <summary>ワークベンチ等から、上部メニューの n 番目を選ぶ。</summary>
-        public void SelectNavItem(int navIndex)
-        {
-            if (navIndex < 0 || navIndex >= _navPages.Count) return;
-            ShowPageAt(_pages.IndexOf(_navPages[navIndex]));
-        }
-
-        private void OnNavChanged(AntdUI.MenuItem? item)
-        {
-            if (_syncing || item == null) return;
-            if (_pageByNavItem.TryGetValue(item, out var page)) ShowPageAt(_pages.IndexOf(page));
-        }
-
-        private void OnPageTabChanged()
-        {
-            if (_syncing) return;
-            int i = pageTabs.SelectedIndex;
-            if (i >= 0 && i < _pages.Count) ShowPageAt(i);
-        }
-
-        private void ShowPageAt(int i)
-        {
-            if (i < 0 || i >= _pages.Count) return;
-            _syncing = true;
-            try
-            {
-                pageTabs.SelectedIndex = i;
-                selectedPage = _pages[i];
-                if (_navItemByPage.TryGetValue(_pages[i], out var item)) navMenu.Select(item, false);
-            }
-            finally
-            {
-                _syncing = false;
-            }
-        }
-
-        public bool SelectPage(int pageIndex)
-        {
-            int i = _pages.FindIndex(p => p.PageIndex == pageIndex);
-            if (i < 0) return false;
-            ShowPageAt(i);
-            return true;
-        }
-
-        public bool SelectPage(Guid pageGuid)
-        {
-            int i = _pages.FindIndex(p => p.PageGuid == pageGuid);
-            if (i < 0) return false;
-            ShowPageAt(i);
-            return true;
-        }
-
-        public AppPage? GetPage(int pageIndex) => _pages.Find(p => p.PageIndex == pageIndex);
-
-        public AppPage? GetPage(Guid pageGuid) => _pages.Find(p => p.PageGuid == pageGuid);
-
-        public AppPage? SelectedPage => selectedPage;
     }
 }
