@@ -106,9 +106,11 @@
             // button1
             // 
             button1.IconSvg = "PlusOutlined";
-            button1.Location = new Point(131, 6);
+            button1.Location = new Point(12, 4);
             button1.Name = "button1";
-            button1.Size = new Size(150, 34);
+            button1.Size = new Size(150, 36);
+            button1.Font = new Font("Microsoft Sans Serif", 10.5f);
+            button1.Radius = 6;
             button1.TabIndex = 1;
             button1.Text = "工事を追加";
             button1.Type = AntdUI.TTypeMini.Primary;
@@ -117,9 +119,11 @@
             // button2
             // 
             button2.IconSvg = "UploadOutlined";
-            button2.Location = new Point(287, 6);
+            button2.Location = new Point(293, 6);
             button2.Name = "button2";
-            button2.Size = new Size(188, 34);
+            button2.Size = new Size(188, 36);
+            button2.Font = new Font("Microsoft Sans Serif", 10.5f);
+            button2.Radius = 6;
             button2.TabIndex = 2;
             button2.Text = "アップロード";
             button2.Type = AntdUI.TTypeMini.Primary;
