@@ -23,6 +23,5 @@ namespace RGBControls
         public Task ExportCsvAsync(string subId) => _projectsPage?.ExportCsvFromHomeAsync(subId) ?? Task.CompletedTask;
         public Task BeamStatsAsync(long mainId) => _projectsPage?.BeamStatsFromHomeAsync(mainId) ?? Task.CompletedTask;
         public Task BatchExportAsync(long mainId) => _projectsPage?.BatchExportFromHomeAsync(mainId) ?? Task.CompletedTask;
-        public Task OpenWorkbenchAsync(long mainId) => _projectsPage?.OpenWorkbenchFromHomeAsync(mainId) ?? Task.CompletedTask;
     }
 }

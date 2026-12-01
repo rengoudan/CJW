@@ -206,10 +206,7 @@ namespace RGBJWMain.Pages
                 },
                 new AntdUI.Column("LastText", "最終取り込み") { Width = "110" },
             };
-            _recentTable.CellDoubleClick += async (s, e) => { if (e.Record is RecentRow x) await RunAsync(() => _host!.OpenWorkbenchAsync(x.Id)); };
-            var tip = new WLabel { Text = "ダブルクリックで階の作業台を開きます", Dock = DockStyle.Bottom, Height = S(26), ForeColor = Muted, Padding = new Padding(S(10), 0, 0, 0), TextAlign = ContentAlignment.MiddleLeft, Font = new Font("Microsoft Sans Serif", 9f) };
             recent.Controls.Add(_recentTable);
-            recent.Controls.Add(tip);
             recent.Controls.Add(recentHeader);
             grid.Controls.Add(recent, 1, 0);
             return grid;

@@ -17,6 +17,5 @@ namespace RGBControls.Pages
         Task ExportCsvAsync(string subId);
         Task BeamStatsAsync(long mainId);
         Task BatchExportAsync(long mainId);
-        Task OpenWorkbenchAsync(long mainId);
     }
 }

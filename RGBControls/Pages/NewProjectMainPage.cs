@@ -420,58 +420,6 @@ namespace RGBControls.Pages
         /// </summary>
         /// <param name="sender"></param>
         /// <param name="e"></param>
-        private async void projectmaintable_CellDoubleClick(object sender, TableClickEventArgs e)
-        {
-            //if (e.RowIndex > 0)
-            //{
-            //    ////WarningMsg("読み込み中");
-            //    await Progress(async () =>
-            //    {
-            //        var z = projectmaintable[e.RowIndex - 1].record as JwProjectMainData;
-            //        await JwProjectMainService.LoadSubDataAsync(z);
-            //        if (z.JwProjectSubDatas.Count > 0)
-            //        {
-            //            foreach (var sub in z.JwProjectSubDatas)
-            //            {
-            //                await JwProjectMainService.LoadSubCollectionAsync(sub);
-            //                if (sub.JwBeamDatas.Count > 0)
-            //                {
-            //                    foreach (var bd in sub.JwBeamDatas)
-            //                    {
-            //                        await JwProjectMainService.LoadBeamCollectionAsync(bd);
-            //                    }
-            //                }
-            //            }
-            //            //ProjectDetail detail = new ProjectDetail(z);
-            //            //detail.Show();
-            //            SubsForm subsForm = new SubsForm(z);
-            //            subsForm.ShowDialog();
-            //        }
-            //    });
-
-            //}
-
-            // 2026年11月22日 工事をダブルクリック → 階の作業台（SubsForm）を開く。原来双击没有任何反应。
-            // 作業台は渡された工事の階・梁・穴を使うので、先に読み込んでから開く（上のコメントの処理と同じ）
-            if (e.RowIndex <= 0) return;
-            if (projectmaintable[e.RowIndex - 1].record is not JwProjectMainData main) return;
-            await Progress(async () =>
-            {
-                await JwProjectMainService.LoadSubDataAsync(main);
-                foreach (var sub in main.JwProjectSubDatas)
-                {
-                    await JwProjectMainService.LoadSubCollectionAsync(sub);
-                    foreach (var bd in sub.JwBeamDatas)
-                        await JwProjectMainService.LoadBeamCollectionAsync(bd);
-                }
-            });
-            using (var form = new SubsForm(main))
-            {
-                form.ShowDialog(this);
-            }
-            await ReloadData();
-        }
-
         private void projectmaintable_CellClick(object sender, TableClickEventArgs e)
         {
             if (e.Button == MouseButtons.Right)

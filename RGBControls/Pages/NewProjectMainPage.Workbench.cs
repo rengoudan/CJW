@@ -110,23 +110,5 @@ namespace RGBControls.Pages
             await BatchExportAsync();
         }
 
-        /// <summary>階の作業台（工事をダブルクリックしたときと同じ）。</summary>
-        public async Task OpenWorkbenchFromHomeAsync(long mainId)
-        {
-            var main = await FindMainAsync(mainId);
-            if (main == null) return;
-            await Progress(async () =>
-            {
-                await JwProjectMainService.LoadSubDataAsync(main);
-                foreach (var sub in main.JwProjectSubDatas)
-                {
-                    await JwProjectMainService.LoadSubCollectionAsync(sub);
-                    foreach (var bd in sub.JwBeamDatas)
-                        await JwProjectMainService.LoadBeamCollectionAsync(bd);
-                }
-            });
-            using (var form = new SubsForm(main)) form.ShowDialog(this);
-            await ReloadData();
-        }
     }
 }
