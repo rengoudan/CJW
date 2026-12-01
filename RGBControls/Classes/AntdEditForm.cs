@@ -102,50 +102,66 @@ namespace RGBControls.Classes
             if (_rendered) return;
             _rendered = true;
 
-            _grid.Dock = DockStyle.Top;
-            _grid.AutoSize = true;
-            _grid.AutoSizeMode = AutoSizeMode.GrowAndShrink;
+            const int rowHeight = 52;
+            const int headerHeight = 56;
+            const int footerHeight = 64;
+
+            // 見出し（ダイアログのタイトル）
+            var header = new AntdUI.Label
+            {
+                Text = _option.Text,
+                Font = new Font("Microsoft Sans Serif", 14F, FontStyle.Bold),
+                Dock = DockStyle.Top,
+                Height = headerHeight,
+                Padding = new Padding(24, 0, 24, 0),
+                TextAlign = ContentAlignment.MiddleLeft,
+            };
+
+            // 項目の表（左：項目名 固定幅、右：入力欄 残り全部）
+            _grid.Dock = DockStyle.Fill;
             _grid.ColumnCount = 2;
-            _grid.ColumnStyles.Add(new ColumnStyle(SizeType.AutoSize));
+            _grid.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 130));
             _grid.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100));
-            _grid.Padding = new Padding(16, 16, 16, 8);
+            _grid.Padding = new Padding(24, 8, 24, 8);
 
             foreach (var f in _option.Fields)
             {
                 _fields[f.Key] = f;
-                // 2026年12月2日 AntdUI の部品は既定の大きさが 0 のことがあるため、行と部品の大きさを明示する
                 var label = new AntdUI.Label
                 {
                     Text = f.Required ? "* " + f.Label : f.Label,
                     Dock = DockStyle.Fill,
                     TextAlign = ContentAlignment.MiddleLeft,
-                    Margin = new Padding(0, 0, 12, 0),
                 };
                 Control editor = CreateEditor(f);
                 editor.Dock = DockStyle.Fill;
-                editor.Margin = new Padding(0, 4, 0, 4);
-                editor.Size = new Size(320, 36);
+                editor.Margin = new Padding(0, 8, 0, 8);
                 _editors[f.Key] = editor;
                 int row = _grid.RowCount++;
-                _grid.RowStyles.Add(new RowStyle(SizeType.Absolute, 48));
+                _grid.RowStyles.Add(new RowStyle(SizeType.Absolute, rowHeight));
                 _grid.Controls.Add(label, 0, row);
                 _grid.Controls.Add(editor, 1, row);
             }
 
-            var ok = new AntdUI.Button { Text = "OK", Type = AntdUI.TTypeMini.Primary, Width = 96, Height = 36 };
-            var cancel = new AntdUI.Button { Text = "キャンセル", Width = 110, Height = 36 };
+            // 下部のボタン
+            var ok = new AntdUI.Button { Text = "OK", Type = AntdUI.TTypeMini.Primary, Width = 110, Height = 38 };
+            var cancel = new AntdUI.Button { Text = "キャンセル", Width = 120, Height = 38 };
             ok.Click += (s, e) => OnOk();
             cancel.Click += (s, e) => { IsOK = false; DialogResult = DialogResult.Cancel; Close(); };
             _footer.Dock = DockStyle.Bottom;
+            _footer.Height = footerHeight;
             _footer.FlowDirection = FlowDirection.RightToLeft;
-            _footer.Padding = new Padding(16, 8, 16, 12);
-            _footer.AutoSize = true;
+            _footer.Padding = new Padding(24, 12, 24, 12);
             _footer.Controls.Add(ok);
             _footer.Controls.Add(cancel);
 
+            // Dock は後に追加したものが先に配置される（Fill の表は最初に追加）
             Controls.Add(_grid);
             Controls.Add(_footer);
-            ClientSize = new Size(Math.Max(480, _grid.PreferredSize.Width + 32), _grid.PreferredSize.Height + _footer.PreferredSize.Height + 16);
+            Controls.Add(header);
+
+            int rows = _option.Fields.Count;
+            ClientSize = new Size(560, headerHeight + footerHeight + rows * rowHeight + 16 + 16);
         }
 
         private static Control CreateEditor(AntdEditOption.Field f)
