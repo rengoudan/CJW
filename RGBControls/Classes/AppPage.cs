@@ -55,7 +55,8 @@ namespace RGBControls.Classes
             base.OnHandleDestroyed(e);
         }
 
-        private Form? Host => FindForm();
+        // 提示は今いちばん前にある窓（開いている新規追加ダイアログ等）に出す。無ければこのページの窓。
+        private Form? Host => Form.ActiveForm ?? FindForm();
 
         public void ShowWarningTip(string msg) { if (Host is Form f) AntdUI.Message.warn(f, msg); }
         public void ShowErrorTip(string msg) { if (Host is Form f) AntdUI.Message.error(f, msg); }

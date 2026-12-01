@@ -49,7 +49,7 @@ namespace RGBJWMain.Pages
 
         public void WarningMsg(string msg)
         {
-            AntdUI.Message.warn(FindForm(), msg, Font);
+            AntdUI.Message.warn(Form.ActiveForm ?? FindForm(), msg, Font);
         }
 
     }

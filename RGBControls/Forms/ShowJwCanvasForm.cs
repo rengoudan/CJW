@@ -33,7 +33,7 @@ namespace RGBJWMain.Forms
         /// <param name="e"></param>
         private void GlobalEvent_WarningEvent(object? sender, WarningArgs e)
         {
-            AntdUI.Message.warn(FindForm(), e.WarningMsg, Font);
+            AntdUI.Message.warn(Form.ActiveForm ?? FindForm(), e.WarningMsg, Font);
         }
 
         /// <summary>
