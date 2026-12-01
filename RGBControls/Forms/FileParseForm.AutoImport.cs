@@ -379,14 +379,14 @@ namespace RGBJWMain.Forms
             string name = _floorBox.Text.Trim();
             if (name.Length == 0)
             {
-                UIMessageBox.ShowWarning("階名を入力してください。");
+                UiMsg.ShowWarning("階名を入力してください。");
                 _floorBox.Focus();
                 return false;
             }
             if (await FloorExistsAsync(name))
             {
                 _floorBox.BackColor = Color.MistyRose;
-                UIMessageBox.ShowWarning($"階「{name}」は、この工事に既に取り込まれています。\n上の「階名」を変えてから保存してください。");
+                UiMsg.ShowWarning($"階「{name}」は、この工事に既に取り込まれています。\n上の「階名」を変えてから保存してください。");
                 _floorBox.Focus();
                 _floorBox.SelectAll();
                 return false;
@@ -407,7 +407,7 @@ namespace RGBJWMain.Forms
             catch (Exception ex)
             {
                 JwLogging.AppLog.Warn(ex, "顧客の解析設定の保存に失敗");
-                UIMessageBox.ShowWarning("解析結果は保存しましたが、解析設定（顧客設定）の保存に失敗しました。\n次回は解析設定を確認してください。");
+                UiMsg.ShowWarning("解析結果は保存しましたが、解析設定（顧客設定）の保存に失敗しました。\n次回は解析設定を確認してください。");
             }
         }
     }

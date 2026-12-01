@@ -1,5 +1,5 @@
+using RGBControls.Classes;
 using JwServices;
-using Sunny.UI;
 
 namespace RGBControls.Pages
 {
@@ -15,9 +15,9 @@ namespace RGBControls.Pages
             var (parsed, planned) = await JwProjectMainService.GetFloorCapacityAsync(_selectedMainData.Id);
             int min = Math.Max(1, parsed);
 
-            var option = new UIEditOption { AutoLabelWidth = true, Text = $"階数を変更　{_selectedMainData.ProjectName}" };
+            var option = new AntdEditOption { AutoLabelWidth = true, Text = $"階数を変更　{_selectedMainData.ProjectName}" };
             option.AddInteger("FloorQuantity", $"階数（{min} 以上）", Math.Max(planned, min));
-            var frm = new UIEditForm(option);
+            var frm = new AntdEditForm(option);
             frm.Render();
             frm.CheckedData += (s, e) =>
             {
@@ -43,7 +43,7 @@ namespace RGBControls.Pages
             }
             catch (FloorLimitException ex)
             {
-                UIMessageBox.ShowWarning(ex.Message);
+                UiMsg.ShowWarning(ex.Message);
             }
             catch (Exception ex)
             {

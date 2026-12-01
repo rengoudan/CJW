@@ -446,7 +446,7 @@ namespace RGBJWMain.Pages
             catch (Exception ex)
             {
                 AppLog.Error(ex, "ワークベンチの操作に失敗しました");
-                Sunny.UI.UIMessageBox.ShowError(ex.Message);
+                UiMsg.ShowError(ex.Message);
             }
             await ReloadHomeAsync();
         }
@@ -466,7 +466,7 @@ namespace RGBJWMain.Pages
                 .ToList();
             if (rows.Count == 0)
             {
-                Sunny.UI.UIMessageBox.ShowWarning(parsedOnly ? "図面を取り込んだ工事がありません。" : "工事がありません。先に「工事を追加」で登録してください。");
+                UiMsg.ShowWarning(parsedOnly ? "図面を取り込んだ工事がありません。" : "工事がありません。先に「工事を追加」で登録してください。");
                 return;
             }
             long id;

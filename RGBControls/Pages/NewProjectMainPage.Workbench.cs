@@ -3,7 +3,6 @@ using JwServices;
 using RGBControls.Classes;
 using RGBControls.Forms;
 using RGBJWMain.Forms;
-using Sunny.UI;
 
 namespace RGBControls.Pages
 {
@@ -61,11 +60,11 @@ namespace RGBControls.Pages
             if (main == null) return;
             if (main.ProjectStatus == ProjectStatus.Budget)
             {
-                UIMessageBox.ShowError($"{main.ProjectName}には予算が生成されているためアップロードできません");
+                UiMsg.ShowError($"{main.ProjectName}には予算が生成されているためアップロードできません");
                 return;
             }
             var blocked = await JwProjectMainService.CheckImportAsync(main.Id);
-            if (blocked != null) { UIMessageBox.ShowWarning(blocked); return; }
+            if (blocked != null) { UiMsg.ShowWarning(blocked); return; }
             using var f = new OpenFileDialog { Filter = "Jww Files|*.jww|Jws Files|*.jws|All Files|*.*", Multiselect = true };
             if (f.ShowDialog() != DialogResult.OK) return;
             int saved = await FloorImportFlow.ImportFilesAsync(this, main, f.FileNames);
@@ -86,7 +85,7 @@ namespace RGBControls.Pages
             if (sub == null) return;
             await JwProjectMainService.LoadSubCollectionAsync(sub);
             foreach (var b in sub.JwBeamDatas) await JwProjectMainService.LoadBeamCollectionAsync(b);
-            if (sub.JwBeamDatas.Count == 0) { UIMessageBox.ShowWarning("この階には梁がありません。"); return; }
+            if (sub.JwBeamDatas.Count == 0) { UiMsg.ShowWarning("この階には梁がありません。"); return; }
             bool exported = false;
             await Progress(() => { exported = ExportCsv(sub); });
             if (exported) await CsvExportRecorder.RecordAsync(sub);

@@ -3,7 +3,6 @@ using JwLogging;
 using JwServices;
 using RGBControls.Classes;
 using RGBJWMain.Forms;
-using Sunny.UI;
 using System;
 using System.Collections.Generic;
 using System.Drawing;
@@ -412,7 +411,7 @@ namespace RGBJWMain.Pages
             catch (Exception ex)
             {
                 AppLog.Error(ex, "顧客管理の操作に失敗しました");
-                UIMessageBox.ShowError(ex.Message);
+                UiMsg.ShowError(ex.Message);
             }
             await ReloadAsync();
         }
@@ -426,13 +425,13 @@ namespace RGBJWMain.Pages
 
         private async Task AddAsync()
         {
-            var option = new UIEditOption { AutoLabelWidth = true, Text = "追加" };
+            var option = new AntdEditOption { AutoLabelWidth = true, Text = "追加" };
             option.AddText("CompanyName", "会社名", null, true);
             option.AddText("CompanyAddress", "会社住所", null, false);
             option.AddText("Contact", "会社の連絡先", null, false);
             option.AddText("Telephone", "電話", null, false);
 
-            var frm = new UIEditForm(option);
+            var frm = new AntdEditForm(option);
             frm.Render();
             frm.CheckedData += (s, e) => CheckCustomerForm(e, 0);
             frm.ShowDialog();
@@ -451,13 +450,13 @@ namespace RGBJWMain.Pages
         private async Task EditAsync(CustomerRow row)
         {
             var c = row.Data;
-            var option = new UIEditOption { AutoLabelWidth = true, Text = "編集" };
+            var option = new AntdEditOption { AutoLabelWidth = true, Text = "編集" };
             option.AddText("CompanyName", "会社名", c.CompanyName, true);
             option.AddText("CompanyAddress", "会社住所", c.CompanyAddress, false);
             option.AddText("Contact", "会社の連絡先", c.Contact, false);
             option.AddText("Telephone", "電話", c.Telephone, false);
 
-            var frm = new UIEditForm(option);
+            var frm = new AntdEditForm(option);
             frm.Render();
             frm.CheckedData += (s, e) => CheckCustomerForm(e, row.Id);
             frm.ShowDialog();
@@ -474,15 +473,15 @@ namespace RGBJWMain.Pages
         {
             if (row.ProjectCount > 0)
             {
-                UIMessageBox.ShowWarning($"「{row.CompanyName}」は {row.ProjectCount} 件の工事で使われているため削除できません。\n先に工事の顧客を変更してから削除してください。");
+                UiMsg.ShowWarning($"「{row.CompanyName}」は {row.ProjectCount} 件の工事で使われているため削除できません。\n先に工事の顧客を変更してから削除してください。");
                 return;
             }
 
             string extra = row.HasSettings ? "\n解析設定も一緒に削除されます。" : "";
-            if (!UIMessageBox.ShowAsk($"顧客「{row.CompanyName}」を削除します。{extra}\nこの操作は元に戻せません。よろしいですか？")) return;
+            if (!UiMsg.ShowAsk($"顧客「{row.CompanyName}」を削除します。{extra}\nこの操作は元に戻せません。よろしいですか？")) return;
 
             bool ok = await jwqitaService.DeleteJwCustomerDataAsync(row.Id);
-            if (!ok) UIMessageBox.ShowWarning("工事で使われているため削除できませんでした。一覧を更新します。");
+            if (!ok) UiMsg.ShowWarning("工事で使われているため削除できませんでした。一覧を更新します。");
             _selected = null;
         }
 
@@ -495,7 +494,7 @@ namespace RGBJWMain.Pages
         }
 
         /// <summary>追加・編集ダイアログの入力チェック。excludeId は編集中の顧客（重複判定から外す）。</summary>
-        private bool CheckCustomerForm(UIEditForm.EditFormEventArgs e, long excludeId)
+        private bool CheckCustomerForm(AntdEditForm.EditFormEventArgs e, long excludeId)
         {
             string name = Text2(e.Form, "CompanyName");
             if (name.Length == 0)
@@ -516,7 +515,7 @@ namespace RGBJWMain.Pages
             return true;
         }
 
-        private static string Text2(UIEditForm form, string key) => (Convert.ToString(form[key]) ?? "").Trim();
+        private static string Text2(AntdEditForm form, string key) => (Convert.ToString(form[key]) ?? "").Trim();
 
         // ───────── 右クリックメニュー（Designer の contextMenuStrip1） ─────────
 

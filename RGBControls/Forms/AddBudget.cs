@@ -1,8 +1,8 @@
 ﻿using JwCore;
+using RGBControls.Classes;
 using JwData;
 using JwServices;
 using NPOI.HSSF.Record;
-using Sunny.UI;
 using System;
 using System.Collections.Generic;
 using System.ComponentModel;
@@ -41,21 +41,25 @@ namespace RGBJWMain.Forms
             //this.bindingSource1.DataSource=this.dbContext.JwMaterialDatas.Local.ToBindingList();
             var lst = jwqitaService.GetMaterialData();
             lst.Add(new JwMaterialData { Id = "-1", MaterialName = "予算項目を選択", MaterialParameter = "" });
-            this.uiComboBox1.DataSource = lst;
-            this.uiComboBox1.DisplayMember = "MaterialDescription";
-            this.uiComboBox1.ValueMember = "Id";
-            this.uiComboBox1.SelectedValue = "-1";
-            this.uiComboBox1.SelectedIndexChanged += uiComboBox1_SelectedIndexChanged;
+            _materials = lst;
+            foreach (var m in lst) uiComboBox1.Items.Add(m.MaterialDescription ?? "");
+            uiComboBox1.SelectedIndex = lst.Count - 1; // 「予算項目を選択」（末尾）
+            uiComboBox1.SelectedIndexChanged += (s, ev) => uiComboBox1_SelectedIndexChanged(s, EventArgs.Empty);
             uiMarkLabel1.Visible = false;
             uiMarkLabel2.Visible = false;
         }
 
+        /// <summary>AntdUI.Select の選択肢（工事の材料一覧と同じ順）。</summary>
+        private List<JwMaterialData> _materials = new();
+
         private void uiComboBox1_SelectedIndexChanged(object sender, EventArgs e)
         {
-            var sdata = uiComboBox1.SelectedItem as JwMaterialData;
+            int i = uiComboBox1.SelectedIndex;
+            if (i < 0 || i >= _materials.Count) return;
+            var sdata = _materials[i];
             if (sdata.Id != "-1")
             {
-                //UIMessageBox.ShowSuccess(sdata.MaterialDescription);
+                //UiMsg.ShowSuccess(sdata.MaterialDescription);
                 uiMarkLabel1.Visible = true;
                 uiMarkLabel2.Visible = true;
                 uiLabel1.Text = sdata.UnitName;
@@ -78,7 +82,7 @@ namespace RGBJWMain.Forms
             if (!string.IsNullOrEmpty(uiTextBox1.Text))
             {
                 string nr=uiTextBox1.Text;
-                if (nr.IsNumber()&& isselecteditem)
+                if (decimal.TryParse(nr, out _) && isselecteditem)
                 {
                     decimal sl=Convert.ToDecimal(nr);
                     saveNewBudget(sl);
@@ -86,7 +90,7 @@ namespace RGBJWMain.Forms
                 }
                 else
                 {
-                    UIMessageBox.ShowError("正しい番号を入力してください");
+                    UiMsg.ShowError("正しい番号を入力してください");
                     uiTextBox1.Focus();
                 }
             }

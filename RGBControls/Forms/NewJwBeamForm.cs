@@ -141,7 +141,7 @@ namespace RGBJWMain.Forms
                         //}
                         a.Write(foldPath + "\\" + wjm);
                         var msgshow = string.Format("{0}は正常に保存されました", _jwbeam.BeamCode);
-                        UIMessageBox.ShowSuccess(msgshow);
+                        UiMsg.ShowSuccess(msgshow);
                     }
                 }
             }

@@ -4,7 +4,6 @@ using JwServices;
 using JwShapeCommon;
 using RGBControls.Classes;
 using RGBJWMain.Pages;
-using Sunny.UI;
 using System;
 using System.Collections.Generic;
 using System.Drawing;
@@ -281,7 +280,7 @@ namespace RGBControls.Pages
             catch (Exception ex)
             {
                 AppLog.Error(ex, "データ管理の操作に失敗しました");
-                UIMessageBox.ShowError(ex.Message);
+                UiMsg.ShowError(ex.Message);
             }
             await ReloadAsync();
         }
@@ -297,7 +296,7 @@ namespace RGBControls.Pages
             catch (Exception ex)
             {
                 AppLog.Error(ex, "データの読み込みに失敗しました");
-                UIMessageBox.ShowError(ex.Message);
+                UiMsg.ShowError(ex.Message);
             }
             RenderView(rebindTypes: false);
         }
@@ -305,11 +304,11 @@ namespace RGBControls.Pages
         private async Task AddTypeAsync()
         {
             var matype = JwExtend.CreateBindList<MaterialType>();
-            var option = new UIEditOption { AutoLabelWidth = true, Text = "追加" };
+            var option = new AntdEditOption { AutoLabelWidth = true, Text = "追加" };
             option.AddText("MaterialTypeName", "タイプ名", null, true);
             option.AddCombobox("MaterialType", "カテゴリー", matype, "Name", "Value", 0);
 
-            var frm = new UIEditForm(option);
+            var frm = new AntdEditForm(option);
             frm.Render();
             frm.CheckedData += (s, e) => CheckTypeForm(e, null);
             frm.ShowDialog();
@@ -332,7 +331,7 @@ namespace RGBControls.Pages
                 return;
             }
 
-            var option = new UIEditOption { AutoLabelWidth = true, Text = "追加" };
+            var option = new AntdEditOption { AutoLabelWidth = true, Text = "追加" };
             option.AddText("MaterialName", "材料名称", null, true);
             option.AddText("MaterialParameter", "仕     様", null, true);
             option.AddText("GeneralTitle", "共通識別子", null, true);
@@ -343,7 +342,7 @@ namespace RGBControls.Pages
             bool isBeam = parent.MaterialType == MaterialType.梁;
             if (isBeam) AddBeamWidthEditor(option, BeamWidthType.W100);
 
-            var frm = new UIEditForm(option);
+            var frm = new AntdEditForm(option);
             frm.Render();
             frm.CheckedData += (s, e) => CheckMaterialForm(e, null);
             frm.ShowDialog();
@@ -368,7 +367,7 @@ namespace RGBControls.Pages
         /// <summary>
         /// 2026年12月1日 梁のデータには幅の区分（100 / 200）を必ず記録する。予算作成時に、解析した梁の幅と同じ区分の型番だけを選べるようにするため。
         /// </summary>
-        private static void AddBeamWidthEditor(UIEditOption option, BeamWidthType value)
+        private static void AddBeamWidthEditor(AntdEditOption option, BeamWidthType value)
         {
             var widths = new[]
             {
@@ -378,7 +377,7 @@ namespace RGBControls.Pages
             option.AddCombobox("BeamWidth", "梁の幅", widths, nameof(BeamWidthItem.Name), nameof(BeamWidthItem.Value), (int)value);
         }
 
-        private static BeamWidthType ReadBeamWidth(UIEditForm frm) =>
+        private static BeamWidthType ReadBeamWidth(AntdEditForm frm) =>
             Convert.ToInt32(frm["BeamWidth"]) == (int)BeamWidthType.W200 ? BeamWidthType.W200 : BeamWidthType.W100;
 
         private sealed record BeamWidthItem(string Name, int Value);
@@ -386,7 +385,7 @@ namespace RGBControls.Pages
         /// <summary>ダブルクリックしたデータの内容を編集する。種類（親）は変えない。</summary>
         private async Task EditMaterialAsync(JwMaterialData m)
         {
-            var option = new UIEditOption { AutoLabelWidth = true, Text = "編集" };
+            var option = new AntdEditOption { AutoLabelWidth = true, Text = "編集" };
             option.AddText("MaterialName", "材料名称", m.MaterialName, true);
             option.AddText("MaterialParameter", "仕     様", m.MaterialParameter, true);
             option.AddText("GeneralTitle", "共通識別子", m.GeneralTitle, true);
@@ -397,7 +396,7 @@ namespace RGBControls.Pages
             bool isBeam = m.MaterialType == MaterialType.梁;
             if (isBeam) AddBeamWidthEditor(option, m.BeamWidth ?? BeamWidthType.W100);
 
-            var frm = new UIEditForm(option);
+            var frm = new AntdEditForm(option);
             frm.Render();
             string id = m.Id;
             frm.CheckedData += (s, e) => CheckMaterialForm(e, id);
@@ -419,11 +418,11 @@ namespace RGBControls.Pages
         private async Task EditTypeAsync(JwMaterialTypeData t)
         {
             var matype = JwExtend.CreateBindList<MaterialType>();
-            var option = new UIEditOption { AutoLabelWidth = true, Text = "編集" };
+            var option = new AntdEditOption { AutoLabelWidth = true, Text = "編集" };
             option.AddText("MaterialTypeName", "タイプ名", t.MaterialTypeName, true);
             option.AddCombobox("MaterialType", "カテゴリー", matype, "Name", "Value", (int)t.MaterialType);
 
-            var frm = new UIEditForm(option);
+            var frm = new AntdEditForm(option);
             frm.Render();
             string id = t.Id;
             frm.CheckedData += (s, e) => CheckTypeForm(e, id);
@@ -435,7 +434,7 @@ namespace RGBControls.Pages
         }
 
         /// <summary>種類の追加・編集ダイアログの入力チェック。同じ名前の種類は登録させない（excludeId は編集中の種類）。</summary>
-        private bool CheckTypeForm(UIEditForm.EditFormEventArgs e, string? excludeId)
+        private bool CheckTypeForm(AntdEditForm.EditFormEventArgs e, string? excludeId)
         {
             string name = Text2(e.Form, "MaterialTypeName");
             if (name.Length == 0)
@@ -457,7 +456,7 @@ namespace RGBControls.Pages
         }
 
         /// <summary>データの追加・編集ダイアログの入力チェック。同じ材料名称・仕様は登録させない（excludeId は編集中のデータ）。</summary>
-        private bool CheckMaterialForm(UIEditForm.EditFormEventArgs e, string? excludeId)
+        private bool CheckMaterialForm(AntdEditForm.EditFormEventArgs e, string? excludeId)
         {
             string name = Text2(e.Form, "MaterialName");
             string param = Text2(e.Form, "MaterialParameter");
@@ -483,6 +482,6 @@ namespace RGBControls.Pages
             return true;
         }
 
-        private static string Text2(UIEditForm form, string key) => (Convert.ToString(form[key]) ?? "").Trim();
+        private static string Text2(AntdEditForm form, string key) => (Convert.ToString(form[key]) ?? "").Trim();
     }
 }

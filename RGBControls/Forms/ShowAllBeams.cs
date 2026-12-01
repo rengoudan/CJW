@@ -462,7 +462,7 @@ namespace RGBControls.Forms
             var beam = canvas?.Beams.FirstOrDefault(b => b.Id == m.Beam.Id);
             if (canvas == null || beam == null)
             {
-                UIMessageBox.ShowWarning("この梁の図データを作成できませんでした。");
+                UiMsg.ShowWarning("この梁の図データを作成できませんでした。");
                 return;
             }
             // 図で梁をクリックしたときと同じく、描画の基準位置を設定する
@@ -480,7 +480,7 @@ namespace RGBControls.Forms
         /// <summary>梁リスト（梁番号ごとの本数・階別本数・長さ・総長・端部・穴数・状態）を Excel に出力（絞り込みに関係なく全件）。</summary>
         private void ExportExcel()
         {
-            if (_rows.Count == 0) { UIMessageBox.ShowWarning("出力する梁がありません。"); return; }
+            if (_rows.Count == 0) { UiMsg.ShowWarning("出力する梁がありません。"); return; }
             using var dlg = new SaveFileDialog
             {
                 Filter = "Excel ファイル(*.xlsx)|*.xlsx",
@@ -491,7 +491,7 @@ namespace RGBControls.Forms
             {
                 WriteBeamListExcel(dlg.FileName);
                 JwLogging.AppLog.Info("梁リストを Excel 出力 {Project} → {File}", _selectedMainData.ProjectName, dlg.FileName);
-                UIMessageBox.ShowSuccess("梁リストを出力しました");
+                UiMsg.ShowSuccess("梁リストを出力しました");
             }
             catch (Exception ex)
             {

@@ -1,3 +1,4 @@
+using RGBControls.Classes;
 using JwServices;
 using Sunny.UI;
 
@@ -74,7 +75,7 @@ namespace RGBJWMain.Forms
             if (string.IsNullOrWhiteSpace(name))
             {
                 RevealForUser();
-                UIMessageBox.ShowWarning("階名を入力してください。");
+                UiMsg.ShowWarning("階名を入力してください。");
                 uiTextBox1.Focus();
                 return false;
             }
@@ -84,7 +85,7 @@ namespace RGBJWMain.Forms
             if (existing != null)
             {
                 RevealForUser();
-                UIMessageBox.ShowWarning($"階「{name}」は、この工事に既に取り込まれています。\n別の階名を入力してください。");
+                UiMsg.ShowWarning($"階「{name}」は、この工事に既に取り込まれています。\n別の階名を入力してください。");
                 uiTextBox1.Focus();
                 uiTextBox1.SelectAll();
                 return false;

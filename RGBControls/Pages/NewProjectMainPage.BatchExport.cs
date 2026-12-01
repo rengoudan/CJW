@@ -3,7 +3,6 @@ using JwCore;
 using JwShapeCommon;
 using RGBControls.Classes;
 using RGBControls.Forms;
-using Sunny.UI;
 using Kind = RGBControls.Forms.BatchExportForm.Kind;
 
 namespace RGBControls.Pages
@@ -22,7 +21,7 @@ namespace RGBControls.Pages
             await JwProjectMainService.LoadSubDataAsync(main);
             if (main.JwProjectSubDatas.Count == 0)
             {
-                UIMessageBox.ShowWarning("この工事には取り込み済みの階がありません。");
+                UiMsg.ShowWarning("この工事には取り込み済みの階がありません。");
                 return;
             }
 

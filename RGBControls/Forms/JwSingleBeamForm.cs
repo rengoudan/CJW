@@ -1,4 +1,5 @@
 ﻿using JwCore;
+using RGBControls.Classes;
 using JwData;
 using JwShapeCommon;
 using NPOI.POIFS.Crypt.Dsig;
@@ -77,7 +78,7 @@ namespace RGBJWMain.Forms
                         //}
                         a.Write(foldPath + "\\" + wjm);
                         var msgshow = string.Format("{0}は正常に保存されました", _beam.BeamCode);
-                        UIMessageBox.ShowSuccess(msgshow);
+                        UiMsg.ShowSuccess(msgshow);
                     }
                 }
             }
@@ -95,7 +96,7 @@ namespace RGBJWMain.Forms
             }
             else
             {
-                UIMessageBox.ShowError("基礎データがまだ整備されていない");
+                UiMsg.ShowError("基礎データがまだ整備されていない");
                 this.Close();
             }
         }

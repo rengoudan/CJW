@@ -259,7 +259,7 @@ namespace RGBJWMain.Forms
                         }
                         else
                         {
-                            UIMessageBox.ShowError("このフロアは識別されアップロードされました");
+                            UiMsg.ShowError("このフロアは識別されアップロードされました");
                         }
                     }
                 }
@@ -267,7 +267,7 @@ namespace RGBJWMain.Forms
                 {
                     // 2026年11月22日 工事の階数を超える取り込み（別の窓で先に保存された場合など）。何も保存されていない
                     this.HideProcessForm();
-                    UIMessageBox.ShowWarning(ex.Message);
+                    UiMsg.ShowWarning(ex.Message);
                     return;
                 }
                 catch (Exception ex)

@@ -10,7 +10,6 @@ using RGBControls.Controls;
 using RGBControls.Forms;
 using RGBJWMain.Forms;
 using RGBJWMain.Pages;
-using Sunny.UI;
 using System;
 using System.Collections.Generic;
 using System.ComponentModel;
@@ -162,14 +161,14 @@ namespace RGBControls.Pages
                     if (selectedmaindata.ProjectStatus == ProjectStatus.Budget)
                     {
                         string emsg = string.Format("{0}には予算が生成されているためアップロードできません", selectedmaindata.ProjectName);
-                        UIMessageBox.ShowError(emsg);
+                        UiMsg.ShowError(emsg);
                         return;
                     }
                     // 2026年11月22日 工事の階数分を取り込み済みなら、それ以上は取り込めない
                     var blocked = await JwProjectMainService.CheckImportAsync(selectedmaindata.Id);
                     if (blocked != null)
                     {
-                        UIMessageBox.ShowWarning(blocked);
+                        UiMsg.ShowWarning(blocked);
                         return;
                     }
                     var f = new OpenFileDialog();
@@ -274,7 +273,7 @@ namespace RGBControls.Pages
                         if (!string.IsNullOrEmpty(_nowsavefold))
                         {
                             this.SuccessModal("梁図を出力しました：" + _nowsavefold);
-                            //UIMessageBox.ShowSuccess("梁図を出力しました：" + _nowsavefold);
+                            //UiMsg.ShowSuccess("梁図を出力しました：" + _nowsavefold);
                         }
                     }
                 }
@@ -301,7 +300,7 @@ namespace RGBControls.Pages
                 {
                     if (selectedsubData.JwLianjieDatas.Count == 0)
                     {
-                        UIMessageBox.ShowError("この階にはブレースデータがありません");
+                        UiMsg.ShowError("この階にはブレースデータがありません");
                         return;
                     }
                     await Progress(async () => { await SaveSubCanvasLines(selectedsubData); });
@@ -808,7 +807,7 @@ namespace RGBControls.Pages
         /// <summary>工事を追加（ボタン・ワークベンチ共通。2026年11月24日 ワークベンチから完了を待てるよう Task に分離）</summary>
         private async Task AddProjectAsync()
         {
-            UIEditOption option = new UIEditOption();
+            AntdEditOption option = new AntdEditOption();
             option.AutoLabelWidth = true;
             option.Text = "追加";
             option.AddText("ProjectName", "工事名", null, true);
@@ -827,7 +826,7 @@ namespace RGBControls.Pages
             //option.AddSwitch("Switch", "选择", false, "打开", "关闭");
             //option.AddComboTreeView("ComboTree", "选择", nodes, nodes[1].Nodes[1]);
             //option.AddComboCheckedListBox("checkedList", "选择", checkedItems, "CCC");
-            UIEditForm frm = new UIEditForm(option);
+            AntdEditForm frm = new AntdEditForm(option);
             frm.Render();
             frm.CheckedData += Frm_CheckedData;//校验
             frm.ShowDialog();
@@ -846,7 +845,7 @@ namespace RGBControls.Pages
         }
 
 
-        private bool Frm_CheckedData(object sender, UIEditForm.EditFormEventArgs e)
+        private bool Frm_CheckedData(object sender, AntdEditForm.EditFormEventArgs e)
         {
             if (string.IsNullOrEmpty(e.Form["ProjectName"].ToString()))
             {
@@ -904,7 +903,7 @@ namespace RGBControls.Pages
                 }
                 else if (Path.GetExtension(path) == ".jws")
                 {
-                    UIMessageBox.ShowError("JWSを処理できません");
+                    UiMsg.ShowError("JWSを処理できません");
                     ////jwsも読めますが、このプロジェクトでは確認用のコードがありません。
                     //using var a = new JwwHelper.JwsReader();
                     //a.Read(path, Completed2);

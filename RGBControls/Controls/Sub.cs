@@ -238,7 +238,7 @@ namespace RGBControls.Controls
                 if (!string.IsNullOrEmpty(_nowsavefold))
                 {
                     this.ParentForm.SuccessModal("梁図を出力しました：" + _nowsavefold);
-                    //UIMessageBox.ShowSuccess("梁図を出力しました：" + _nowsavefold);
+                    //UiMsg.ShowSuccess("梁図を出力しました：" + _nowsavefold);
                 }
             }
         }
@@ -266,7 +266,7 @@ namespace RGBControls.Controls
             {
                 if(_subdata.JwLianjieDatas.Count==0)
                 {
-                    UIMessageBox.ShowWarning("接続部品データがありません。");
+                    UiMsg.ShowWarning("接続部品データがありません。");
                     return;
                 }
                 await Progress(async () => { await SaveSubCanvasLines(_subdata); });
@@ -493,12 +493,12 @@ namespace RGBControls.Controls
 
         private async void button5_Click(object sender, EventArgs e)
         {
-            UIEditOption option = new UIEditOption();
+            AntdEditOption option = new AntdEditOption();
             option.AutoLabelWidth = true;
             option.Text = "認識されません。手動で追加してください";
             option.AddDouble("Length", "長さ", 0, true);
 
-            UIEditForm frm = new UIEditForm(option);
+            AntdEditForm frm = new AntdEditForm(option);
             frm.Render();
             frm.CheckedData += Frm_CheckedData;//校验
             frm.ShowDialog();
@@ -515,7 +515,7 @@ namespace RGBControls.Controls
             }
         }
 
-        private bool Frm_CheckedData(object sender, UIEditForm.EditFormEventArgs e)
+        private bool Frm_CheckedData(object sender, AntdEditForm.EditFormEventArgs e)
         {
             var dl = Convert.ToDouble(e.Form["Length"]);
             if (dl <= 0)
@@ -624,11 +624,11 @@ namespace RGBControls.Controls
                             //_tempFileCacheManager.SetFile(files.FileToken, stream.ToArray());
                         }
                     }
-                    UIMessageBox.ShowSuccess("ブレース寸法を出力しました");
+                    UiMsg.ShowSuccess("ブレース寸法を出力しました");
                 }
                 else
                 {
-                    UIMessageBox.ShowWarning("エクスポートする接続部品データがありません");
+                    UiMsg.ShowWarning("エクスポートする接続部品データがありません");
                 }
             }
         

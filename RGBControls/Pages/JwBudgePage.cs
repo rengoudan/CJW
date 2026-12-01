@@ -8,7 +8,6 @@ using NPOI.SS.UserModel;
 using NPOI.XSSF.UserModel;
 using RGBControls.Classes;
 using RGBJWMain.Forms;
-using Sunny.UI;
 using System;
 using System.Collections.Generic;
 using System.ComponentModel;
@@ -393,7 +392,7 @@ namespace RGBJWMain.Pages
             catch (Exception ex)
             {
                 AppLog.Error(ex, "予算明細の読み込みに失敗しました");
-                UIMessageBox.ShowError(ex.Message);
+                UiMsg.ShowError(ex.Message);
                 return;
             }
             if (ReferenceEquals(_selected, row)) RenderDetail();
@@ -408,7 +407,7 @@ namespace RGBJWMain.Pages
             catch (Exception ex)
             {
                 AppLog.Error(ex, "予算管理の操作に失敗しました");
-                UIMessageBox.ShowError(ex.Message);
+                UiMsg.ShowError(ex.Message);
             }
         }
 
@@ -430,14 +429,14 @@ namespace RGBJWMain.Pages
         /// <summary>工事を選んで、図面の解析結果から予算を自動作成する。</summary>
         private async Task CreateFromProjectAsync()
         {
-            var option = new UIEditOption();
+            var option = new AntdEditOption();
             option.AutoLabelWidth = true;
             option.Text = "予算の作成";
             var cuslst = await jwProjectMainService.GetAllAsync();
 
             option.AddCombobox("ProjectMainId", "工事", cuslst, "ProjectName", "Id", 0);
 
-            UIEditForm frm = new UIEditForm(option);
+            AntdEditForm frm = new AntdEditForm(option);
             frm.Render();
             frm.CheckedData += Frm_CheckedData;//校验
             frm.ShowDialog();
@@ -457,24 +456,24 @@ namespace RGBJWMain.Pages
                     }
                     catch (Exception ex)
                     {
-                        UIMessageBox.ShowError("予算の作成に失敗しました: " + ex.Message);
+                        UiMsg.ShowError("予算の作成に失敗しました: " + ex.Message);
                     }
                 }
                 else
                 {
-                    UIMessageBox.ShowError("図面がまだ解析されていません");
+                    UiMsg.ShowError("図面がまだ解析されていません");
                 }
             }
             else if (budgetlst.Count != 0)
             {
-                if (UIMessageBox.ShowAsk("この工事の予算はすでに存在します。再生成しますか？"))
+                if (UiMsg.ShowAsk("この工事の予算はすでに存在します。再生成しますか？"))
                 {
-                    UIMessageBox.ShowError("この機能は開発中です");
+                    UiMsg.ShowError("この機能は開発中です");
                 }
             }
         }
 
-        private bool Frm_CheckedData(object sender, UIEditForm.EditFormEventArgs e)
+        private bool Frm_CheckedData(object sender, AntdEditForm.EditFormEventArgs e)
         {
             if (string.IsNullOrEmpty(e.Form["ProjectMainId"].ToString()))
             {
@@ -508,12 +507,12 @@ namespace RGBJWMain.Pages
             var missing = candidates.Where(kv => kv.Value.Count == 0).Select(kv => $"{(int)kv.Key}mm").ToList();
             if (missing.Count > 0)
             {
-                UIMessageBox.ShowError($"幅 {string.Join("・", missing)} の梁の型番が基礎データに登録されていません。\n" +
+                UiMsg.ShowError($"幅 {string.Join("・", missing)} の梁の型番が基礎データに登録されていません。\n" +
                                        "基礎データで梁の材料を追加し、「梁の幅」を選んでから予算を作成してください。");
                 return null;
             }
 
-            var option = new UIEditOption { AutoLabelWidth = true, Text = "梁の型番の選択" };
+            var option = new AntdEditOption { AutoLabelWidth = true, Text = "梁の型番の選択" };
             foreach (var w in widths)
             {
                 var list = candidates[w].Select(m => new BeamModelItem($"{m.MaterialName} {m.MaterialParameter}（{m.GeneralTitle}）", m.Id)).ToList();
@@ -524,7 +523,7 @@ namespace RGBJWMain.Pages
                 option.AddCombobox(WidthKey(w), $"{(int)w}mm 梁（{count}本）", list, nameof(BeamModelItem.Name), nameof(BeamModelItem.Id), initial);
             }
 
-            var frm = new UIEditForm(option);
+            var frm = new AntdEditForm(option);
             frm.Render();
             frm.ShowDialog();
             if (!frm.IsOK) return null;
@@ -535,7 +534,7 @@ namespace RGBJWMain.Pages
                 var m = candidates[w].FirstOrDefault(x => x.Id == id);
                 if (m == null)
                 {
-                    UIMessageBox.ShowError($"{(int)w}mm 梁の型番を選んでください");
+                    UiMsg.ShowError($"{(int)w}mm 梁の型番を選んでください");
                     return null;
                 }
                 result[w] = m;
@@ -589,7 +588,7 @@ namespace RGBJWMain.Pages
                 var pwl = wls.Where(t => t.GeneralTitle.Equals(link.Key.ToString())).FirstOrDefault();
                 if (pwl == null)
                 {
-                    UIMessageBox.ShowError(link.Key.ToString() + "のマテリアル情報は存在しません");
+                    UiMsg.ShowError(link.Key.ToString() + "のマテリアル情報は存在しません");
                     return;
                 }
                 JwBudgetSubData plbudget = new JwBudgetSubData();
@@ -613,7 +612,7 @@ namespace RGBJWMain.Pages
                 var beamlength = beam.Sum(t => t.Length);
                 if (!beamModels.TryGetValue(beam.Key, out var wl))
                 {
-                    UIMessageBox.ShowError($"幅 {(int)beam.Key}mm の梁の型番が選ばれていません");
+                    UiMsg.ShowError($"幅 {(int)beam.Key}mm の梁の型番が選ばれていません");
                     return;
                 }
                 JwBudgetSubData beambudget = new JwBudgetSubData();
@@ -645,7 +644,7 @@ namespace RGBJWMain.Pages
                     var pwl = wls.Where(t => t.GeneralTitle.Equals(pillar.Key)).FirstOrDefault();
                     if (pwl == null)
                     {
-                        UIMessageBox.ShowError(pillar.Key + "のマテリアル情報は存在しません");
+                        UiMsg.ShowError(pillar.Key + "のマテリアル情報は存在しません");
                         return;
                     }
 
@@ -784,7 +783,7 @@ namespace RGBJWMain.Pages
                     hssfworkbook.Write(stream);
                     //_tempFileCacheManager.SetFile(files.FileToken, stream.ToArray());
                 }
-                UIMessageBox.ShowSuccess("見積書を出力しました");
+                UiMsg.ShowSuccess("見積書を出力しました");
             }
         }
 
@@ -794,7 +793,7 @@ namespace RGBJWMain.Pages
             AddBudget addBudget = new AddBudget(row.Data);
             if (addBudget.ShowDialog() == DialogResult.OK)
             {
-                UIMessageTip.ShowOk("予算が正常に追加されました");
+                UiMsg.ShowOk("予算が正常に追加されました");
             }
             return Task.CompletedTask;
         }
