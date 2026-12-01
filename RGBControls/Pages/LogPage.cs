@@ -81,7 +81,18 @@ namespace RGBControls.Pages
             var split = new SplitContainer { Dock = DockStyle.Fill, Orientation = Orientation.Horizontal };
             split.Panel1.Controls.Add(_list);
             split.Panel2.Controls.Add(_detail);
-            split.HandleCreated += (s, e) => split.SplitterDistance = Math.Max(100, split.Height * 6 / 10);
+            // 表示サイズが小さい間は SplitterDistance を設定できないため、範囲内に収まる時だけ設定する
+            bool fitted = false;
+            void FitSplitter() {
+                if (fitted) return;
+                int total = split.Orientation == Orientation.Horizontal ? split.Height : split.Width;
+                int min1 = split.Panel1MinSize, min2 = split.Panel2MinSize;
+                int max = total - min2 - split.SplitterWidth;
+                if (max < min1) return;
+                split.SplitterDistance = Math.Clamp(total * 6 / 10, min1, max);
+                fitted = true;
+            }
+            split.HandleCreated += (s, e) => FitSplitter();
 
             _status = new Label { Dock = DockStyle.Bottom, AutoSize = false, Height = 24, Padding = new Padding(8, 4, 8, 0), ForeColor = SystemColors.GrayText };
 
