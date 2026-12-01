@@ -189,9 +189,13 @@ namespace JwShapeCommon
 
         /// <summary>
         /// 2026年12月1日 G 端上下（翼缘）的追加孔列与 K柱・下階柱的翼缘孔列的最小中心距（mm）。
-        /// 小于此值时去掉 G 端的追加孔列（优先保留柱的上下孔），该梁作为「要確認」提示。
+        /// 小于此值时去掉 G 端的追加孔列（优先保留柱的上下孔），该梁作为「要確認」提示。0 = 不去掉。
+        /// 可在「穴の設定」（HoleFlagRuleForm）中修改，保存在 appconfig.json（HoleRules.GExtraPillarMinGap），启动时读入。
         /// </summary>
-        public static double GExtraPillarMinGap = 45;
+        public static double GExtraPillarMinGap = GExtraPillarMinGapDefault;
+
+        /// <summary>2026年12月1日 GExtraPillarMinGap の既定値（mm）</summary>
+        public const double GExtraPillarMinGapDefault = 45;
 
         /// <summary>
         /// jww

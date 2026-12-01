@@ -29,6 +29,19 @@ namespace RGBControls.Forms
         private const int ColTop = 1, ColCenter = 2, ColBottom = 3;
         private DataGridView? _activeGrid;
 
+        // 2026年12月1日 G 端の上下追加穴と柱（K柱・下階柱）の穴の最小間隔（JwFileConsts.GExtraPillarMinGap）
+        private readonly NumericUpDown _gapInput = new()
+        {
+            Minimum = 0,
+            Maximum = (decimal)HoleRuleConfig.MaxGap,
+            DecimalPlaces = 1,
+            Increment = 1,
+            Width = 90,
+            TextAlign = HorizontalAlignment.Right,
+            Margin = new Padding(6, 4, 4, 0),
+        };
+        private Panel? _gapPanel;
+
         public HoleFlagRuleForm()
         {
             Text = "穴の設定（由来ごとの上・中・下）";
@@ -39,8 +52,8 @@ namespace RGBControls.Forms
             StartPosition = FormStartPosition.CenterParent;
             Font = new Font("Meiryo UI", 10F);
             AutoScaleMode = AutoScaleMode.Dpi;
-            ClientSize = new Size(980, 520);
-            MinimumSize = new Size(760, 420);
+            ClientSize = new Size(980, 590);
+            MinimumSize = new Size(760, 490);
 
             var hint = new Label
             {
@@ -82,12 +95,56 @@ namespace RGBControls.Forms
 
             Controls.Add(body);
             Controls.Add(hint);
+            Controls.Add(CreateGapPanel());
             Controls.Add(buttons);
 
             _btnResetRow.Click += (_, _) => ResetSelectedRows();
             _btnResetAll.Click += (_, _) => ResetAll();
             _btnSave.Click += (_, _) => SaveAndClose();
             _btnCancel.Click += (_, _) => { DialogResult = DialogResult.Cancel; Close(); };
+        }
+
+        /// <summary>
+        /// 2026年12月1日 G 端の上下追加穴と柱の穴の最小間隔。表の下に置く。
+        /// G 端の上下は G 中心と梁内側 56mm の 2 列。追加列が柱の上下穴とこの値未満なら追加列を削除し、その梁を要確認にする。
+        /// </summary>
+        private Control CreateGapPanel()
+        {
+            _gapInput.Value = (decimal)Math.Clamp(JwFileConsts.GExtraPillarMinGap, 0, HoleRuleConfig.MaxGap);
+            _gapInput.ValueChanged += (_, _) => UpdateGapColor();
+
+            var row = new FlowLayoutPanel { Dock = DockStyle.Top, Height = 34, WrapContents = false };
+            row.Controls.Add(new Label
+            {
+                Text = "G 端の上下追加穴と柱（K柱・下階柱）の上下穴の最小間隔",
+                AutoSize = true,
+                Margin = new Padding(0, 8, 0, 0),
+                Font = new Font("Meiryo UI", 10F, FontStyle.Bold),
+            });
+            row.Controls.Add(_gapInput);
+            row.Controls.Add(new Label { Text = $"mm（既定 {JwFileConsts.GExtraPillarMinGapDefault:0}、0 = 削除しない）", AutoSize = true, Margin = new Padding(0, 8, 0, 0) });
+
+            var note = new Label
+            {
+                Dock = DockStyle.Top,
+                Height = 24,
+                ForeColor = HintColor,
+                Text = "※ 中心距がこの値未満のとき、柱の上下穴を残して G 端の追加穴（上下 2 個）を削除し、その梁を「要確認」にします。",
+            };
+
+            _gapPanel = new Panel { Dock = DockStyle.Bottom, Height = 64, Padding = new Padding(16, 4, 16, 0) };
+            _gapPanel.Controls.Add(note);
+            _gapPanel.Controls.Add(row);
+            UpdateGapColor();
+            return _gapPanel;
+        }
+
+        private double GapValue => (double)_gapInput.Value;
+
+        private void UpdateGapColor()
+        {
+            if (_gapPanel != null)
+                _gapPanel.BackColor = Math.Abs(GapValue - JwFileConsts.GExtraPillarMinGapDefault) > 1e-9 ? ChangedBack : SystemColors.Control;
         }
 
         private static Label Caption(string text) => new()
@@ -208,6 +265,7 @@ namespace RGBControls.Forms
                 foreach (DataGridViewRow row in grid.Rows)
                     if (row.Tag is HoleCreateFrom from)
                         SetRow(grid, row, HoleFlagRules.GetDefault(IsMinimal(grid, this), from));
+            _gapInput.Value = (decimal)JwFileConsts.GExtraPillarMinGapDefault;
         }
 
         private Dictionary<HoleCreateFrom, (bool top, bool center, bool bottom)> Collect(DataGridView grid)
@@ -224,17 +282,19 @@ namespace RGBControls.Forms
             var minimal = Collect(_gridMinimal);
             bool changed = normal.Any(kv => kv.Value != HoleFlagRules.Get(false, kv.Key))
                         || minimal.Any(kv => kv.Value != HoleFlagRules.Get(true, kv.Key));
+            bool gapChanged = Math.Abs(GapValue - JwFileConsts.GExtraPillarMinGap) > 1e-9;
             try
             {
-                HoleRuleConfig.Save(normal, minimal);
+                HoleRuleConfig.Save(normal, minimal, GapValue);
             }
             catch (Exception ex)
             {
                 MessageBox.Show(this, "設定を保存できませんでした。\n" + ex.Message, Text, MessageBoxButtons.OK, MessageBoxIcon.Error);
                 return;
             }
-            if (changed)
-                MessageBox.Show(this, "保存しました。\n解析済みの階に反映するには、その階を再解析してください。",
+            if (changed || gapChanged)
+                MessageBox.Show(this, "保存しました。\n解析済みの階に反映するには、その階を再解析してください。" +
+                    (gapChanged ? "\n（G 端追加穴の最小間隔は、階・梁を開き直すと穴の図・CSV に反映されます。工事一覧の「要確認」は再解析・保存で更新されます）" : ""),
                     Text, MessageBoxButtons.OK, MessageBoxIcon.Information);
             DialogResult = DialogResult.OK;
             Close();

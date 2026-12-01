@@ -214,6 +214,21 @@ static class Program
             }
         }
         Console.WriteLine($"穴設定: 既定値から変更 {count} 件");
+
+        // 2026年12月1日 G 端追加穴と柱の穴の最小間隔（HoleRules.GExtraPillarMinGap、既定 45）。旧バージョンには無い
+        var gapField = typeof(JwFileConsts).GetField("GExtraPillarMinGap", BindingFlags.Public | BindingFlags.Static);
+        if (gapField != null)
+        {
+            double gap = 45;
+            if (appconfig != null && File.Exists(appconfig))
+            {
+                using var doc = System.Text.Json.JsonDocument.Parse(File.ReadAllText(appconfig));
+                if (doc.RootElement.TryGetProperty("HoleRules", out var hr) && hr.TryGetProperty("GExtraPillarMinGap", out var g)
+                    && g.TryGetDouble(out var v) && v >= 0 && v <= 200) gap = v;
+            }
+            gapField.SetValue(null, gap);
+            Console.WriteLine($"穴設定: G 端追加穴と柱の穴の最小間隔 {gap}mm");
+        }
     }
 
     static void ApplyCsvSettings(string? appconfig)

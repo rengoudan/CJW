@@ -22,20 +22,29 @@ namespace RGBControls.Classes
                 HoleFlagRules.TrySet(false, e.CreateFrom, e.Top, e.Center, e.Bottom);
             foreach (var e in rules.Minimal ?? new List<HoleRuleEntry>())
                 HoleFlagRules.TrySet(true, e.CreateFrom, e.Top, e.Center, e.Bottom);
+            JwFileConsts.GExtraPillarMinGap = NormalizeGap(rules.GExtraPillarMinGap);
         }
+
+        /// <summary>2026年12月1日 G 端追加穴と柱の穴の最小間隔：負数・NaN・大きすぎる値は既定値（45）にする。0 は「削除しない」。</summary>
+        public static double NormalizeGap(double gap) =>
+            double.IsNaN(gap) || gap < 0 || gap > MaxGap ? JwFileConsts.GExtraPillarMinGapDefault : gap;
+
+        public const double MaxGap = 200;
 
         /// <summary>
         /// 表を保存する。既定値と同じ行は書かない（後でプログラムの既定値が変わっても追随できるように）。
         /// </summary>
         public static void Save(
             IReadOnlyDictionary<HoleCreateFrom, (bool top, bool center, bool bottom)> normal,
-            IReadOnlyDictionary<HoleCreateFrom, (bool top, bool center, bool bottom)> minimal)
+            IReadOnlyDictionary<HoleCreateFrom, (bool top, bool center, bool bottom)> minimal,
+            double gExtraPillarMinGap)
         {
             var cfg = AppConfigManager.Current;
             cfg.HoleRules = new HoleRuleSettings
             {
                 Normal = ToEntries(false, normal),
                 Minimal = ToEntries(true, minimal),
+                GExtraPillarMinGap = NormalizeGap(gExtraPillarMinGap),
             };
             AppConfigManager.Save();
             ApplyFromConfig();

@@ -12,6 +12,12 @@ namespace JwSharedConfig.Models
 
         /// <summary>最少穴あけ方式（階データの MinimalStrategy = true のとき）</summary>
         public List<HoleRuleEntry> Minimal { get; set; } = new();
+
+        /// <summary>
+        /// 2026年12月1日 G 端の上下追加穴と柱（K柱・下階柱）の上下穴の最小中心距（mm）。
+        /// これ未満なら G 端の追加穴を削除し、その梁を要確認にする。既定 45。0 で無効（削除しない）。
+        /// </summary>
+        public double GExtraPillarMinGap { get; set; } = 45;
     }
 
     public class HoleRuleEntry
