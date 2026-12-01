@@ -34,6 +34,11 @@ namespace JwShapeCommon
                 jwBeam.EndTelosType= beam.EndTelosType;
                 jwBeam.StartCenter = beam.StartCenter;
                 jwBeam.EndCenter = beam.EndCenter;
+                // 2026年12月1日 加工点位（holeorder）需要的项目：原来未复制，垂直梁的梁図JW 中间孔全部丢失、G 端偏移不对
+                jwBeam.BaiFangGTBDistance = beam.BaiFangGTBDistance;
+                jwBeam.CopyWidthFrom(beam);
+                jwBeam.BeamCode = beam.BeamCode;
+                jwBeam.Length = beam.Length;
 
                 foreach(var p in beam.ZhuBlocks)
                 {
@@ -82,7 +87,10 @@ namespace JwShapeCommon
                             Id = hole.Id,
                             HoleType = hole.HoleType,
                             HasBhLinkHole=hole.HasBhLinkHole,
-                            HasPreLinkHole=hole.HasPreLinkHole
+                            HasPreLinkHole=hole.HasPreLinkHole,
+                            IsMachining=hole.IsMachining,
+                            IsBias=hole.IsBias,
+                            HoleCenter=hole.HoleCenter
                         };
                         if(jh.HasLocationCenter)
                         {
