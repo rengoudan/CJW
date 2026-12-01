@@ -81,7 +81,7 @@ namespace JwShapeCommon
                 {
                     if (_beam.StartTelosType == KongzuType.G)
                     {
-                        xstartx = _beam.TopLeft.X + offsetX - 55 / JwFileConsts.JwScale;
+                        xstartx = _beam.TopLeft.X + offsetX - _beam.StartGOffset / JwFileConsts.JwScale; // 2026年12月1日 勝方の幅で決まる（100 → 55, 200 → 105）
                     }
                     if (_beam.StartTelosType == KongzuType.J)
                     {
@@ -92,7 +92,7 @@ namespace JwShapeCommon
                 {
                     if (_beam.EndTelosType == KongzuType.G)
                     {
-                        xendx = _beam.TopRight.X + offsetX + 55 / JwFileConsts.JwScale;
+                        xendx = _beam.TopRight.X + offsetX + _beam.EndGOffset / JwFileConsts.JwScale;
                     }
                     if (_beam.EndTelosType == KongzuType.J)
                     {

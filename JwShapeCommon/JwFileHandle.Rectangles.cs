@@ -26,6 +26,12 @@ namespace JwShapeCommon
     /// </summary>
     public partial class JwFileHandle
     {
+        /// <summary>梁の候補矩形の上限：max(MinRectangleCap, 線数 × RectanglesPerLineCap)。実図面では矩形 ≒ 線数 / 4。</summary>
+        public const int MinRectangleCap = 2000, RectanglesPerLineCap = 10;
+
+        /// <summary>梁の候補矩形が上限を超えたため、梁なしとした（梁の色が違う可能性が高い）。</summary>
+        public bool BeamRectangleOverflow { get; private set; }
+
         private void FindRectangles(List<JwXian> segments)
         {
             Mians = new List<JWMian>();
@@ -57,12 +63,18 @@ namespace JwShapeCommon
             int excludedCount = 0;
             var nonDegenerateKeys = new HashSet<string>(StringComparer.Ordinal);
             var byVertex = new Dictionary<(double, double), List<List<JwXian>>>();
+            // 2026年11月29日 矩形数の上限。梁の色なら矩形はおおよそ線数の 1/4（1 本の梁 = 4 本の線）だが、
+            // 梁でない色（格子状の線など）では線どうしの組み合わせで矩形が爆発的に増え、後の「梁の識別」が
+            // 終わらなくなる（2伏図.jww の lc1：線 119 本 → 矩形 15613 個）。上限を超えたらこの色では梁なしとする。
+            int maxRects = Math.Max(MinRectangleCap, n * RectanglesPerLineCap);
+            bool overflow = false;
 
-            Parallel.For(0, n, i =>
+            Parallel.For(0, n, (i, state) =>
             {
                 var seg1 = segments[i];
                 foreach (var seg2 in adj[i])
                 {
+                    if (Volatile.Read(ref overflow)) return;
                     if (XianEquals(seg2, seg1)) continue; // 跳过自身
                     foreach (var seg3 in adj[indexOf[seg2]])
                     {
@@ -120,11 +132,28 @@ namespace JwShapeCommon
                                     if (!byVertex.TryGetValue(v, out var list)) byVertex[v] = list = new List<List<JwXian>>();
                                     list.Add(rectangle);
                                 }
+                                if (Mians.Count > maxRects)
+                                {
+                                    Volatile.Write(ref overflow, true);
+                                    state.Stop();
+                                    return;
+                                }
                             }
                         }
                     }
                 }
             });
+
+            if (overflow)
+            {
+                int color = JwFileConsts.BeamParseColor?.ColorNumber ?? -1;
+                JwLogging.AppLog.Warn("梁の候補矩形が多すぎるため梁なしとする color={Color} 線 {Lines}本 矩形 {Rects}個超（上限 {Max}） file={File}",
+                    color, n, Mians.Count, maxRects, LogFileName);
+                SendMsg($"{color}番の色では梁の候補の矩形が {maxRects} 個を超えました（線 {n} 本）。梁の色ではない可能性が高いため、この色では梁を識別しません。");
+                BeamRectangleOverflow = true;
+                Mians = new List<JWMian>();
+                return;
+            }
 
             if (excludeDegenerate)
             {

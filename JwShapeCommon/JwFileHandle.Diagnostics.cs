@@ -33,7 +33,7 @@ namespace JwShapeCommon
         public static readonly IReadOnlyList<string> ParseStepNames = new[]
         {
             "ファイル読み込み", "梁線の変換", "梁の識別", "柱ソリッドの読み込み", "切断位置の識別", "柱の識別",
-            "柱と梁の関係判定", "ブロック帰属の判定", "文字の識別(1)", "文字の識別(2)", "文字の識別(3)", "文字の識別(4)",
+            "柱と梁の関係判定", "ブロック帰属の判定", "文字の識別", "柱符号の対応付け",
             "切断梁の生成", "B/BG数の集計", "追加穴の処理", "下階柱の識別", "連結の識別", "連結間隔の判定", "最終補正",
             "画面の生成",
         };
@@ -60,13 +60,17 @@ namespace JwShapeCommon
         /// </summary>
         private void Step(string stepName, string methodName, Action action, Func<string?>? summary = null)
         {
+            Cancellation.ThrowIfCancellationRequested();
             Report(stepName, ParseStepStatus.Running);
             var sw = Stopwatch.StartNew();
             try
             {
                 action();
-                AppLog.Debug("解析ステップ完了 {Step}({Method}) {Ms}ms file={File}",
-                    stepName, methodName, sw.ElapsedMilliseconds, LogFileName);
+            }
+            catch (OperationCanceledException) when (Cancellation.IsCancellationRequested)
+            {
+                AppLog.Info("解析を中止 {Step} {Ms}ms file={File}", stepName, sw.ElapsedMilliseconds, LogFileName);
+                throw;
             }
             catch (Exception ex)
             {
@@ -80,6 +84,8 @@ namespace JwShapeCommon
             string? text = null;
             try { text = summary?.Invoke(); }
             catch (Exception ex) { AppLog.Warn(ex, "解析ステップの集計に失敗 {Step}", stepName); }
+            AppLog.Debug("解析ステップ完了 {Step}({Method}) {Ms}ms {Summary} file={File}",
+                stepName, methodName, sw.ElapsedMilliseconds, text ?? "", LogFileName);
             Report(stepName, text != null && text.StartsWith("⚠") ? ParseStepStatus.Warning : ParseStepStatus.Done,
                 sw.ElapsedMilliseconds, text);
         }

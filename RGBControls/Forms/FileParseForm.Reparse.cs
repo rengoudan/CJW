@@ -45,9 +45,11 @@ namespace RGBJWMain.Forms
         private async Task ReparseAsync()
         {
             if (_parsing || jwProjectPathModel == null) return;
-            using (var dlg = new CustomerDesignSetting(jwProjectPathModel))
+            // 2026年11月29日 自動解析のときは、今回使った設定を初期値にし、顧客設定は解析結果の保存時に保存する
+            using (var dlg = AutoImport != null ? CreateAutoReparseDialog() : new CustomerDesignSetting(jwProjectPathModel))
             {
                 if (dlg.ShowDialog(this) != DialogResult.OK) return;
+                if (AutoImport != null) AfterAutoReparseDialog(dlg);
             }
             JwLogging.AppLog.Info("再解析 {File}", Path.GetFileName(_path));
             ResetForReparse();

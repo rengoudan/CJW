@@ -12,7 +12,7 @@ namespace RGBJWMain.Forms
     public partial class CustomerDesignSetting
     {
         /// <summary>
-        /// 簡易確認（QuickImportForm）の「このまま解析」から開くとき true。画面を見せずに、読み込み完了後に「保存」と同じ処理を行う
+        /// 解析画面（FileParseForm.AutoImport.cs）から設定を見せずに確定するとき true。画面を見せずに、読み込み完了後に「保存」と同じ処理を行う
         /// （＝画面を開いて何も変えずに「保存」を押すのと同じ。設定の反映は既存の uiButton1_Click がそのまま行う）。
         /// 確認で止まった場合（階名の重複など）は画面を表示して利用者に任せる。
         /// </summary>
@@ -21,8 +21,17 @@ namespace RGBJWMain.Forms
         /// <summary>階名（簡易確認で入力した値）。null なら従来どおりファイル名。</summary>
         public string? FloorNameOverride { get; set; }
 
-        /// <summary>材料の Id（簡易確認で選んだ値）。null なら従来どおり一覧の先頭。</summary>
-        public string? MaterialIdOverride { get; set; }
+        /// <summary>
+        /// 2026年11月29日 取り込み確認画面で変えた色・描き方（推定に合わせた項目など）。
+        /// 読み込んだ顧客設定の上に反映してから確定するので、今回の解析に使われ、「保存」処理で顧客設定にも保存される。
+        /// </summary>
+        public IReadOnlyList<RGBControls.Forms.ColorInferenceForm.Change>? ColorOverrides { get; set; }
+
+        /// <summary>2026年11月29日 「継手の近接距離」の初期値（解析設定が未保存の顧客を自動解析するとき）。null なら画面の値のまま。</summary>
+        public double? NearSpliteMaxOverride { get; set; }
+
+        /// <summary>2026年11月29日 連結の解析方式（試行解析で図面に合わせて決めた値）。null なら画面の値のまま。</summary>
+        public JwCore.LianjieParsingMethod? LianjieMethodOverride { get; set; }
 
         private void PrepareAutoConfirm()
         {
@@ -47,11 +56,12 @@ namespace RGBJWMain.Forms
                 uiTextBox1.Text = FloorNameOverride;
                 if (propn != null) propn.FloorName = FloorNameOverride;
             }
-            if (!string.IsNullOrEmpty(MaterialIdOverride) && uiComboBox3.DataSource is IList<JwCore.JwMaterialData> mats)
-            {
-                int i = mats.ToList().FindIndex(m => m.Id == MaterialIdOverride);
-                if (i >= 0) uiComboBox3.SelectedIndex = i;
-            }
+            if (NearSpliteMaxOverride is double near)
+                uiNearSpliteMax.Value = near;
+            if (ColorOverrides is { Count: > 0 })
+                ApplyColorChanges(ColorOverrides, "取り込み確認");
+            if (LianjieMethodOverride is { } ljm)
+                uiComboBox5.SelectedValue = ljm;
             if (AutoConfirm)
                 BeginInvoke(new Action(() => uiButton1_Click(uiButton1, EventArgs.Empty)));
         }

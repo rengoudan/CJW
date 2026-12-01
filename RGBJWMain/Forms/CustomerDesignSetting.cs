@@ -234,7 +234,7 @@ namespace RGBJWMain.Forms
             JwFileConsts.NearSpliteMax = uiNearSpliteMax.Value;
             propn.FloorName = uiTextBox1.Text;
             propn.MaterialData = uiComboBox3.SelectedItem as JwMaterialData;
-            JwFileConsts.MaxBeamScope = JwFileConsts.MaxBeamScope + uiDoubleUpDown1.Value;
+            JwFileConsts.MaxBeamScope = JwFileConsts.DefaultMaxBeamScope + uiDoubleUpDown1.Value; // 2026年11月29日 基準値に足す（確定のたびに累積しない）
 
             
             DialogResult = DialogResult.OK;

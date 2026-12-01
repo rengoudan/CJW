@@ -621,8 +621,9 @@ namespace JwShapeCommon
                 if (_beam.StartTelosType == KongzuType.G)
                 {
 
-                    BLength = BLength - 55 / JwFileConsts.JwScale;
-                    startx = this.xstartx + 55 / JwFileConsts.JwScale;
+                    // 2026年12月1日 G 端の距離は勝方の幅で決まる（100 → 55, 200 → 105）
+                    BLength = BLength - _beam.StartGOffset / JwFileConsts.JwScale;
+                    startx = this.xstartx + _beam.StartGOffset / JwFileConsts.JwScale;
                 }
                 if (_beam.StartTelosType == KongzuType.J)
                 {
@@ -636,8 +637,8 @@ namespace JwShapeCommon
                 }
                 if (_beam.EndTelosType == KongzuType.G)
                 {
-                    BLength = BLength - 55 / JwFileConsts.JwScale;
-                    endx = this.xendx - 55 / JwFileConsts.JwScale;
+                    BLength = BLength - _beam.EndGOffset / JwFileConsts.JwScale;
+                    endx = this.xendx - _beam.EndGOffset / JwFileConsts.JwScale;
                 }
                 if (_beam.EndTelosType == KongzuType.J)
                 {

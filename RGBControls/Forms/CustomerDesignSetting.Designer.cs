@@ -45,7 +45,7 @@
             uiMarkLabel6 = new Sunny.UI.UIMarkLabel();
             uiTextBox1 = new Sunny.UI.UITextBox();
             uiMarkLabel7 = new Sunny.UI.UIMarkLabel();
-            uiComboBox3 = new Sunny.UI.UIComboBox();
+            uiGap200 = new Sunny.UI.UIDoubleUpDown();
             uiMarkLabel8 = new Sunny.UI.UIMarkLabel();
             uidownpillarcolor = new Sunny.UI.UIComboBox();
             uiMarkLabel9 = new Sunny.UI.UIMarkLabel();
@@ -310,28 +310,27 @@
             uiMarkLabel7.Location = new Point(84, 482);
             uiMarkLabel7.Name = "uiMarkLabel7";
             uiMarkLabel7.Padding = new Padding(5, 0, 0, 0);
-            uiMarkLabel7.Size = new Size(168, 23);
+            uiMarkLabel7.Size = new Size(330, 23);
             uiMarkLabel7.TabIndex = 25;
-            uiMarkLabel7.Text = "モジュール";
+            uiMarkLabel7.Text = "200梁勝方の隙間(mm)";
             uiMarkLabel7.TextAlign = ContentAlignment.MiddleLeft;
-            // 
-            // uiComboBox3
-            // 
-            uiComboBox3.DataSource = null;
-            uiComboBox3.FillColor = Color.White;
-            uiComboBox3.Font = new Font("宋体", 12F, FontStyle.Regular, GraphicsUnit.Point);
-            uiComboBox3.ItemHoverColor = Color.FromArgb(155, 200, 255);
-            uiComboBox3.ItemSelectForeColor = Color.FromArgb(235, 243, 255);
-            uiComboBox3.Location = new Point(460, 476);
-            uiComboBox3.Margin = new Padding(4, 5, 4, 5);
-            uiComboBox3.MinimumSize = new Size(63, 0);
-            uiComboBox3.Name = "uiComboBox3";
-            uiComboBox3.Padding = new Padding(0, 0, 30, 2);
-            uiComboBox3.Size = new Size(172, 29);
-            uiComboBox3.SymbolSize = 24;
-            uiComboBox3.TabIndex = 14;
-            uiComboBox3.TextAlignment = ContentAlignment.MiddleLeft;
-            uiComboBox3.Watermark = "";
+            //
+            // uiGap200
+            //
+            uiGap200.Font = new Font("宋体", 12F, FontStyle.Regular, GraphicsUnit.Point);
+            uiGap200.Location = new Point(513, 476);
+            uiGap200.Margin = new Padding(4, 5, 4, 5);
+            uiGap200.Maximum = 100D;
+            uiGap200.Minimum = 0D;
+            uiGap200.MinimumSize = new Size(100, 0);
+            uiGap200.Name = "uiGap200";
+            uiGap200.ShowText = false;
+            uiGap200.Size = new Size(119, 29);
+            uiGap200.Step = 1D;
+            uiGap200.TabIndex = 14;
+            uiGap200.Text = "uiGap200";
+            uiGap200.TextAlignment = ContentAlignment.MiddleCenter;
+            uiGap200.Value = 5D;
             // 
             // uiMarkLabel8
             // 
@@ -624,7 +623,7 @@
             Controls.Add(uiMarkLabel9);
             Controls.Add(uidownpillarcolor);
             Controls.Add(uiMarkLabel8);
-            Controls.Add(uiComboBox3);
+            Controls.Add(uiGap200);
             Controls.Add(uiMarkLabel7);
             Controls.Add(uiTextBox1);
             Controls.Add(uiMarkLabel6);
@@ -667,7 +666,7 @@
         private Sunny.UI.UIMarkLabel uiMarkLabel6;
         private Sunny.UI.UITextBox uiTextBox1;
         private Sunny.UI.UIMarkLabel uiMarkLabel7;
-        private Sunny.UI.UIComboBox uiComboBox3;
+        private Sunny.UI.UIDoubleUpDown uiGap200;
         private Sunny.UI.UIMarkLabel uiMarkLabel8;
         private Sunny.UI.UIComboBox uidownpillarcolor;
         private Sunny.UI.UIMarkLabel uiMarkLabel9;

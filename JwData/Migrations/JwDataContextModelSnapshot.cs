@@ -87,6 +87,18 @@ namespace JwData.Migrations
                     b.Property<int>("BaiFangGTBDistance")
                         .HasColumnType("INTEGER");
 
+                    b.Property<double>("EndGOffset")
+                        .HasColumnType("REAL");
+
+                    b.Property<double>("SectionWidth")
+                        .HasColumnType("REAL");
+
+                    b.Property<double>("StartGOffset")
+                        .HasColumnType("REAL");
+
+                    b.Property<int>("WidthType")
+                        .HasColumnType("INTEGER");
+
                     b.Property<string>("BeamCode")
                         .IsRequired()
                         .HasColumnType("TEXT");
@@ -338,6 +350,9 @@ namespace JwData.Migrations
 
                     b.Property<int>("LianjieCompentType")
                         .HasColumnType("INTEGER");
+
+                    b.Property<double>("Gap200")
+                        .HasColumnType("REAL");
 
                     b.Property<int>("LianjieParsingMethod")
                         .HasColumnType("INTEGER");
@@ -687,6 +702,9 @@ namespace JwData.Migrations
                         .HasColumnType("TEXT");
 
                     b.Property<int>("MaterialType")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<int?>("BeamWidth")
                         .HasColumnType("INTEGER");
 
                     b.Property<double>("NumParameter")

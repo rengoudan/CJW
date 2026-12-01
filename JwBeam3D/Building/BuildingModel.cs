@@ -104,6 +104,8 @@ namespace JwBeam3D.Building
     {
         /// <summary>CSV 出力と同じ既定の鋼材（JwBeam.ToProcessCsv）。</summary>
         public static readonly SteelSize BeamSize = SteelSize.Parse("H-200x100x5.5x8")!;
+        /// <summary>2026年12月1日 幅 200 の梁の既定（CSV 出力と同じ）。</summary>
+        public static readonly SteelSize Beam200Size = SteelSize.Parse("H-200x200x8x12")!;
         public const double FloorHeight = 2000;
         public const double PostSize = 100;   // □-100
         public const double BraceSize = 50;   // □-50

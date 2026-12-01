@@ -1,4 +1,5 @@
 using System.Globalization;
+using JwCore;
 
 namespace JwShapeCommon
 {
@@ -34,5 +35,70 @@ namespace JwShapeCommon
 
         /// <summary>同じ線とみなす許容差（図面座標。実寸 1mm）。</summary>
         public static double Tolerance => 1.0 / (JwFileConsts.JwScale > 0 ? JwFileConsts.JwScale : 1);
+
+        // ───────────── 2026年12月1日 梁の芯芯寸法（解析プレビュー・jww 出力で共通） ─────────────
+
+        /// <summary>1 段分：同じ中心線の梁の芯芯（Start, End：図面座標、Start 昇順）。</summary>
+        public sealed record Layer(double CenterLine, List<(double Start, double End)> Spans);
+
+        /// <summary>梁の中心線（水平＝Y、垂直＝X）。CenterLine が未設定（0）のときは Center を使う。</summary>
+        public static double CenterLineOf(JwBeam b) => b.CenterLine != 0 ? b.CenterLine : b.Center;
+
+        /// <summary>同じ中心線の梁ごとに 1 段にまとめる（CenterLine 昇順）。同じ芯芯の梁（重なり）は 1 つにまとめる。</summary>
+        public static List<Layer> Layers(IEnumerable<JwBeam> beams, BeamDirectionType dir)
+        {
+            double tol = Tolerance;
+            var layers = new List<Layer>();
+            foreach (var b in beams.Where(b => b.DirectionType == dir).OrderBy(CenterLineOf))
+            {
+                double s = Math.Min(b.StartCenter, b.EndCenter), e = Math.Max(b.StartCenter, b.EndCenter);
+                if (e - s <= tol) continue;
+                double cl = CenterLineOf(b);
+                if (layers.Count == 0 || Math.Abs(layers[^1].CenterLine - cl) > tol)
+                    layers.Add(new Layer(cl, new List<(double, double)>()));
+                var spans = layers[^1].Spans;
+                if (!spans.Any(p => Math.Abs(p.Start - s) <= tol && Math.Abs(p.End - e) <= tol))
+                    spans.Add((s, e));
+            }
+            foreach (var l in layers) l.Spans.Sort((x, y) => x.Start.CompareTo(y.Start));
+            return layers;
+        }
+
+        /// <summary>
+        /// 中心線の中間値（最小と最大の中央）で 2 つに分ける。
+        /// High＝中間値以上（水平梁なら上側、垂直梁なら右側）：内側から外側へ CenterLine 昇順（大きいほど外側）。
+        /// Low＝中間値未満（水平梁なら下側、垂直梁なら左側）：内側から外側へ CenterLine 降順（小さいほど外側）。
+        /// 同じ方向の中で起点・終点が同じ寸法は 1 つだけ残す（High の内側 → 外側、Low の内側 → 外側の順で最初のもの）。空になった段は詰める。
+        /// </summary>
+        public static (List<Layer> High, List<Layer> Low) SplitLayers(IEnumerable<JwBeam> beams, BeamDirectionType dir)
+        {
+            var layers = Layers(beams, dir);
+            if (layers.Count == 0) return (layers, new());
+            double mid = (layers[0].CenterLine + layers[^1].CenterLine) / 2;
+            double tol = Tolerance;
+            var high = layers.Where(l => l.CenterLine >= mid - tol).ToList();
+            var low = layers.Where(l => l.CenterLine < mid - tol).OrderByDescending(l => l.CenterLine).ToList();
+
+            var seen = new List<(double Start, double End)>();
+            List<Layer> Dedup(List<Layer> side)
+            {
+                var result = new List<Layer>();
+                foreach (var l in side)
+                {
+                    var spans = new List<(double Start, double End)>();
+                    foreach (var p in l.Spans)
+                    {
+                        if (seen.Any(q => Math.Abs(q.Start - p.Start) <= tol && Math.Abs(q.End - p.End) <= tol)) continue;
+                        seen.Add(p);
+                        spans.Add(p);
+                    }
+                    if (spans.Count > 0) result.Add(new Layer(l.CenterLine, spans));
+                }
+                return result;
+            }
+            high = Dedup(high);
+            low = Dedup(low);
+            return (high, low);
+        }
     }
 }

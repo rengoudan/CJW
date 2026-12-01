@@ -171,6 +171,29 @@ namespace RGBJWMain.Controls
         {
             var d = _bounds?.FirstOrDefault(t => t.ShapeType == DrawShapeType.Beam && ReferenceEquals(t.JwSquareBase, beam));
             if (d == null) return false;
+            return FocusDraw(d);
+        }
+
+        /// <summary>2026年12月1日 接続線へ移動・拡大し、梁と同じく点滅させる（接続線一覧のクリック）。</summary>
+        public bool FocusLianjie(string lianjieId)
+        {
+            var ln = CanvasDraw?.LianjieLines?.FirstOrDefault(t => t.Id == lianjieId);
+            if (ln == null) return false;
+            // 線の外接矩形を強調枠用の図形にする（水平・垂直の線でも幅が 0 にならないよう少し広げる）
+            const float pad = 2f;
+            float x1 = Math.Min(ln.DrawStart.X, ln.DrawEnd.X) - pad, x2 = Math.Max(ln.DrawStart.X, ln.DrawEnd.X) + pad;
+            float y1 = Math.Min(ln.DrawStart.Y, ln.DrawEnd.Y) - pad, y2 = Math.Max(ln.DrawStart.Y, ln.DrawEnd.Y) + pad;
+            var d = new ControlDraw
+            {
+                DrawPoints = new List<PointF> { new(x1, y1), new(x2, y1), new(x2, y2), new(x1, y2) },
+                DrawRectangleF = RectangleF.FromLTRB(x1, y1, x2, y2),
+            };
+            return FocusDraw(d);
+        }
+
+        /// <summary>図形へ移動・拡大し、しばらく点滅させる（FocusBeam・FocusLianjie 共通）。</summary>
+        private bool FocusDraw(ControlDraw d)
+        {
             var r = Box(d);
             float span = Math.Max(Math.Max(r.Width, r.Height), 1f);
             float s = Math.Clamp(Math.Min(Width, Height) / (span * 1.8f), 1f, 8f);
@@ -186,6 +209,100 @@ namespace RGBJWMain.Controls
             Invalidate();
             RaiseViewChanged();
             return true;
+        }
+
+        // 2026年12月1日 柱一覧で選んだ柱（K 柱は複数ブロックなので Id で引く。図の作り直し後も有効）
+        private string? _pillarFocusId;
+        private string? _pillarFocusLabel;
+
+        private List<ControlDraw> PillarFocusDraws() =>
+            _bounds == null || string.IsNullOrEmpty(_pillarFocusId)
+                ? new List<ControlDraw>()
+                : _bounds.Where(t => t.ShapeType == DrawShapeType.Pillar && t.JwSquareBase?.Id == _pillarFocusId).ToList();
+
+        private static RectangleF UnionBox(List<ControlDraw> ds) =>
+            ds.Select(Box).Aggregate(RectangleF.Union);
+
+        /// <summary>柱を強調し、ラベルを表示する。画面外にあるときだけ（拡大率はそのまま）中央へ移動する。</summary>
+        public bool FocusPillar(string pillarId, string label)
+        {
+            _pillarFocusId = pillarId;
+            _pillarFocusLabel = label;
+            var ds = PillarFocusDraws();
+            if (ds.Count == 0) { Invalidate(); return false; }
+            var r = UnionBox(ds);
+            var sr = new RectangleF(origin.X + r.X * scale, origin.Y + r.Y * scale, r.Width * scale, r.Height * scale);
+            if (!ClientRectangle.Contains(Rectangle.Round(sr)))
+            {
+                origin = new PointF(Width / 2f - (r.Left + r.Width / 2) * scale, Height / 2f - (r.Top + r.Height / 2) * scale);
+                RaiseViewChanged();
+            }
+            Invalidate();
+            return true;
+        }
+
+        /// <summary>柱の強調と Tagg ラベルを消す（空いている所のクリック）。</summary>
+        public void ClearPillarFocus()
+        {
+            if (_pillarFocusId == null && _pillarFocusLabel == null) return;
+            _pillarFocusId = null;
+            _pillarFocusLabel = null;
+            Invalidate();
+        }
+
+        /// <summary>柱の強調（図の座標系）。</summary>
+        private void DrawPillarFocus(Graphics g)
+        {
+            var ds = PillarFocusDraws();
+            if (ds.Count == 0) return;
+            float px = 1f / Math.Max(scale, 0.01f);
+            var st = g.Save();
+            g.SmoothingMode = SmoothingMode.AntiAlias;
+            using var fill = new SolidBrush(Color.FromArgb(255, 60, 220));
+            foreach (var d in ds)
+            {
+                var b = Box(d);
+                g.FillRectangle(fill, b.X, b.Y, b.Width, b.Height);
+            }
+            using var pen = new Pen(Color.FromArgb(255, 60, 220), 2.5f * px);
+            var r = RectangleF.Inflate(UnionBox(ds), 6 * px, 6 * px);
+            g.DrawRectangle(pen, r.X, r.Y, r.Width, r.Height);
+            g.Restore(st);
+        }
+
+        /// <summary>柱のラベル（画面座標。拡大率に関係なく読める大きさ）。</summary>
+        private void DrawPillarFocusLabel(Graphics g)
+        {
+            if (string.IsNullOrEmpty(_pillarFocusLabel)) return;
+            var ds = PillarFocusDraws();
+            if (ds.Count == 0) return;
+            // 2026年12月1日 ラベルは図の中央上部の余白に固定し、指示線で柱と結ぶ
+            var r = UnionBox(ds);
+            var sr = new RectangleF(origin.X + r.X * scale, origin.Y + r.Y * scale, r.Width * scale, r.Height * scale);
+            using var font = new Font(Font.FontFamily, 11f, FontStyle.Bold);
+            var size = g.MeasureString(_pillarFocusLabel, font);
+            float x = Math.Max(8, (Width - size.Width) / 2), y = 10;
+            var box = new RectangleF(x - 6, y - 3, size.Width + 12, size.Height + 6);
+            var color = Color.FromArgb(255, 60, 220);
+
+            // 指示線：ラベル下辺の中央 → 柱の枠（ラベルに近い辺）。終点に丸印
+            var from = new PointF(box.Left + box.Width / 2, box.Bottom);
+            var pc = new PointF(sr.Left + sr.Width / 2, sr.Top + sr.Height / 2);
+            var to = new PointF(Math.Clamp(from.X, sr.Left, sr.Right), sr.Top - 6);
+            if (to.Y < from.Y) to = pc; // 柱がラベルより上（画面上端付近）なら中心へ
+            using (var lead = new Pen(color, 1.5f) { DashStyle = DashStyle.Dash })
+            {
+                var mid = new PointF(from.X, from.Y + 12);
+                g.DrawLine(lead, from, mid);
+                g.DrawLine(lead, mid, to);
+            }
+            using (var dot = new SolidBrush(color)) g.FillEllipse(dot, to.X - 4, to.Y - 4, 8, 8);
+
+            using var bg = new SolidBrush(Color.FromArgb(230, 30, 30, 30));
+            using var border = new Pen(color, 1.5f);
+            g.FillRectangle(bg, box);
+            g.DrawRectangle(border, box.X, box.Y, box.Width, box.Height);
+            g.DrawString(_pillarFocusLabel, font, Brushes.White, x, y);
         }
 
         /// <summary>検索・要確認の移動で付けた強調枠を消す（全体表示・Esc）。</summary>
@@ -220,6 +337,7 @@ namespace RGBJWMain.Controls
         /// <summary>図の座標系で描く重ね表示（要確認の枠・ホバー・強調）。</summary>
         private void DrawWorldOverlays(Graphics g)
         {
+            if (_showPillar) DrawPillarFocus(g);
             if (_bounds == null || !_showBeams) return;
             float px = 1f / Math.Max(scale, 0.01f);
             var st = g.Save();
@@ -252,6 +370,7 @@ namespace RGBJWMain.Controls
         private void DrawScreenOverlays(Graphics g)
         {
             g.SmoothingMode = SmoothingMode.AntiAlias;
+            if (_showPillar) DrawPillarFocusLabel(g);
             if (_showcolor) DrawGongquLegend(g);
             if (_hover?.JwSquareBase is JwBeam beam && !_dragging) DrawInfoCard(g, beam, _cursor);
         }

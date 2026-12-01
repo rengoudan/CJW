@@ -75,6 +75,7 @@ namespace RGBControls.Controls
                                 new AntdUI.Column("StartTelosType", "終了タイプ"),
                                 new AntdUI.Column("EndTelosType", "終了タイプ"),
                                 new AntdUI.Column("IsQiegeBeam", "分割"),
+                                new AntdUI.Column("SectionWidth", "梁の幅"),
                                 new AntdUI.Column("BeamXHName", "梁のモデル"),
                                 new AntdUI.Column("Id", "ID"),
                                 //new AntdUI.Column("ParsedQuantity", "解析数")
@@ -84,11 +85,11 @@ namespace RGBControls.Controls
             this.zhutable.Columns = new AntdUI.ColumnCollection
             {
                 new AntdUI.Column("PillarCode", "番号"),
+                                new AntdUI.Column("TaggTitle", "TaggTitle"), // 2026年12月1日 2 列目へ移動
                                 new AntdUI.Column("BaseType", "タイプ"),
                                 new AntdUI.Column("CenterLocation", "中心点"),
                                 new AntdUI.Column("Length", "長さ"),
                                 new AntdUI.Column("DirectionType", "方向"),
-                                new AntdUI.Column("TaggTitle", "TaggTitle"),
                                 //new AntdUI.Column("ParsedQuantity", "解析数")
 
             };
@@ -162,27 +163,22 @@ namespace RGBControls.Controls
         }
 
         /// <summary>
-        /// 梁双击
+        /// 梁クリック：2026年12月1日 原来的双击（全局事件高亮）改为单击，使用预览图的强调（移動・拡大して点滅）
         /// </summary>
-        /// <param name="sender"></param>
-        /// <param name="e"></param>
-        private void liangtable_CellDoubleClick(object sender, AntdUI.TableClickEventArgs e)
+        private void liangtable_CellClick(object sender, AntdUI.TableClickEventArgs e)
         {
-            if (e.RowIndex > 0)
-            {
-                var beam = liangtable[e.RowIndex - 1].record as JwBeamData;
-                if (beam != null)
-                {
-                    if (GlobalEvent.GetGlobalEvent().ControlSelectedSquareEvent != null)
-                    {
-                        GlobalEvent.GetGlobalEvent().ControlSelectedSquareEvent(this, new ControlSelectedSquareArgs
-                        {
-                            Id = beam.Id,
-                            DrawShapeType = JwCore.DrawShapeType.Beam
-                        });
-                    }
-                }
-            }
+            if (e.RowIndex <= 0) return; // 0 は見出し
+            if (liangtable[e.RowIndex - 1].record is not JwBeamData beam) return;
+            jwCanvasControl1.FocusBeamById(beam.Id);
+        }
+
+        /// <summary>2026年12月1日 柱をクリックしたら、この画面の図で柱を強調し TaggTitle を表示する。</summary>
+        private void zhutable_CellClick(object sender, AntdUI.TableClickEventArgs e)
+        {
+            if (e.RowIndex <= 0) return; // 0 は見出し
+            if (zhutable[e.RowIndex - 1].record is not JwPillarData pillar) return;
+            var tagg = string.IsNullOrEmpty(pillar.TaggTitle) ? "(Tagg なし)" : pillar.TaggTitle;
+            jwCanvasControl1.FocusPillar(pillar.Id, $"{pillar.PillarCode}  Tagg: {tagg}");
         }
 
         private void zhutable_CellDoubleClick(object sender, AntdUI.TableClickEventArgs e)
@@ -204,24 +200,14 @@ namespace RGBControls.Controls
             }
         }
 
-        private void lianjietable_CellDoubleClick(object sender, AntdUI.TableClickEventArgs e)
+        /// <summary>
+        /// 接続線クリック：2026年12月1日 原来的双击（全局事件高亮）改为单击，与梁相同的预览强调（移動・拡大して点滅）
+        /// </summary>
+        private void lianjietable_CellClick(object sender, AntdUI.TableClickEventArgs e)
         {
-            if (e.RowIndex > 0)
-            {
-                var lj = lianjietable[e.RowIndex - 1].record as JwLianjieData;
-                if (lj != null)
-                {
-                    if (GlobalEvent.GetGlobalEvent().ControlSelectedSquareEvent != null)
-                    {
-                        GlobalEvent.GetGlobalEvent().ControlSelectedSquareEvent(this, new ControlSelectedSquareArgs
-                        {
-                            Id = lj.Id,
-                            IsLianjie = true
-                        });
-                    }
-                }
-
-            }
+            if (e.RowIndex <= 0) return; // 0 は見出し
+            if (lianjietable[e.RowIndex - 1].record is not JwLianjieData lj) return;
+            jwCanvasControl1.FocusLianjieById(lj.Id);
         }
 
         private void bbgtable_CellDoubleClick(object sender, AntdUI.TableClickEventArgs e)

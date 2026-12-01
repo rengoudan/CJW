@@ -493,6 +493,61 @@ namespace RGBJWMain.Pages
         }
 
         /// <summary>
+        /// 2026年12月1日 予算作成時の梁の型番選択。工事の梁に含まれる幅（100 / 200）ごとに 1 行、基礎データの同じ幅の梁材料だけを選択肢に出す。
+        /// 100mm の梁だけなら 100mm の行だけ、200mm を含めば 200mm の行も出る。
+        /// 前回選んだ型番（梁に書き戻した BeamXHId）があれば初期値にする。中止・選択肢なしなら null、梁が無ければ空。
+        /// </summary>
+        private Dictionary<BeamWidthType, JwMaterialData>? SelectBeamModels(List<JwBeamData> beams, List<JwMaterialData> materials)
+        {
+            var result = new Dictionary<BeamWidthType, JwMaterialData>();
+            var widths = beams.Select(b => b.WidthType).Distinct().OrderBy(w => w).ToList();
+            if (widths.Count == 0) return result;
+
+            var beamMaterials = materials.Where(m => m.MaterialType == MaterialType.梁).ToList();
+            var candidates = widths.ToDictionary(w => w, w => beamMaterials.Where(m => (m.BeamWidth ?? BeamWidthType.W100) == w).ToList());
+            var missing = candidates.Where(kv => kv.Value.Count == 0).Select(kv => $"{(int)kv.Key}mm").ToList();
+            if (missing.Count > 0)
+            {
+                UIMessageBox.ShowError($"幅 {string.Join("・", missing)} の梁の型番が基礎データに登録されていません。\n" +
+                                       "基礎データで梁の材料を追加し、「梁の幅」を選んでから予算を作成してください。");
+                return null;
+            }
+
+            var option = new UIEditOption { AutoLabelWidth = true, Text = "梁の型番の選択" };
+            foreach (var w in widths)
+            {
+                var list = candidates[w].Select(m => new BeamModelItem($"{m.MaterialName} {m.MaterialParameter}（{m.GeneralTitle}）", m.Id)).ToList();
+                // 前回選んだ型番（その幅の梁がすべて同じ型番のとき）を初期値にする
+                var prev = beams.Where(b => b.WidthType == w).Select(b => b.BeamXHId).Distinct().ToList();
+                string initial = prev.Count == 1 && list.Any(i => i.Id == prev[0]) ? prev[0] : list[0].Id;
+                int count = beams.Count(b => b.WidthType == w);
+                option.AddCombobox(WidthKey(w), $"{(int)w}mm 梁（{count}本）", list, nameof(BeamModelItem.Name), nameof(BeamModelItem.Id), initial);
+            }
+
+            var frm = new UIEditForm(option);
+            frm.Render();
+            frm.ShowDialog();
+            if (!frm.IsOK) return null;
+
+            foreach (var w in widths)
+            {
+                string id = Convert.ToString(frm[WidthKey(w)]) ?? "";
+                var m = candidates[w].FirstOrDefault(x => x.Id == id);
+                if (m == null)
+                {
+                    UIMessageBox.ShowError($"{(int)w}mm 梁の型番を選んでください");
+                    return null;
+                }
+                result[w] = m;
+            }
+            return result;
+
+            static string WidthKey(BeamWidthType w) => $"BeamModel{(int)w}";
+        }
+
+        private sealed record BeamModelItem(string Name, string Id);
+
+        /// <summary>
         /// 根据识别 自动生成预算项
         /// </summary>
         /// <param name="data"></param>
@@ -506,6 +561,21 @@ namespace RGBJWMain.Pages
             var beams = await jwProjectMainService.GetBeamDatasAsync(t => subids.Contains(t.JwProjectSubDataId));
             var pillars = await jwProjectMainService.GetPillarDatasAsync(t => subids.Contains(t.JwProjectSubDataId));
             var links = await jwProjectMainService.GetLinkPartDatasAsync(t => subids.Contains(t.JwProjectSubDataId));
+
+            // 2026年12月1日 梁の型番は解析では決めない。工事に含まれる梁の幅（100 / 200）ごとに基礎データから型番を選び、梁に書き戻す
+            var beamModels = SelectBeamModels(beams, wls);
+            if (beamModels == null) return;
+            if (beamModels.Count > 0)
+            {
+                await jwProjectMainService.UpdateBeamModelsAsync(data.Id, beamModels);
+                foreach (var b in beams)
+                {
+                    if (!beamModels.TryGetValue(b.WidthType, out var m)) continue;
+                    b.BeamXHId = m.Id;
+                    b.BeamXHName = m.GeneralTitle;
+                }
+            }
+
             JwBudgetMainData budget = new JwBudgetMainData();
             budget.JwProjectMainDataId = data.Id;
             budget.ProjectName = data.ProjectName;
@@ -537,14 +607,13 @@ namespace RGBJWMain.Pages
                 await jwqitaService.AddJwBudgetSubDataAsync(plbudget);
             }
 
-            var beamgpnames = beams.GroupBy(t => t.BeamXHId).ToList();
+            var beamgpnames = beams.GroupBy(t => t.WidthType).OrderBy(g => g.Key).ToList();
             foreach (var beam in beamgpnames)
             {
                 var beamlength = beam.Sum(t => t.Length);
-                var wl = wls.Where(t => t.Id.Equals(beam.Key)).FirstOrDefault();
-                if (wl == null)
+                if (!beamModels.TryGetValue(beam.Key, out var wl))
                 {
-                    UIMessageBox.ShowError(beam.Key + "のマテリアル情報は存在しません");
+                    UIMessageBox.ShowError($"幅 {(int)beam.Key}mm の梁の型番が選ばれていません");
                     return;
                 }
                 JwBudgetSubData beambudget = new JwBudgetSubData();

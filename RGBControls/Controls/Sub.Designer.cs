@@ -255,7 +255,7 @@ namespace RGBControls.Controls
             lianjietable.Size = new Size(264, 300);
             lianjietable.TabIndex = 14;
             lianjietable.Text = "table1";
-            lianjietable.CellDoubleClick += lianjietable_CellDoubleClick;
+            lianjietable.CellClick += lianjietable_CellClick;
             // 
             // divider3
             // 
@@ -316,6 +316,7 @@ namespace RGBControls.Controls
             zhutable.Size = new Size(264, 300);
             zhutable.TabIndex = 12;
             zhutable.Text = "table1";
+            zhutable.CellClick += zhutable_CellClick;
             zhutable.CellDoubleClick += zhutable_CellDoubleClick;
             // 
             // divider2
@@ -350,7 +351,7 @@ namespace RGBControls.Controls
             liangtable.Size = new Size(264, 300);
             liangtable.TabIndex = 10;
             liangtable.Text = "table1";
-            liangtable.CellDoubleClick += liangtable_CellDoubleClick;
+            liangtable.CellClick += liangtable_CellClick;
             // 
             // divider1
             // 

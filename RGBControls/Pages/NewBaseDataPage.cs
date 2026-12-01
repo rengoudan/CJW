@@ -95,6 +95,12 @@ namespace RGBControls.Pages
             _btnAddMaterial = WorkbenchTheme.ActionButton("＋ データを追加", AntdUI.TTypeMini.Success, () => { _ = RunAsync(AddMaterialAsync); }, _k);
             actions.Controls.Add(_btnAddMaterial);
             actions.Controls.Add(WorkbenchTheme.ActionButton("更新", AntdUI.TTypeMini.Default, () => { _ = ReloadAsync(); }, _k, ghost: true));
+            // 2026年12月1日 穴の由来ごとの上・中・下（全体共通、RGBControls/Forms/HoleFlagRuleForm.cs）
+            actions.Controls.Add(WorkbenchTheme.ActionButton("穴の設定", AntdUI.TTypeMini.Default, () =>
+            {
+                using var f = new RGBControls.Forms.HoleFlagRuleForm();
+                f.ShowDialog(FindForm());
+            }, _k, ghost: true));
             panel.Controls.Add(actions);
 
             panel.Layout += (s, e) =>
@@ -184,6 +190,7 @@ namespace RGBControls.Pages
                 new AntdUI.Column("MaterialName", "材料名称"),
                 new AntdUI.Column("MaterialParameter", "仕　様"),
                 new AntdUI.Column("GeneralTitle", "識別子") { Width = "100" },
+                new AntdUI.Column("BeamWidthText", "梁の幅") { Width = "80", Align = AntdUI.ColumnAlign.Center },
                 new AntdUI.Column("UnitPrice", "単価") { Width = "90" },
                 new AntdUI.Column("UnitName", "単位") { Width = "70", Align = AntdUI.ColumnAlign.Center },
                 new AntdUI.Column("Remark", "摘要"),
@@ -333,6 +340,8 @@ namespace RGBControls.Pages
             option.AddDouble("UnitPrice", "単価", 0);
             option.AddDouble("NumParameter", "数値パラメータ", 0);
             option.AddText("Remark", "摘  要", null, true);
+            bool isBeam = parent.MaterialType == MaterialType.梁;
+            if (isBeam) AddBeamWidthEditor(option, BeamWidthType.W100);
 
             var frm = new UIEditForm(option);
             frm.Render();
@@ -351,9 +360,28 @@ namespace RGBControls.Pages
                 Remark = Text2(frm, "Remark"),
                 MaterialType = parent.MaterialType,
                 JwMaterialTypeDataId = parent.Id,
+                BeamWidth = isBeam ? ReadBeamWidth(frm) : null,
             };
             await jwqitaService.AddJwMaterialDataAsync(data);
         }
+
+        /// <summary>
+        /// 2026年12月1日 梁のデータには幅の区分（100 / 200）を必ず記録する。予算作成時に、解析した梁の幅と同じ区分の型番だけを選べるようにするため。
+        /// </summary>
+        private static void AddBeamWidthEditor(UIEditOption option, BeamWidthType value)
+        {
+            var widths = new[]
+            {
+                new BeamWidthItem("100mm（H-200x100 系）", (int)BeamWidthType.W100),
+                new BeamWidthItem("200mm（H-200x200 系）", (int)BeamWidthType.W200),
+            };
+            option.AddCombobox("BeamWidth", "梁の幅", widths, nameof(BeamWidthItem.Name), nameof(BeamWidthItem.Value), (int)value);
+        }
+
+        private static BeamWidthType ReadBeamWidth(UIEditForm frm) =>
+            Convert.ToInt32(frm["BeamWidth"]) == (int)BeamWidthType.W200 ? BeamWidthType.W200 : BeamWidthType.W100;
+
+        private sealed record BeamWidthItem(string Name, int Value);
 
         /// <summary>ダブルクリックしたデータの内容を編集する。種類（親）は変えない。</summary>
         private async Task EditMaterialAsync(JwMaterialData m)
@@ -366,6 +394,8 @@ namespace RGBControls.Pages
             option.AddDouble("UnitPrice", "単価", (double)m.UnitPrice);
             option.AddDouble("NumParameter", "数値パラメータ", m.NumParameter);
             option.AddText("Remark", "摘  要", m.Remark, true);
+            bool isBeam = m.MaterialType == MaterialType.梁;
+            if (isBeam) AddBeamWidthEditor(option, m.BeamWidth ?? BeamWidthType.W100);
 
             var frm = new UIEditForm(option);
             frm.Render();
@@ -381,6 +411,7 @@ namespace RGBControls.Pages
             m.UnitPrice = Convert.ToDecimal(frm["UnitPrice"]);
             m.NumParameter = Convert.ToDouble(frm["NumParameter"]);
             m.Remark = Text2(frm, "Remark");
+            m.BeamWidth = isBeam ? ReadBeamWidth(frm) : null;
             await jwqitaService.UpdateJwMaterialDataAsync(m);
         }
 

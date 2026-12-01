@@ -19,6 +19,9 @@ namespace JwSharedConfig.Config
 
         /// <summary>2026年11月24日 データの保存先（ローカル SQLite／リモート SQL Server）。再起動後に反映。</summary>
         public DatabaseSettings Database { get; set; } = new();
+
+        /// <summary>2026年12月1日 穴の由来ごとの上・中・下（全体共通）。再解析後に反映。</summary>
+        public HoleRuleSettings HoleRules { get; set; } = new();
         //public FeatureFlags Features { get; set; } = new();
     }
 }

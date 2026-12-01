@@ -170,7 +170,12 @@ namespace JwServices
             {
                 t.MaterialType = type;
                 var materials = await context.JwMaterialDatas.Where(m => m.JwMaterialTypeDataId == id).ToListAsync();
-                foreach (var m in materials) m.MaterialType = type;
+                foreach (var m in materials)
+                {
+                    m.MaterialType = type;
+                    // 2026年12月1日 梁のデータだけ幅の区分を持つ（梁になったら既定 100、梁でなくなったら消す）
+                    m.BeamWidth = type == MaterialType.梁 ? m.BeamWidth ?? BeamWidthType.W100 : null;
+                }
             }
 
             await context.SaveChangesAsync();

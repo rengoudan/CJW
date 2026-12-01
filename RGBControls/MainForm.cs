@@ -57,6 +57,7 @@ namespace RGBControls
             JwFileConsts.EllipseDiameter = config.Csv.Kongjing;
             JwFileConsts.CsvYTiaozheng = config.Csv.Ytiaozheng;
             JwFileConsts.ExcludeDegenerateRectangles = config.Parse.ExcludeDegenerateRectangles;
+            RGBControls.Classes.HoleRuleConfig.ApplyFromConfig(); // 2026年12月1日 穴の由来ごとの上・中・下
         }
 
         

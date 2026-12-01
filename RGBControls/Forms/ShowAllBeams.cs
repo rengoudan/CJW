@@ -418,7 +418,7 @@ namespace RGBControls.Forms
                 string csv = BeamCsv(m.Beam, out var jb);
                 _beam3D.ShowCsv(csv);
                 var b = m.Beam;
-                _beamTitle.Text = $"{b.BeamCode}　{b.FloorName}　長さ {b.Length:0.#}　端部 {EndText(b)}　穴 {m.Holes}"
+                _beamTitle.Text = $"{b.BeamCode}　{b.FloorName}　幅 {(int)b.WidthType}　長さ {b.Length:0.#}　端部 {EndText(b)}　穴 {m.Holes}"
                                   + (jb.HasBFG ? $"　G端 {(int)jb.BaiFangGTBDistance}" : "")
                                   + (b.HasCsv ? "" : "　（CSV対象外）");
             }

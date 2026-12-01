@@ -80,6 +80,13 @@ namespace JwShapeCommon
         public static KPillarType Ktype = KPillarType.A900;
 
         /// <summary>
+        /// 2026年12月1日 自動解析：K柱の型（Ktype）を図面から判定する。
+        /// 柱の識別後、K柱の2つの正方形の中心間距離×縮尺（900／910）の多数決で決める（JwFileHandle.InferKPillarType）。
+        /// false のときは解析設定画面で選んだ Ktype をそのまま使う。
+        /// </summary>
+        public static bool KtypeAuto = false;
+
+        /// <summary>
         /// 单位为mm 实际的宽度
         /// </summary>
         public static double KWidth = 1000;
@@ -96,7 +103,15 @@ namespace JwShapeCommon
         public static int BRParseStyle = 1;
 
 
-        public static double MaxBeamScope = 100;
+        /// <summary>梁の識別範囲の基準値（「識別範囲エラー」の補正を足す前の値）</summary>
+        public const double DefaultMaxBeamScope = 100;
+
+        /// <summary>
+        /// 梁の識別範囲 = DefaultMaxBeamScope + 解析設定画面の「識別範囲エラー」。
+        /// 2026年11月29日 以前は確定のたびに現在値へ足していたため、設定画面を開いて確定するたびに値が増え続けていた。
+        /// 注意：現時点では解析処理のどこからも参照されていない。
+        /// </summary>
+        public static double MaxBeamScope = DefaultMaxBeamScope;
 
         /// <summary>
         /// 文字中点 和所标识对象中间距离最大偏差值
@@ -116,7 +131,50 @@ namespace JwShapeCommon
         /// </summary>
         public static double Gjianju = 5;
 
+        /// <summary>
+        /// 2026年12月1日 勝方が 200mm 梁のときの勝方と敗方の隙間（mm）。解析設定で変更できる。既定は 100mm 勝方と同じ 5。
+        /// </summary>
+        public static double Gjianju200 = 5;
+
+        /// <summary>
+        /// 旧：勝方 100mm 前提の「勝方中心線 → 敗方端面」の距離（50 + 5）。
+        /// 2026年12月1日 以降は勝方の幅で決まる <see cref="WinnerGOffset"/> を使う。
+        /// </summary>
         public static double GBianjuZhongxin = 55;
+
+        /// <summary>
+        /// 2026年12月1日 梁の幅の区分を判定する許容差（mm）。測った幅が 100±この値 / 200±この値 に入らない梁は警告する。
+        /// </summary>
+        public static double BeamWidthTolerance = 15;
+
+        /// <summary>
+        /// 2026年12月1日 幅が 100 / 200 のどちらでもない矩形（隣り合う梁の線で囲まれた矩形など）を梁から除外する。
+        /// </summary>
+        public static bool ExcludeUnknownWidthBeams = true;
+
+        /// <summary>測った幅（mm）を 100 / 200 の区分に分ける（近い方）。</summary>
+        public static BeamWidthType ClassifyBeamWidth(double widthMm) =>
+            widthMm >= 150 ? BeamWidthType.W200 : BeamWidthType.W100;
+
+        /// <summary>測った幅が区分の公称値から許容差以内か</summary>
+        public static bool IsKnownBeamWidth(double widthMm) =>
+            Math.Abs(widthMm - (int)ClassifyBeamWidth(widthMm)) <= BeamWidthTolerance;
+
+        /// <summary>勝方と敗方の隙間（mm）：勝方 200 は設定値、それ以外は従来の Gjianju</summary>
+        public static double WinnerGap(BeamWidthType winner) =>
+            winner == BeamWidthType.W200 ? Gjianju200 : Gjianju;
+
+        /// <summary>
+        /// 2026年12月1日 G 端：勝方の中心線から敗方の端面までの距離（mm）= 勝方の公称幅/2 + 隙間。
+        /// 勝方 100 → 50 + 5 = 55（従来の GBianjuZhongxin と同じ）、勝方 200 → 100 + 5 = 105。
+        /// 公称幅を使うのは、図面の測定誤差（99.99 など）で孔位置がずれないようにするため。
+        /// </summary>
+        public static double WinnerGOffset(BeamWidthType winner) => (int)winner / 2.0 + WinnerGap(winner);
+
+        /// <summary>
+        /// 2026年12月1日 解析時に付ける梁の大まかな型（具体的な型番は予算作成時に選び、BeamXHName に書き戻す）
+        /// </summary>
+        public static string GenericBeamName(BeamWidthType t) => t == BeamWidthType.W200 ? "H-200x200" : "H-200x100";
 
         //public static double
         #endregion
@@ -172,6 +230,12 @@ namespace JwShapeCommon
                return  (int)Math.Log(JwFileConsts.JwScale, 10);
             }
         }
+
+        /// <summary>
+        /// 2026年11月29日 梁の幅・高さを丸める桁数（JiangjingduInt - 2、Math.Round が受け付ける 0～15 に収める）。
+        /// 縮尺が 1/100 より大きい図面（1/50 など）では JiangjingduInt - 2 が負になり「梁線の変換」で例外になっていた。
+        /// </summary>
+        public static int SizeRoundDigits => Math.Clamp(JiangjingduInt - 2, 0, 15);
 
         /// <summary>
         /// 识别梁的 颜色编号

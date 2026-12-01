@@ -105,6 +105,18 @@ namespace JwData.Migrations.SqlServer.Migrations
                     b.Property<int>("BaiFangGTBDistance")
                         .HasColumnType("int");
 
+                    b.Property<double>("EndGOffset")
+                        .HasColumnType("float");
+
+                    b.Property<double>("SectionWidth")
+                        .HasColumnType("float");
+
+                    b.Property<double>("StartGOffset")
+                        .HasColumnType("float");
+
+                    b.Property<int>("WidthType")
+                        .HasColumnType("int");
+
                     b.Property<string>("BeamCode")
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
@@ -414,6 +426,9 @@ namespace JwData.Migrations.SqlServer.Migrations
 
                     b.Property<int>("LianjieCompentType")
                         .HasColumnType("int");
+
+                    b.Property<double>("Gap200")
+                        .HasColumnType("float");
 
                     b.Property<int>("LianjieParsingMethod")
                         .HasColumnType("int");
@@ -830,6 +845,9 @@ namespace JwData.Migrations.SqlServer.Migrations
                         .HasColumnType("nvarchar(max)");
 
                     b.Property<int>("MaterialType")
+                        .HasColumnType("int");
+
+                    b.Property<int?>("BeamWidth")
                         .HasColumnType("int");
 
                     b.Property<double>("NumParameter")

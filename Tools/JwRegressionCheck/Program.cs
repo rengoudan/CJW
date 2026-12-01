@@ -156,6 +156,7 @@ static class Program
         JwFileConsts.BRParseColore = c.DownPillarColorNumber;          // 画面では「下階柱」の色を BR 色に使う
         JwFileConsts.LianjieParseColor = Col(c.LianjieColorNumber);
         JwFileConsts.NearSpliteMax = c.NearSpliteMax;
+        JwFileConsts.Gjianju200 = c.Gap200;
         JwFileConsts.LianjieParsingMethod = c.LianjieParsingMethod;
         JwFileConsts.PillarDrawingMethod = c.PillarDrawingMethod;
         JwFileConsts.SpliteDrawingMethod = c.SplitDrawingMethod;
@@ -181,6 +182,38 @@ static class Program
         var f = typeof(JwFileConsts).GetField("ExcludeDegenerateRectangles", BindingFlags.Public | BindingFlags.Static);
         if (f != null) f.SetValue(null, exclude);
         Console.WriteLine($"解析設定: 退化矩形を除外 = {(f == null ? "（このバージョンには無い設定）" : exclude.ToString())}");
+        ApplyHoleRules(appconfig);
+    }
+
+    /// <summary>
+    /// 2026年12月1日 穴の由来ごとの上・中・下（appconfig.json の HoleRules）。
+    /// 旧バージョンには HoleFlagRules が無いため、存在する場合のみ反射で設定する。
+    /// </summary>
+    static void ApplyHoleRules(string? appconfig)
+    {
+        var t = typeof(JwFileConsts).Assembly.GetType("JwShapeCommon.HoleFlagRules");
+        if (t == null) { Console.WriteLine("穴設定: （このバージョンには無い設定）"); return; }
+        t.GetMethod("ResetToDefaults")!.Invoke(null, null);
+        var trySet = t.GetMethod("TrySet")!;
+        int count = 0;
+        if (appconfig != null && File.Exists(appconfig))
+        {
+            using var doc = System.Text.Json.JsonDocument.Parse(File.ReadAllText(appconfig));
+            if (doc.RootElement.TryGetProperty("HoleRules", out var hr))
+            {
+                foreach (var (name, minimal) in new[] { ("Normal", false), ("Minimal", true) })
+                {
+                    if (!hr.TryGetProperty(name, out var list) || list.ValueKind != System.Text.Json.JsonValueKind.Array) continue;
+                    foreach (var e in list.EnumerateArray())
+                    {
+                        bool B(string n) => e.TryGetProperty(n, out var v) && v.GetBoolean();
+                        string from = e.TryGetProperty("CreateFrom", out var cf) ? cf.GetString() ?? "" : "";
+                        if ((bool)trySet.Invoke(null, new object[] { minimal, from, B("Top"), B("Center"), B("Bottom") })!) count++;
+                    }
+                }
+            }
+        }
+        Console.WriteLine($"穴設定: 既定値から変更 {count} 件");
     }
 
     static void ApplyCsvSettings(string? appconfig)

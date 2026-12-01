@@ -65,6 +65,12 @@ namespace RGBJWMain.Forms
             if (jwProjectPathModel != null && !string.IsNullOrEmpty(jwProjectPathModel.Path))
             {
                 _path = jwProjectPathModel.Path;
+                // 2026年11月29日 図面を開いたらすぐ解析：先に解析設定を推定・確定する（FileParseForm.AutoImport.cs）
+                if (AutoImport != null && !await PrepareAutoImportAsync())
+                {
+                    if (!IsDisposed) Close();
+                    return;
+                }
                 await ParseAsync();
             }
         }
@@ -215,6 +221,8 @@ namespace RGBJWMain.Forms
         {
             if (_jwFileHandle != null)
             {
+                // 2026年11月29日 自動解析：ツールバーの階名を反映（空・重複ならここで止めて直してもらう）
+                if (!await ApplyFloorNameAsync()) return;
                 this.ShowProcessForm(200);
                 try
                 {
@@ -226,6 +234,7 @@ namespace RGBJWMain.Forms
                         if (sbd == null)
                         {
                             await SaveDataAsync();
+                            await SavePendingSettingsAsync(); // 2026年11月29日 使った解析設定を顧客設定として保存
                         }
                         else
                         {

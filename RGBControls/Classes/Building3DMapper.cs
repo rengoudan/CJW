@@ -12,6 +12,7 @@ namespace RGBControls.Classes
     /// 2026年11月27日 建物全体の 3D 表示用に、工事の各階のデータを実寸の表示データへ変換する（読み取りのみ。データは書き換えない）。
     /// ・図面座標 × 縮尺 ＝ 実寸 mm（JwExtend.DataToJw と同じ解釈：Location＝左上、Y は上向き）
     /// ・梁の鋼材は BeamXHName → 階の既定 → CSV と同じ H-200x100x5.5x8
+    ///   2026年12月1日 幅 200 の梁で型番が未選択（BeamXHName が「H-200x200」など寸法不足）なら H-200x200x8x12
     /// ・階の順：階名（取り込み時の既定はファイル名、例「xxx1階」）の数字。全階に数字が無ければ取り込んだ順
     /// </summary>
     internal static class Building3DMapper
@@ -52,7 +53,7 @@ namespace RGBControls.Classes
                     X1 = (horizontal ? x + w : x + w / 2) * s,
                     Y0 = (horizontal ? y - h / 2 : y - h) * s,
                     Y1 = (horizontal ? y - h / 2 : y) * s,
-                    Size = ParseSize(b.BeamXHName) ?? defaultSize,
+                    Size = ParseSize(b.BeamXHName) ?? (b.WidthType == BeamWidthType.W200 ? BuildingDefaults.Beam200Size : defaultSize),
                     Holes = holes,
                     HoleError = holeError,
                 });

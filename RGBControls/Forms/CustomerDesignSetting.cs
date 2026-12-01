@@ -36,8 +36,6 @@ namespace RGBJWMain.Forms
             this.JwCustomer = customerData;
             this.uiMarkLabel6.Visible = false;
             this.uiTextBox1.Visible = false;  
-            this.uiMarkLabel7.Visible = false;
-            this.uiComboBox3.Visible = false;
         }
 
         private bool isloadbyparse = false;
@@ -50,7 +48,10 @@ namespace RGBJWMain.Forms
             InitializeComponent();
             if (customerData.MainData.JwCustomerDataId.HasValue)
             {
-                this.JwCustomer = customerData.MainData.JwCustomerData;
+                // 2026年11月29日 ナビゲーションが読み込まれていないと顧客設定の読み込み・保存が黙って飛ばされるため、
+                // この画面で使うのは Id だけなので外部キーから補う
+                this.JwCustomer = customerData.MainData.JwCustomerData
+                    ?? new JwCustomerData { Id = customerData.MainData.JwCustomerDataId.Value };
             }
             isloadbyparse = true;
             _path = customerData.Path;
@@ -113,8 +114,13 @@ namespace RGBJWMain.Forms
         private async void uiButton1_Click(object sender, EventArgs e)
         {
             // 2026年11月22日 階名の重複は解析前に確認する（CustomerDesignSetting.Import.cs）
-            if (!await CheckFloorNameAsync()) return;
-            if (JwCustomer != null && jwCustDesignConstData == null)
+            if (!SkipFloorCheck && !await CheckFloorNameAsync()) return;
+            if (!PersistSettings)
+            {
+                // 2026年11月29日 自動解析：設定は解析にだけ使い、顧客設定への保存は解析結果の「保存」時に行う（CustomerDesignSetting.AutoParse.cs）
+                PendingSettings = BuildSettingsData();
+            }
+            else if (JwCustomer != null && jwCustDesignConstData == null)
             {
                 if (jwCustDesignConstData == null)
                 {
@@ -145,6 +151,7 @@ namespace RGBJWMain.Forms
                     data.PillarDrawingMethod= (PillarDrawingMethod)uiComboBox6.SelectedValue;
                     data.SplitDrawingMethod = (PillarDrawingMethod)ucbfgm.SelectedValue;
                     data.LianjieCompentType = (LianjieCompentType)lianjiecompenttypecbb.SelectedValue;
+                    data.Gap200 = uiGap200.Value;
                     await jwqitaService.AddJwCustDesignConstDataAsync(data);
                 }
                 else
@@ -177,6 +184,7 @@ namespace RGBJWMain.Forms
                         jwCustDesignConstData.JwCustomerDataId = JwCustomer.Id;
                     }
                     jwCustDesignConstData.LianjieCompentType = (LianjieCompentType)lianjiecompenttypecbb.SelectedValue;
+                    jwCustDesignConstData.Gap200 = uiGap200.Value;
                     await jwqitaService.UpdateJwCustDesignConstDataAsync(jwCustDesignConstData);
                 }
             }
@@ -208,6 +216,7 @@ namespace RGBJWMain.Forms
                         jwCustDesignConstData.PillarDrawingMethod = (PillarDrawingMethod)uiComboBox6.SelectedValue;
                     jwCustDesignConstData.SplitDrawingMethod=(PillarDrawingMethod)ucbfgm.SelectedValue;
                     jwCustDesignConstData.LianjieCompentType = (LianjieCompentType)lianjiecompenttypecbb.SelectedValue;
+                    jwCustDesignConstData.Gap200 = uiGap200.Value;
                     if (JwCustomer != null)
                     {
                         jwCustDesignConstData.JwCustomerDataId = JwCustomer.Id;
@@ -260,8 +269,9 @@ namespace RGBJWMain.Forms
 
             JwFileConsts.NearSpliteMax = uiNearSpliteMax.Value;
             propn.FloorName = uiTextBox1.Text;
-            propn.MaterialData = uiComboBox3.SelectedItem as JwMaterialData;
-            JwFileConsts.MaxBeamScope = JwFileConsts.MaxBeamScope + uiDoubleUpDown1.Value;
+            // 2026年12月1日 材料（梁の型番）は解析設定では選ばない。幅 100/200 だけ記録し、予算作成時に型番を選ぶ
+            JwFileConsts.Gjianju200 = uiGap200.Value;
+            JwFileConsts.MaxBeamScope = JwFileConsts.DefaultMaxBeamScope + uiDoubleUpDown1.Value; // 2026年11月29日 基準値に足す（確定のたびに累積しない）
 
             JwFileConsts.LianjieParsingMethod= (LianjieParsingMethod)uiComboBox5.SelectedValue;
             JwFileConsts.PillarDrawingMethod = (PillarDrawingMethod)uiComboBox6.SelectedValue;
@@ -269,6 +279,8 @@ namespace RGBJWMain.Forms
             //2026年6月10日
             JwFileConsts.SpliteDrawingMethod=(PillarDrawingMethod)ucbfgm.SelectedValue;
             JwFileConsts.Ktype= (KPillarType)uiComboBox7.SelectedValue;
+            // 2026年12月1日 自動解析（PersistSettings=false）では Ktype を K柱の間隔から判定する（JwFileHandle.InferKPillarType）
+            JwFileConsts.KtypeAuto = !PersistSettings;
 
             JwFileConsts.EWaiKongColor=uiComboBox8.SelectedItem as JwColor;
             JwFileConsts.LjCompentType=(LianjieCompentType) lianjiecompenttypecbb.SelectedValue;
@@ -353,6 +365,7 @@ namespace RGBJWMain.Forms
                     uiComboBox5.SelectedValue = z.LianjieParsingMethod;
                     uiComboBox6.SelectedItem = z.PillarDrawingMethod;
                     ucbfgm.SelectedItem = z.SplitDrawingMethod;
+                    uiGap200.Value = z.Gap200;
                 }
             }
             if (isloadbyparse)
@@ -363,21 +376,6 @@ namespace RGBJWMain.Forms
                 string floorname = Path.GetFileNameWithoutExtension(_path);
                 propn.FloorName = floorname;
                 uiTextBox1.Text= floorname;
-                //dbContext.JwMaterialDatas.Where(t=>t.MaterialType==MaterialType.梁).ToList();
-                var allst = await jwqitaService.GetMaterialDataAsync();
-                var medlst = allst.Where(t => t.MaterialType == MaterialType.梁).ToList();
-                if (medlst.Count > 0)
-                {
-                    uiComboBox3.DataSource = medlst;
-                    uiComboBox3.DisplayMember = "MaterialName";
-                    uiComboBox3.ValueMember = "Id";
-                }
-                else
-                {
-                    UIMessageBox.ShowError("基礎データが未登録です");
-                    this.Close();
-                    return;
-                }
             }
             AfterSettingsLoaded(); // 2026年11月22日 CustomerDesignSetting.Import.cs（簡易確認からの自動確定など）
 

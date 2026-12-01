@@ -350,7 +350,7 @@ namespace RGBControls.Forms
         }
 
         /// <summary>図面の縮図。灰色の全体図はサイズ変更時だけ描き直してキャッシュする。</summary>
-        private sealed class PreviewPanel : Panel
+        internal sealed class PreviewPanel : Panel
         {
             private readonly JwwColorStats _stats;
             private readonly RectangleF _bounds;

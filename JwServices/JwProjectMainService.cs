@@ -225,6 +225,32 @@ namespace JwServices
             }
         }
 
+        /// <summary>
+        /// 2026年12月1日 予算作成時に選んだ梁の型番を、工事の全階の梁へ幅の区分ごとに書き戻す。
+        /// 階の既定型番（DefaultBeamXH*）は、その階の梁が 1 種類の幅だけならその型番、複数なら型番名を「/」で並べる（Id は空）。
+        /// </summary>
+        public Task UpdateBeamModelsAsync(long mainId, IReadOnlyDictionary<BeamWidthType, JwMaterialData> models) => WriteAsync(async () =>
+        {
+            var subs = await context.Set<JwProjectSubData>().Where(s => s.JwProjectMainDataId == mainId).ToListAsync();
+            var subIds = subs.Select(s => s.Id).ToList();
+            var beams = await context.Set<JwBeamData>().Where(b => subIds.Contains(b.JwProjectSubDataId)).ToListAsync();
+            foreach (var b in beams)
+            {
+                if (!models.TryGetValue(b.WidthType, out var m)) continue;
+                b.BeamXHId = m.Id;
+                b.BeamXHName = m.GeneralTitle;
+            }
+            foreach (var sub in subs)
+            {
+                var used = beams.Where(b => b.JwProjectSubDataId == sub.Id).Select(b => b.WidthType).Distinct().OrderBy(w => w)
+                                .Where(models.ContainsKey).Select(w => models[w]).ToList();
+                if (used.Count == 0) continue;
+                sub.DefaultBeamXHId = used.Count == 1 ? used[0].Id : string.Empty;
+                sub.DefaultBeamXHName = string.Join("/", used.Select(m => m.GeneralTitle));
+            }
+            await context.SaveChangesAsync();
+        });
+
         public async Task UpdateBeamBFDistance(string beamId, BaiFangGTBDistanceType baiFangGTB)
         {
             var beam = await GetByIdAsync<JwBeamData>(beamId);
@@ -317,15 +343,19 @@ namespace JwServices
 
         private async Task SaveNewParseResultCore(JwFileHandle fileHandle)
         {
-            fileHandle._subData.DefaultBeamXHId = fileHandle.ProjectPathModel.MaterialData.Id;
-            fileHandle._subData.DefaultBeamXHName = fileHandle.ProjectPathModel.MaterialData.GeneralTitle;
+            // 2026年12月1日 解析では梁の型番を決めない：幅の区分ごとの大まかな型（H-200x100 / H-200x200）だけ記録し、
+            // 具体的な型番は予算作成時に選んで BeamXHId / BeamXHName に書き戻す（UpdateBeamModelsAsync）
+            var widths = fileHandle._beamdatas.Select(b => b.WidthType).Distinct().OrderBy(w => w).ToList();
+            fileHandle._subData.DefaultBeamXHId = string.Empty;
+            fileHandle._subData.DefaultBeamXHName = string.Join("/", (widths.Count == 0 ? new List<BeamWidthType> { BeamWidthType.W100 } : widths)
+                .Select(JwFileConsts.GenericBeamName));
             await AddNewSub(fileHandle._subData);
             if (fileHandle._beamdatas.Count > 0)
             {
                 foreach (var pl in fileHandle._beamdatas)
                 {
-                    pl.BeamXHId = fileHandle.ProjectPathModel.MaterialData.Id;
-                    pl.BeamXHName = fileHandle.ProjectPathModel.MaterialData.GeneralTitle;
+                    pl.BeamXHId = string.Empty;
+                    pl.BeamXHName = JwFileConsts.GenericBeamName(pl.WidthType);
                     await AddAsync<JwBeamData>(pl);
                 }
             }

@@ -300,6 +300,16 @@ namespace JwCore
     }
 
     /// <summary>
+    /// 2026年12月1日 梁の幅の区分（設計図上の梁の幅、mm）。
+    /// 100 は H-200x100 系、200 は H-200x200 系。具体的な型番は予算作成時に基礎データから選ぶ。
+    /// </summary>
+    public enum BeamWidthType
+    {
+        W100 = 100,
+        W200 = 200,
+    }
+
+    /// <summary>
     /// x还是y方向的偏移 2026年3月9日添加
     /// </summary>
     public enum OffsetMode

@@ -162,9 +162,9 @@ namespace RGBJWMain.Controls
         {
             if (canvasDraw != null)
             {
-                // 2026年11月23日 通り芯の寸法を表示するときは、図の周りに寸法の分の余白を空ける（左右・上下で合計）
-                int margin = _showDimension ? DimensionFitMargin : 40;
-                canvasDraw.Draw(Width, Height, margin, margin);
+                // 2026年12月1日 寸法を表示するときは、寸法の段数に合わせて図の周りに余白を空ける（左右・上下で合計）
+                var margin = DimensionFitMargin(canvasDraw);
+                canvasDraw.Draw(Width, Height, margin.X, margin.Y);
                 //_jwDrawShape.Draw();
                 if (canvasDraw.controls != null)
                 {
@@ -829,6 +829,9 @@ namespace RGBJWMain.Controls
                     Invalidate();
 
                 }
+                // 2026年12月1日 空いている所（梁・柱の外）をクリックしたら、柱一覧で選んだ柱の強調と Tagg を消す
+                if (!re && !_bounds.Any(t => t.ShapeType == DrawShapeType.Pillar && Box(t).Contains(logicPoint)))
+                    ClearPillarFocus();
             }
             base.OnClick(e);
         }

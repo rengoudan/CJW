@@ -1,0 +1,20 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!--
+    開発用プロトタイプ（製品には含めない）：色設定なしで jww の「色 → 用途」を幾何特徴から推定し、
+    DB に保存済みの顧客設定（正解）と比較する。図面・DB はリポジトリに入れず、引数で渡す。
+  -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net6.0-windows</TargetFramework>
+    <UseWindowsForms>true</UseWindowsForms>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <PlatformTarget>x64</PlatformTarget>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\JwServices\JwServices.csproj" />
+  </ItemGroup>
+
+</Project>

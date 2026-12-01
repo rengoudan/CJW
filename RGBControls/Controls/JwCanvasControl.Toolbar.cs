@@ -407,6 +407,32 @@ namespace RGBJWMain.Controls
             SetStatusMessage($"{beam.BeamCode}（{_searchIndex + 1}/{_searchHits.Count}）　Enter で次へ");
         }
 
+        /// <summary>2026年12月1日 梁一覧のクリック：検索と同じ強調（移動・拡大して点滅）。</summary>
+        public bool FocusBeamById(string beamId)
+        {
+            var beam = _canvasDraw?.jwCanvas?.Beams?.FirstOrDefault(b => b.Id == beamId);
+            if (beam == null) return false;
+            if (!_layers.Contains(Layer.Beam)) { _layers.Add(Layer.Beam); _mode = MatchMode(); ApplyLayers(); }
+            jwShowBeams1.FocusBeam(beam);
+            SetStatusMessage(beam.BeamCode);
+            return true;
+        }
+
+        /// <summary>2026年12月1日 接続線一覧のクリック：梁と同じ強調（移動・拡大して点滅）。</summary>
+        public bool FocusLianjieById(string lianjieId)
+        {
+            // 強調枠は梁の表示中に描くので、梁の表示を入れる
+            if (!_layers.Contains(Layer.Beam)) { _layers.Add(Layer.Beam); _mode = MatchMode(); ApplyLayers(); }
+            return jwShowBeams1.FocusLianjie(lianjieId);
+        }
+
+        /// <summary>2026年12月1日 柱を強調し、ラベル（TaggTitle など）を表示する（柱一覧のクリック）。</summary>
+        public bool FocusPillar(string pillarId, string label)
+        {
+            if (!_layers.Contains(Layer.Pillar)) { _layers.Add(Layer.Pillar); _mode = MatchMode(); ApplyLayers(); }
+            return jwShowBeams1.FocusPillar(pillarId, label);
+        }
+
         private void MoveNeedCheck(int delta)
         {
             if (_needCheckBeams.Count == 0) return;

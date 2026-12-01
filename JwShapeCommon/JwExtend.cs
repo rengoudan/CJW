@@ -100,14 +100,25 @@ namespace JwShapeCommon
                 JWPoint lb = new JWPoint(data.LastLocation!.X, data.LastLocation!.Y);
                 double ds = data.CenterWidth.HasValue ? data.CenterWidth.Value : 0;
                 JwPillar pillar = new JwPillar(la, lb, ds);
-                return pillar;
+                return CopyPillarInfo(pillar, data);
             }
             else
             {
                 JWPoint l = new JWPoint(data.Location.X, data.Location.Y);
                 JwPillar pillar = new JwPillar(l, l, 0);
-                return pillar;
+                return CopyPillarInfo(pillar, data);
             }
+        }
+
+        /// <summary>
+        /// 2026年12月1日 Id・番号・Tagg を引き継ぐ（原来没有设置 Id，图上的柱与柱一览的数据无法对应，点击一览不能高亮）
+        /// </summary>
+        private static JwPillar CopyPillarInfo(JwPillar pillar, JwPillarData data)
+        {
+            if (!string.IsNullOrEmpty(data.Id)) pillar.Id = data.Id;
+            pillar.PillarCode = data.PillarCode ?? "";
+            pillar.TagName = data.TaggTitle;
+            return pillar;
         }
 
         /// <summary>
@@ -276,6 +287,7 @@ namespace JwShapeCommon
                     jwbm.GongQu = bm.GongQu;
                     jwbm.HasBFG = bm.HasBFG;
                     jwbm.BaiFangGTBDistance = bm.BaiFangGTBDistance;
+                    jwbm.CopyWidthFrom(bm);
                     jwbm.InitialBeamCode = bm.InitialBeamCode;
                     jwbm.HasCsv = bm.HasCsv;
                     jwbm.Jiaodu = bm.Jiaodu;
@@ -427,6 +439,7 @@ namespace JwShapeCommon
             jwbm.GongQu = bm.GongQu;
             jwbm.HasBFG = bm.HasBFG;
             jwbm.BaiFangGTBDistance = bm.BaiFangGTBDistance;
+            jwbm.CopyWidthFrom(bm);
             jwbm.InitialBeamCode = bm.InitialBeamCode;
             jwbm.HasCsv = bm.HasCsv;
             //jwbm.HasEndSide=bm.has
@@ -522,37 +535,8 @@ namespace JwShapeCommon
     bool returnHole)
         {
             // ① HoleCreateFrom → HasTop/HasCenter/HasBottom 映射表
-            (bool top, bool center, bool bottom) GetFlags(HoleCreateFrom from)
-            {
-                if (JwFileConsts.MinimalStrategy)
-                {
-                    return from switch
-                    {
-                        HoleCreateFrom.Pillar => (true, true, false),
-                        HoleCreateFrom.DownPillar => (false, true, true),
-                        HoleCreateFrom.JieChu => (false, true, false),
-                        HoleCreateFrom.JieChuG => (false, true, false),
-                        HoleCreateFrom.FengeJ => (false, true, false),
-                        HoleCreateFrom.AddedHole => (true, false, false),
-                        _ => (false, false, false)
-                    };
-                }
-                else
-                {
-                    return from switch
-                    {
-                        HoleCreateFrom.Pillar => (true, true, false),
-                        HoleCreateFrom.DownPillar => (false, true, true),
-                        HoleCreateFrom.JieChu => (true, true, true),
-                        HoleCreateFrom.JieChuG => (false, true, false),
-                        HoleCreateFrom.FengeJ => (false, true, false),
-                        HoleCreateFrom.AddedHole => (true, false, false),
-                        _ => (false, false, false)
-                    };
-                }
-            }
-
-            var flags = GetFlags(createFrom);
+            // 2026年12月1日 改为可配置（HoleFlagRules，全局；既定值与原写死的表相同）
+            var flags = HoleFlagRules.Get(JwFileConsts.MinimalStrategy, createFrom);
 
             // ② 查找是否已有 hole
             var existing = beam.Holes.FirstOrDefault(t => t.Location.IsEqualsWithError(location));
