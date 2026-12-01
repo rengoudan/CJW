@@ -29,6 +29,7 @@
             pageHeader1 = new AntdUI.PageHeader();
             button1 = new AntdUI.Button();
             btnBack = new AntdUI.Button();
+            btnLog = new AntdUI.Button();
             contentHost = new Panel();
             pageHeader1.SuspendLayout();
             SuspendLayout();
@@ -36,6 +37,7 @@
             // pageHeader1（顶部栏：标题・返回・设置）
             //
             pageHeader1.Controls.Add(button1);
+            pageHeader1.Controls.Add(btnLog);
             pageHeader1.Controls.Add(btnBack);
             pageHeader1.DividerThickness = 3F;
             pageHeader1.Dock = DockStyle.Top;
@@ -59,6 +61,16 @@
             button1.TabIndex = 0;
             button1.Click += button1_Click;
             //
+            // btnLog（ログ：標題栏から開く）
+            // 
+            btnLog.Dock = DockStyle.Right;
+            btnLog.Ghost = true;
+            btnLog.Name = "btnLog";
+            btnLog.Size = new Size(112, 40);
+            btnLog.TabIndex = 2;
+            btnLog.Text = "ログ";
+            btnLog.Click += (s, e) => ShowNav(RGBControls.Pages.WorkbenchNav.Logs);
+            // 
             // btnBack（戻る：ホームへ）
             //
             btnBack.Dock = DockStyle.Right;
@@ -99,6 +111,7 @@
         private AntdUI.PageHeader pageHeader1;
         private AntdUI.Button button1;
         private AntdUI.Button btnBack;
+        private AntdUI.Button btnLog;
         private Panel contentHost;
     }
 }

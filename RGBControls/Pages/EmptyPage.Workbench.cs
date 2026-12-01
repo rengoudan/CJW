@@ -226,7 +226,6 @@ namespace RGBJWMain.Pages
             (WorkbenchNav.Budget, "予算管理", "工事ごとの予算の作成・Excel出力"),
             (WorkbenchNav.Customers, "顧客管理", "顧客・解析設定"),
             (WorkbenchNav.BaseData, "データ管理", "材料・梁の鋼材・穴の設定"),
-            (WorkbenchNav.Logs, "ログ", "処理の記録とエラー"),
         };
 
         private Control ModuleCard(WorkbenchNav nav, string title, string hint)
