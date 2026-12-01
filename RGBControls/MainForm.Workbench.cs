@@ -9,7 +9,7 @@ namespace RGBControls
     {
         private NewProjectMainPage? _projectsPage;
 
-        public void ShowNav(WorkbenchNav nav) => uiNavBar1.SelectedIndex = (int)nav;
+        public void ShowNav(WorkbenchNav nav) => SelectNavItem((int)nav);
 
         public async Task ShowProjectsAsync(IEnumerable<long>? ids, string? label)
         {

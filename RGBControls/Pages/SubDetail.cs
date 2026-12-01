@@ -20,6 +20,7 @@ using System.Windows.Forms;
 
 namespace RGBJWMain.Pages
 {
+    using RGBControls.Classes;
     public partial class SubDetail : UIPage
     {
         public JwDataContext? dbContext;
@@ -388,7 +389,7 @@ namespace RGBJWMain.Pages
                         bs = Encoding.Convert(Encoding.GetEncoding("UTF-8"), Encoding.Default, bs);
                         string q = Encoding.Default.GetString(bs);
                         System.IO.File.WriteAllText(fName, q, Encoding.GetEncoding("Shift-JIS"));   // 向文件中写入内容
-                        AntdUI.Modal.open(new AntdUI.Modal.Config(this, "完了", "CSVへのエクスポートが完了しました。", AntdUI.TType.Success)
+                        AntdUI.Modal.open(new AntdUI.Modal.Config(FindForm(), "完了", "CSVへのエクスポートが完了しました。", AntdUI.TType.Success)
                         {
                             OnButtonStyle = (id, btn) =>
                             {

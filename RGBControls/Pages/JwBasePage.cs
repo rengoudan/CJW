@@ -10,12 +10,13 @@ using System.Threading.Tasks;
 
 namespace RGBJWMain.Pages
 {
+    using RGBControls.Classes;
     /// <summary>
     /// xiugai
     /// </summary>
     /// <typeparam name="TModel"></typeparam>
-    public class JwBasePage:UIPage
-    //public class JwBasePage<TModel>:UIPage where TModel : class
+    public class JwBasePage: AppPage
+    //public class JwBasePage<TModel>: AppPage where TModel : class
     {
         public JwDataContext? dbContext;
 

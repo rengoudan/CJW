@@ -12,7 +12,8 @@ using System.Windows.Forms;
 
 namespace RGBJWMain.Pages
 {
-    public partial class TestsPage : UIPage
+    using RGBControls.Classes;
+    public partial class TestsPage : AppPage
     {
         public TestsPage()
         {

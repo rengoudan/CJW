@@ -14,7 +14,8 @@ using System.Windows.Forms;
 
 namespace RGBJWMain.Pages
 {
-    public partial class ProjectMainPage : UIPage
+    using RGBControls.Classes;
+    public partial class ProjectMainPage : AppPage
     {
         public ProjectMainPage()
         {
@@ -32,7 +33,7 @@ namespace RGBJWMain.Pages
 
         private void uiDataGridView1_CellDoubleClick(object sender, DataGridViewCellEventArgs e)
         {
-            var z = this.ParentForm as JwMainForm;
+            string? optype = null; // 旧 JwMainForm 経由のみで使われていた（JwMainForm 削除に伴い未設定）
 
             if (e.RowIndex == -1)
             {
@@ -42,9 +43,9 @@ namespace RGBJWMain.Pages
             var q = uiDataGridView1.Rows[e.RowIndex].DataBoundItem as JwProjectClientDto;
             if (q != null)
             {
-                if (!string.IsNullOrEmpty(z.Optype))
+                if (!string.IsNullOrEmpty(optype))
                 {
-                    if (z.Optype == "1")
+                    if (optype == "1")
                     {
                         string titlemsg = string.Format("将JW选择的内容作为{0}的一部分处理", q.ProjectName);
                         if (ShowAskDialog(titlemsg))

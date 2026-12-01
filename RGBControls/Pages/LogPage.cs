@@ -4,11 +4,12 @@ using Sunny.UI;
 
 namespace RGBControls.Pages
 {
+    using RGBControls.Classes;
     /// <summary>
     /// 日志查看页（导航栏「ログ」）。读取 %LocalAppData%\RGBJW\logs 下的日志文件，
     /// 可按日期、级别、关键字筛选，选中一行在下方显示完整内容（含堆栈）。纯代码构建。
     /// </summary>
-    public class LogPage : UIPage
+    public class LogPage : AppPage
     {
         private const int MaxRows = 5000;
 

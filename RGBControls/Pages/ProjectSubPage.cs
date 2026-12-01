@@ -13,7 +13,8 @@ using System.Windows.Forms;
 
 namespace RGBJWMain.Pages
 {
-    public partial class ProjectSubPage : UIPage
+    using RGBControls.Classes;
+    public partial class ProjectSubPage : AppPage
     {
         public ProjectSubPage()
         {

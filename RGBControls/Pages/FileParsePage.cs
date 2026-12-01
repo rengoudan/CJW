@@ -16,7 +16,8 @@ using static System.Windows.Forms.VisualStyles.VisualStyleElement;
 
 namespace RGBJWMain.Pages
 {
-    public partial class FileParsePage : UIPage
+    using RGBControls.Classes;
+    public partial class FileParsePage : AppPage
     {
         public FileParsePage()
         {

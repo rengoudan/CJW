@@ -18,6 +18,7 @@ using System.Windows.Forms;
 
 namespace RGBJWMain.Pages
 {
+    using RGBControls.Classes;
     public partial class ProjectOverview : UIPage
     {
         public JwDataContext? dbContext;

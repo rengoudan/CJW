@@ -12,7 +12,8 @@ using System.Windows.Forms;
 
 namespace RGBJWMain.Pages
 {
-    public partial class BasePage : UIPage
+    using RGBControls.Classes;
+    public partial class BasePage : AppPage
     {
         public JwDataContext? dbContext;
         public BasePage()
@@ -48,7 +49,7 @@ namespace RGBJWMain.Pages
 
         public void WarningMsg(string msg)
         {
-            AntdUI.Message.warn(this, msg, Font);
+            AntdUI.Message.warn(FindForm(), msg, Font);
         }
 
     }

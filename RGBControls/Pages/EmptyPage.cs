@@ -12,7 +12,8 @@ using System.Windows.Forms;
 
 namespace RGBJWMain.Pages
 {
-    public partial class EmptyPage : UIPage
+    using RGBControls.Classes;
+    public partial class EmptyPage : AppPage
     {
         public EmptyPage()
         {

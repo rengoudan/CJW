@@ -268,7 +268,7 @@ namespace RGBControls.Pages
                 if (selectedsubData != null)
                 {
 
-                    if (AntdUI.Modal.open(this, "確認", "この階のすべての梁図をJWで出力しますか？") == DialogResult.OK)
+                    if (AntdUI.Modal.open(FindForm(), "確認", "この階のすべての梁図をJWで出力しますか？") == DialogResult.OK)
                     {
                         await Progress(async () => { await SaveSubBeams(selectedsubData); });
                         if (!string.IsNullOrEmpty(_nowsavefold))
@@ -313,7 +313,7 @@ namespace RGBControls.Pages
                 if (selectedsubData != null)
                 {
                     var tishimsg = string.Format("選択した階データ {0} を削除しますか？", selectedsubData.FloorName);
-                    if (AntdUI.Modal.open(this, "確認", tishimsg) == DialogResult.OK)
+                    if (AntdUI.Modal.open(FindForm(), "確認", tishimsg) == DialogResult.OK)
                     {
                         await Progress(async () =>
                         {
@@ -368,7 +368,7 @@ namespace RGBControls.Pages
                 if (_selectedMainData!=null)
                 {
                         var tishimsg = string.Format("選択した工事 {0} を削除しますか？", _selectedMainData.ProjectName);
-                        if (AntdUI.Modal.open(this, "確認", tishimsg) == DialogResult.OK)
+                        if (AntdUI.Modal.open(FindForm(), "確認", tishimsg) == DialogResult.OK)
                         {
                             await Progress(async () =>
                             {
@@ -836,7 +836,7 @@ namespace RGBControls.Pages
                         string fName = saveDataSend.FileName;   // 获取文件名
                         WriteCsvFile(fName, csvstr);
                         written = true;
-                        AntdUI.Modal.open(new AntdUI.Modal.Config(this, "完了", "CSVへのエクスポートが完了しました。", AntdUI.TType.Success)
+                        AntdUI.Modal.open(new AntdUI.Modal.Config(FindForm(), "完了", "CSVへのエクスポートが完了しました。", AntdUI.TType.Success)
                         {
                             OnButtonStyle = (id, btn) =>
                             {

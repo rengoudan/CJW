@@ -121,7 +121,6 @@ namespace RGBJWMain
 
         public static void ConfigureServices(IServiceCollection services)
         {
-            services.AddScoped(typeof(JwMainForm));
             IConfigurationBuilder cfgBuilder = new ConfigurationBuilder()
                 .SetBasePath(Directory.GetCurrentDirectory())
                 .AddJsonFile("appsetting.json")

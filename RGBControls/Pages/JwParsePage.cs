@@ -16,7 +16,8 @@ using System.Windows.Forms;
 
 namespace RGBJWMain.Pages
 {
-    public partial class JwParsePage : UIPage
+    using RGBControls.Classes;
+    public partial class JwParsePage : AppPage
     {
         private JwParseSub parseSub;
 
@@ -128,11 +129,6 @@ namespace RGBJWMain.Pages
 
         private async void JwParsePage_Initialize(object sender, EventArgs e)
         {
-            JwMainForm j = this.ParentForm as JwMainForm;
-            if (j != null)
-            {
-                projectDto = j.JwProject;
-            }
             string api = "/api/services/app/JwCustomerDesignTags/GetClientLst";
             parseSub.CustomerDesignTagClientDtos = await JwApiClient.GetClient().GetAsync<List<JwCustomerDesignTagClientDto>>(api, new { customerid = projectDto.JwCustomerId.Value });
 
