@@ -62,7 +62,7 @@ namespace RGBJWMain.Pages
             root.RowStyles.Add(new RowStyle(SizeType.Absolute, S(58)));   // 見出し＋操作（操作が折り返すとき BuildHeader で高さを増やす）
             root.RowStyles.Add(new RowStyle(SizeType.Absolute, S(104)));  // 数字カード
             root.RowStyles.Add(new RowStyle(SizeType.Percent, 100));      // 対応が必要なもの／最近の工事
-            root.RowStyles.Add(new RowStyle(SizeType.Absolute, S(240)));  // 機能カード／準備状況
+            root.RowStyles.Add(new RowStyle(SizeType.Absolute, S(150)));  // 準備状況
             root.Controls.Add(BuildHeader(), 0, 0);
             root.Controls.Add(BuildKpis(), 0, 1);
             root.Controls.Add(BuildLists(), 0, 2);
@@ -92,6 +92,11 @@ namespace RGBJWMain.Pages
             actions.Controls.Add(ActionButton("更新", AntdUI.TTypeMini.Default, async () => await ReloadHomeAsync(), ghost: true));
             panel.Controls.Add(actions);
 
+            // 機能の入口（カード）を見出し行の下に並べる（押すと画面を開く）
+            var strip = new FlowLayoutPanel { Dock = DockStyle.Bottom, AutoSize = true, WrapContents = true, BackColor = Color.Transparent, Padding = new Padding(0, S(6), 0, 0) };
+            foreach (var m in ModuleList) strip.Controls.Add(ModuleCard(m.Nav, m.Title, m.Hint));
+            panel.Controls.Add(strip);
+
             panel.Layout += (s, e) =>
             {
                 _dateLabel.Location = new Point(title.Right + S(12), title.Bottom - _dateLabel.Height - S(3));
@@ -103,11 +108,11 @@ namespace RGBJWMain.Pages
                 // 折り返した分だけ見出し行を高くする（既定 58 を下限にする）
                 if (_root != null && _root.RowStyles.Count > 0)
                 {
-                    int rowH = Math.Max(S(58), actions.Height + S(12));
+                    int rowH = Math.Max(S(58), actions.Height + S(12)) + strip.Height;
                     if (_root.RowStyles[0].Height != rowH) _root.RowStyles[0].Height = rowH;
                 }
 
-                actions.Location = new Point(Math.Max(0, panel.ClientSize.Width - actions.Width), Math.Max(0, (panel.ClientSize.Height - actions.Height) / 2));
+                actions.Location = new Point(Math.Max(0, panel.ClientSize.Width - actions.Width), Math.Max(0, (panel.ClientSize.Height - strip.Height - actions.Height) / 2));
             };
             return panel;
         }
@@ -215,10 +220,19 @@ namespace RGBJWMain.Pages
         // ───────── 作業の流れ／準備状況 ─────────
 
         /// <summary>機能の入口カード（押すと画面を開く）。</summary>
+        private static readonly (WorkbenchNav Nav, string Title, string Hint)[] ModuleList =
+        {
+            (WorkbenchNav.Projects, "工事一覧", "工事の登録・図面の取り込み・出力"),
+            (WorkbenchNav.Budget, "予算管理", "工事ごとの予算の作成・Excel出力"),
+            (WorkbenchNav.Customers, "顧客管理", "顧客・解析設定"),
+            (WorkbenchNav.BaseData, "データ管理", "材料・梁の鋼材・穴の設定"),
+            (WorkbenchNav.Logs, "ログ", "処理の記録とエラー"),
+        };
+
         private Control ModuleCard(WorkbenchNav nav, string title, string hint)
         {
-            var box = new Panel { Size = new Size(S(230), S(96)), Margin = new Padding(0, 0, S(10), S(10)), BackColor = Color.FromArgb(240, 246, 255), Cursor = Cursors.Hand };
-            var t = new WLabel { Text = title, AutoSize = false, Dock = DockStyle.Top, Height = S(34), TextAlign = ContentAlignment.MiddleLeft, ForeColor = Blue, Font = new Font("Microsoft Sans Serif", 11f, FontStyle.Bold), Padding = new Padding(S(10), 0, 0, 0), Cursor = Cursors.Hand };
+            var box = new Panel { Size = new Size(S(190), S(58)), Margin = new Padding(0, 0, S(8), 0), BackColor = Color.FromArgb(240, 246, 255), Cursor = Cursors.Hand };
+            var t = new WLabel { Text = title, AutoSize = false, Dock = DockStyle.Top, Height = S(26), TextAlign = ContentAlignment.MiddleLeft, ForeColor = Blue, Font = new Font("Microsoft Sans Serif", 10.5f, FontStyle.Bold), Padding = new Padding(S(10), 0, 0, 0), Cursor = Cursors.Hand };
             var h = new WLabel { Text = hint, AutoSize = false, Dock = DockStyle.Fill, TextAlign = ContentAlignment.TopLeft, ForeColor = Muted, Font = new Font("Microsoft Sans Serif", 9f), Padding = new Padding(S(10), 0, S(8), 0), Cursor = Cursors.Hand };
             box.Controls.Add(h);
             box.Controls.Add(t);
@@ -229,36 +243,15 @@ namespace RGBJWMain.Pages
         /// <summary>ホームの画面を読み直す（画面を開いたときに呼ばれる）。</summary>
         public Task RefreshHomeAsync() => ReloadHomeAsync();
 
+        /// <summary>準備状況（右下・全幅）。機能の入口は見出し行の下に並べる（BuildHeader）。</summary>
         private Control BuildBottom()
         {
-            var grid = new TableLayoutPanel { Dock = DockStyle.Fill, ColumnCount = 2, RowCount = 1, Margin = new Padding(0) };
-            grid.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 62));
-            grid.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 38));
-
-            // 機能の入口（カード）。押すと画面を開く（AntdUI demo の Overview と同じ、タブは使わない）
-            var modules = Card(new Padding(0, 0, S(6), 0));
-            modules.Padding = new Padding(1);
-            var cards = new FlowLayoutPanel { Dock = DockStyle.Fill, WrapContents = true, AutoScroll = true, Padding = new Padding(S(10), S(34), S(10), S(8)), BackColor = Color.White };
-            (WorkbenchNav Nav, string Title, string Hint)[] mods =
-            {
-                (WorkbenchNav.Customers, "顧客・解析設定", "顧客ごとの解析設定"),
-                (WorkbenchNav.Projects, "工事一覧", "工事の登録・図面の取り込み・出力"),
-                (WorkbenchNav.Budget, "予算管理", "工事ごとの予算の作成・Excel出力"),
-                (WorkbenchNav.BaseData, "データ管理", "材料・梁の鋼材・穴の設定"),
-                (WorkbenchNav.Logs, "ログ", "処理の記録とエラー"),
-            };
-            foreach (var m in mods) cards.Controls.Add(ModuleCard(m.Nav, m.Title, m.Hint));
-            modules.Controls.Add(cards);
-            modules.Controls.Add(SectionTitle("機能"));
-            grid.Controls.Add(modules, 0, 0);
-
-            var readyCard = Card(new Padding(S(6), 0, 0, 0));
+            var readyCard = Card(new Padding(0));
             readyCard.Padding = new Padding(1);
             _readyPanel = new FlowLayoutPanel { Dock = DockStyle.Fill, FlowDirection = FlowDirection.TopDown, WrapContents = false, Padding = new Padding(S(12), S(2), 0, 0) };
             readyCard.Controls.Add(_readyPanel);
             readyCard.Controls.Add(SectionTitle("準備状況"));
-            grid.Controls.Add(readyCard, 1, 0);
-            return grid;
+            return readyCard;
         }
 
         // ───────── データ ─────────
