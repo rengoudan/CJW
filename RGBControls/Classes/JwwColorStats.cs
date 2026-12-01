@@ -65,6 +65,20 @@ namespace RGBControls.Classes
             public readonly List<(int Number, Func<PointF, PointF> Tf)> Refs = new();
         }
 
+        /// <summary>
+        /// 2026年12月1日 推定（JwwColorInference）が読み込んだ図形から作る（自動解析の過程の表示用。図面を 2 回読まない）。
+        /// InferenceDrawing もブロックを配置位置に展開済み。
+        /// </summary>
+        public static JwwColorStats FromInference(JwShapeCommon.ColorInference.InferenceDrawing d)
+        {
+            static PointF P(JwShapeCommon.ColorInference.CPoint p) => new((float)p.X, (float)p.Y);
+            var stats = new JwwColorStats { Scale = d.Scale, BlockCount = d.BlockRefs };
+            foreach (var s in d.Sens) stats.Lines.Add(new Line(s.Color, P(s.A), P(s.B), s.InBlock));
+            foreach (var s in d.Solids) stats.Solids.Add(new Solid(s.Color, s.Pts.Select(P).ToArray(), s.InBlock));
+            foreach (var t in d.Mojis) stats.Texts.Add(new Text(t.Color, P(t.At), t.Text));
+            return stats;
+        }
+
         public static JwwColorStats Read(string path)
         {
             var stats = new JwwColorStats();

@@ -102,11 +102,39 @@ public sealed partial class JwwColorInference
     public JwwColorInference(InferenceDrawing d) { _d = d; _s = 1.0 / (d.Scale <= 0 ? 100 : d.Scale); }
 
     /// <summary>図面を読んで推定する（大きな図面では十数秒かかるので UI スレッド外で呼ぶ）。</summary>
-    public static JwwColorInference Infer(string path)
+    public static JwwColorInference Infer(string path) => Infer(path, null);
+
+    /// <summary>
+    /// 2026年12月1日 進捗つきの推定（自動解析の過程の表示用）。図面を読み終えたら DrawingRead、用途を 1 つ決めるたびに RoleDecided を
+    /// 推定のスレッドから呼ぶ（UI へは呼び出し側が戻す）。events が null なら Infer(path) と同じ。
+    /// </summary>
+    public static JwwColorInference Infer(string path, IProgress<AutoParseEvent>? events)
     {
-        var inf = new JwwColorInference(InferenceDrawing.Read(path));
+        var d = InferenceDrawing.Read(path);
+        events?.Report(AutoParseEvent.DrawingRead(d));
+        var inf = new JwwColorInference(d) { _events = events };
         inf.Run();
         return inf;
+    }
+
+    IProgress<AutoParseEvent>? _events;
+
+    /// <summary>用途を決めた（未設定も含む）。</summary>
+    void AddRole(Role r)
+    {
+        Roles.Add(r);
+        if (_events == null) return;
+        // 梁は推定の時点で梁幅の矩形が分かるので、識別した図形として渡す
+        RecognizedShapes? shapes = null;
+        if (r.Name == ColorRoles.Beam && r.Color >= 0 && Beams.Count > 0)
+        {
+            shapes = new RecognizedShapes();
+            shapes.Beams.AddRange(Beams.Select(b => new ShapeRect(b.X1, b.Y1, b.X2, b.Y2)));
+        }
+        _events.Report(new AutoParseEvent(AutoParsePhase.Infer, r.Color >= 0 ? AutoParseState.Adopted : AutoParseState.NotFound,
+            r.Name, r.Color, r.Method,
+            r.Color >= 0 ? $"推定：{r.Name} = lc{r.Color}{(r.Method == null ? "" : "/" + (r.Method == "Line" ? "線" : "ソリッド"))}（{r.Evidence}・確信度 {r.Confidence:0.00}）"
+                         : $"推定：{r.Name} は見つかりません（{r.Evidence}）") { Shapes = shapes });
     }
 
     public Role? this[string name] => Roles.FirstOrDefault(r => r.Name == name);
@@ -214,9 +242,9 @@ public sealed partial class JwwColorInference
         AddCandidates(ColorRoles.Beam, beamCand.Where(b => b.prior >= 1 && b.rects.Count >= 2)
             .Select(b => new Candidate(b.c, null, b.score, $"矩形 {b.rects.Count} 個")));
         var beam = beamCand.FirstOrDefault();
-        if (beam.score <= 0) { Roles.Add(new Role("梁", -1, 0, 0, "細長い矩形なし")); return; }
+        if (beam.score <= 0) { AddRole(new Role("梁", -1, 0, 0, "細長い矩形なし")); return; }
         Beams = beam.rects;
-        Roles.Add(new Role("梁", beam.c, beam.score, beamCand.Skip(1).FirstOrDefault().score,
+        AddRole(new Role("梁", beam.c, beam.score, beamCand.Skip(1).FirstOrDefault().score,
             $"矩形 {Beams.Count} 個、幅 ≈ {Median(Beams.Select(r => r.W)) / _s:0}mm"));
         double bw = Median(Beams.Select(r => r.W));
         double tol = bw * 0.6;
@@ -267,9 +295,9 @@ public sealed partial class JwwColorInference
         {
             var p = pillarCand[0];
             pillarColor = p.c; PillarCenters = p.centers;
-            Roles.Add(new Role("柱", p.c, p.score, pillarCand.Skip(1).Select(x => x.score).DefaultIfEmpty(0).Max(), p.ev, p.method, PurityOf(ColorRoles.Pillar, p.c)));
+            AddRole(new Role("柱", p.c, p.score, pillarCand.Skip(1).Select(x => x.score).DefaultIfEmpty(0).Max(), p.ev, p.method, PurityOf(ColorRoles.Pillar, p.c)));
         }
-        else Roles.Add(new Role("柱", -1, 0, 0, "梁上の小さな正方形なし"));
+        else AddRole(new Role("柱", -1, 0, 0, "梁上の小さな正方形なし"));
 
         // ---- 3) 切断：梁上の単独三角形（柱の正方形に使われなかったもの）
         var cutCand = new List<(int c, double score, string ev, string method)>();
@@ -300,9 +328,9 @@ public sealed partial class JwwColorInference
         if (cutCand.Count > 0)
         {
             var x = cutCand[0];
-            Roles.Add(new Role("切断", x.c, x.score, cutCand.Where(y => y.c != x.c).Select(y => y.score).DefaultIfEmpty(0).Max(), x.ev, x.method, PurityOf(ColorRoles.Cutting, x.c)));
+            AddRole(new Role("切断", x.c, x.score, cutCand.Where(y => y.c != x.c).Select(y => y.score).DefaultIfEmpty(0).Max(), x.ev, x.method, PurityOf(ColorRoles.Cutting, x.c)));
         }
-        else Roles.Add(new Role("切断", -1, 0, 0, "梁上の三角形なし"));
+        else AddRole(new Role("切断", -1, 0, 0, "梁上の三角形なし"));
 
         // ---- 4) 下階柱（BR）：梁上の「×」
         //   × は柱の位置に描かれるのが普通なので位置では除外しない。柱色の × は「柱の正方形の対角線」なので候補から外す
@@ -320,9 +348,9 @@ public sealed partial class JwwColorInference
         if (crossCand.Count > 0 && crossCand[0].on >= 2)
         {
             var x = crossCand[0];
-            Roles.Add(new Role("下階柱", x.c, x.score, crossCand.Skip(1).FirstOrDefault().score, $"梁上の × {x.on}（全 × {x.total}）", null, PurityOf(ColorRoles.DownPillar, x.c)));
+            AddRole(new Role("下階柱", x.c, x.score, crossCand.Skip(1).FirstOrDefault().score, $"梁上の × {x.on}（全 × {x.total}）", null, PurityOf(ColorRoles.DownPillar, x.c)));
         }
-        else Roles.Add(new Role("下階柱", -1, 0, 0, "梁上の × なし"));
+        else AddRole(new Role("下階柱", -1, 0, 0, "梁上の × なし"));
 
         // ---- 5) 連結：両端が梁に載る長い斜線（1m 以上）
         var ljCand = colors.Where(c => c != beam.c).Select(c =>
@@ -339,9 +367,9 @@ public sealed partial class JwwColorInference
         if (ljCand.Count > 0)
         {
             var x = ljCand[0];
-            Roles.Add(new Role("連結", x.c, x.score, ljCand.Skip(1).FirstOrDefault().score, $"両端が梁上の斜線 {x.both}/{x.total}", null, PurityOf(ColorRoles.Lianjie, x.c)));
+            AddRole(new Role("連結", x.c, x.score, ljCand.Skip(1).FirstOrDefault().score, $"両端が梁上の斜線 {x.both}/{x.total}", null, PurityOf(ColorRoles.Lianjie, x.c)));
         }
-        else Roles.Add(new Role("連結", -1, 0, 0, "両端が梁上の長い斜線なし"));
+        else AddRole(new Role("連結", -1, 0, 0, "両端が梁上の長い斜線なし"));
 
         // ---- 6) 柱符号文字：柱の近く（梁幅の数倍以内）にある短い文字が多い色
         if (PillarCenters.Count > 0)
@@ -359,11 +387,11 @@ public sealed partial class JwwColorInference
             if (txtCand.Count > 0)
             {
                 var x = txtCand[0];
-                Roles.Add(new Role("柱符号", x.c, x.score, txtCand.Skip(1).FirstOrDefault().score, $"柱付近の文字 {x.n}/{x.total} 例: {x.sample}"));
+                AddRole(new Role("柱符号", x.c, x.score, txtCand.Skip(1).FirstOrDefault().score, $"柱付近の文字 {x.n}/{x.total} 例: {x.sample}"));
             }
-            else Roles.Add(new Role("柱符号", -1, 0, 0, "柱付近の文字なし"));
+            else AddRole(new Role("柱符号", -1, 0, 0, "柱付近の文字なし"));
         }
-        else Roles.Add(new Role("柱符号", -1, 0, 0, "柱なし"));
+        else AddRole(new Role("柱符号", -1, 0, 0, "柱なし"));
     }
 
     static double Median(IEnumerable<double> xs) => Pct(xs, 0.5);

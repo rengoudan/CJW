@@ -57,6 +57,12 @@ namespace JwShapeCommon
         /// </summary>
         public CancellationToken Cancellation { get; set; }
 
+        /// <summary>
+        /// 2026年12月1日 自動解析（設定を図面に合わせて調整してよい）。true なら、継手があるのに切断梁が無いとき
+        /// 継手の近接距離を広げて判定し直す（JwFileHandle.Cutting.cs）。
+        /// </summary>
+        public bool IsAutoParse { get; set; }
+
         #endregion
 
         #region 构造

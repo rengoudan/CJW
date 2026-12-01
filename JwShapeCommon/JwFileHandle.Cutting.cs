@@ -36,6 +36,54 @@ namespace JwShapeCommon
                 : CollectCuttingMarksFromSolids();
             Directeds = marks.Distinct(new JwDirectedComparint()).ToList();
             AssignCuttingsToBeams(Directeds);
+            if (IsAutoParse) RetryCuttingsWithWiderNear();
+        }
+
+        /// <summary>自動解析で継手の近接距離（NearSpliteMax）を広げるときの刻みと上限。</summary>
+        public const double NearSpliteStep = 5;
+        public const double NearSpliteLimit = 20;
+
+        /// <summary>
+        /// 2026年12月1日 自動解析で、実際に切断梁の判定に使った継手の近接距離（広げていなければ設定値）。
+        /// </summary>
+        public double NearSpliteMaxUsed { get; private set; }
+
+        /// <summary>
+        /// 2026年12月1日 自動解析：継手（切断標記）は見つかったのに、どの梁にも割り当たらない（切断梁が 0 本）場合、
+        /// 継手の近接距離を 5 ずつ広げて割り当て直す。切断梁が見つかるか、上限 20 に達したら終わる。
+        /// 割り当てが 0 件のときは梁に何も書き込まれていないので、そのまま割り当て直せる。
+        /// 広げた値はこの図面の割り当てにだけ使い、終わったら設定値に戻す（次の図面は設定値から始める）。
+        /// </summary>
+        private void RetryCuttingsWithWiderNear()
+        {
+            double configured = JwFileConsts.NearSpliteMax;
+            NearSpliteMaxUsed = configured;
+            if (Directeds.Count == 0 || _tempBeams.Any(b => b.HasQieGe)) return;
+
+            try
+            {
+                double near = configured;
+                while (near < NearSpliteLimit)
+                {
+                    near = Math.Min(near + NearSpliteStep, NearSpliteLimit);
+                    JwFileConsts.NearSpliteMax = near;
+                    AssignCuttingsToBeams(Directeds);
+                    int cut = _tempBeams.Count(b => b.HasQieGe);
+                    JwLogging.AppLog.Info("継手の近接距離を {Near} に広げて切断梁を再判定 → {Cut}本 file={File}", near, cut, LogFileName);
+                    if (cut > 0)
+                    {
+                        NearSpliteMaxUsed = near;
+                        SendMsg($"継手 {Directeds.Count}個に対して切断梁が見つからないため、継手の近接距離を {configured} → {near} に広げました（切断梁 {cut}本）");
+                        return;
+                    }
+                }
+                SendMsg($"継手 {Directeds.Count}個が見つかりましたが、継手の近接距離を {NearSpliteLimit} まで広げても切断梁が見つかりません");
+                JwLogging.AppLog.Warn("継手 {Count}個に対して近接距離 {Limit} でも切断梁なし file={File}", Directeds.Count, NearSpliteLimit, LogFileName);
+            }
+            finally
+            {
+                JwFileConsts.NearSpliteMax = configured;
+            }
         }
 
         private IEnumerable<JwDirected> FindCuttingTrianglesFromLines()

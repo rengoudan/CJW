@@ -20,5 +20,10 @@ namespace JwShapeCommon
         public string? Summary { get; init; }
         /// <summary>失败时的异常</summary>
         public Exception? Error { get; init; }
+
+        /// <summary>
+        /// 2026年12月1日 ステップ完了時点で識別できている図形（JwFileHandle.CaptureShapes が true のときだけ。解析画面の縮図で過程を表示する）。
+        /// </summary>
+        public ColorInference.RecognizedShapes? Shapes { get; init; }
     }
 }

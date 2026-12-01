@@ -88,7 +88,9 @@ namespace RGBJWMain.Forms
         /// <summary>JwFileHandle からの進捗通知（UI スレッドで呼ばれる）。</summary>
         private void OnParseProgress(ParseProgress p)
         {
-            if (_progressList == null || IsDisposed) return;
+            if (IsDisposed) return;
+            _liveView?.ApplyParse(p); // 2026年12月1日 解析の過程の表示（縮図で各ステップの図形を見せる）
+            if (_progressList == null) return;
             if (p.Index < 0 || p.Index >= _progressList.Items.Count) return;
             var item = _progressList.Items[p.Index];
             (string text, Color color) = p.Status switch

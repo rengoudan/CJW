@@ -43,21 +43,22 @@ namespace RGBJWMain.Forms
             var opt = AutoImport!;
             _parsing = true; // 推定中も閉じられないようにする（解析中と同じ扱い）
             uiSymbolButton1.Enabled = false;
-            var waiting = new Label
+            // 2026年12月1日 待ち時間に、図面の縮図の上で推定・試行の過程を強調しながら表示する（AutoParseLiveView）
+            var waiting = new RGBControls.Controls.AutoParseLiveView(Path.GetFileName(_path))
             {
                 Dock = DockStyle.Fill,
-                TextAlign = ContentAlignment.MiddleCenter,
-                BackColor = Color.White,
-                Font = new Font((SystemFonts.MessageBoxFont ?? Font).FontFamily, 12f),
-                Text = $"図面から解析設定を推定しています…　{Path.GetFileName(_path)}\n（大きな図面では十数秒かかります）",
+                Font = new Font((SystemFonts.MessageBoxFont ?? Font).FontFamily, 10.5f),
             };
             uiSplitContainer1.Panel2.Controls.Add(waiting);
             waiting.BringToFront();
+            // UI スレッドで作るので、推定・試行のスレッドからの通知は UI スレッドで Apply される
+            var events = new Progress<AutoParseEvent>(e => { if (!waiting.IsDisposed) waiting.Apply(e); });
+            bool decided = false;
             try
             {
                 try
                 {
-                    _inference = await Task.Run(() => JwwColorInference.Infer(_path));
+                    _inference = await Task.Run(() => JwwColorInference.Infer(_path, events));
                     foreach (var r in _inference.Roles)
                         JwLogging.AppLog.Info("自動解析：色の推定 {Role} = lc{Color} {Method} 確信度 {Confidence:0.00} {Evidence}", r.Name, r.Color, r.Method, r.Confidence, r.Evidence);
                 }
@@ -66,6 +67,7 @@ namespace RGBJWMain.Forms
                     // 推定できなくても、保存済みの設定があればそれで解析できる
                     JwLogging.AppLog.Warn(ex, "自動解析：色の推定に失敗 {File}", Path.GetFileName(_path));
                     uiTextBox1.AppendText("色の推定に失敗しました。保存済みの解析設定で解析します。" + Environment.NewLine);
+                    waiting.AddLog($"色の推定に失敗しました（{ex.Message}）。保存済みの解析設定で解析します");
                 }
                 if (IsDisposed) return false;
 
@@ -76,20 +78,21 @@ namespace RGBJWMain.Forms
                 _startNotes.Clear();
                 var plan = AutoParseSettings.Plan(opt.SavedSettings, _inference, _startNotes, _styleMatch?.Profile.Settings, StyleLabel);
                 foreach (var note in _startNotes) JwLogging.AppLog.Info("自動解析：開始設定 {Note} {File}", note, Path.GetFileName(_path));
+                if (_styleMatch is { } sm) waiting.AddLog($"画法の記憶 {sm.Profile.Source}（類似 {sm.Similarity:0.00}）の設定から始めます");
+                foreach (var note in _startNotes) waiting.AddLog("開始設定：" + note);
                 if (!ApplySettingsHidden(AutoParseSettings.ToChanges(plan), jwProjectPathModel!.FloorName, AutoParseSettings.LianjieMethodOf(plan)))
                     return false;
                 _usedSettings = plan;
 
                 // 試行解析：項目ごとに候補の設定で実際に解析し、結果が最も良いものを採用する
-                waiting.Text = $"候補の設定で試しに解析しています…　{Path.GetFileName(_path)}";
+                waiting.SetPhase("候補の設定で試しに解析しています");
                 var start = ParseTrials.FromConsts();
                 var saved = _styleMatch?.Profile.Settings ?? (opt.SavedSettings == null ? null : AutoParseSettings.ToTrial(opt.SavedSettings));
                 string savedLabel = StyleLabel;
-                var progress = new Progress<string>(s => { if (!waiting.IsDisposed) waiting.Text = $"候補の設定で試しに解析しています…　{Path.GetFileName(_path)}\n{s}"; });
                 var model = jwProjectPathModel!;
                 try
                 {
-                    _trials = await Task.Run(() => ParseTrials.Run(model, start, saved, _inference, progress, savedLabel));
+                    _trials = await Task.Run(() => ParseTrials.Run(model, start, saved, _inference, null, savedLabel, events));
                 }
                 catch (Exception ex)
                 {
@@ -108,14 +111,30 @@ namespace RGBJWMain.Forms
                         return false;
                     _usedSettings = AutoParseSettings.FromTrials(opt.SavedSettings, _inference, _trials);
                 }
+                decided = true;
             }
             finally
             {
+                if (decided && !IsDisposed)
+                {
+                    // 最後の採用の様子を少し見せてから本解析へ（Progress の通知が残っていれば先に反映される）
+                    waiting.Finish("解析設定が決まりました。この設定で解析します");
+                    await Task.Delay(600);
+                }
                 _parsing = false;
                 if (!IsDisposed)
                 {
-                    uiSplitContainer1.Panel2.Controls.Remove(waiting);
-                    waiting.Dispose();
+                    if (decided)
+                    {
+                        // 2026年12月1日 本解析でもこの縮図を使う（ParseAsync で解析の手順の表示に切り替える）
+                        _liveView = waiting;
+                        _liveView.BackRequested += (s, e) => ShowLiveView(false);
+                    }
+                    else
+                    {
+                        uiSplitContainer1.Panel2.Controls.Remove(waiting);
+                        waiting.Dispose();
+                    }
                 }
             }
 
@@ -124,6 +143,47 @@ namespace RGBJWMain.Forms
             ShowSettingsStrip();
             await WarnIfFloorExistsAsync();
             return true;
+        }
+
+        // ── 2026年12月1日 解析の過程の表示（推定・試行・本解析。AutoParseLiveView） ──
+
+        /// <summary>自動解析の過程の表示（自動解析でなければ null）。本解析の後も残し、「解析の過程」で開き直せる。</summary>
+        private RGBControls.Controls.AutoParseLiveView? _liveView;
+        /// <summary>本解析中：解析のメッセージを過程の表示にも出す。</summary>
+        private bool _liveForward;
+        private Button? _liveButton;
+
+        /// <summary>過程の表示を解析結果の画面の上に出す／隠す。</summary>
+        private void ShowLiveView(bool show)
+        {
+            if (_liveView == null || _liveView.IsDisposed) return;
+            if (show)
+            {
+                if (_liveView.Parent == null) uiSplitContainer1.Panel2.Controls.Add(_liveView);
+                _liveView.Visible = true;
+                _liveView.BringToFront();
+            }
+            else _liveView.Visible = false;
+            if (_liveButton != null) _liveButton.Text = show ? "解析結果を表示" : _liveButtonText;
+        }
+
+        private string _liveButtonText = "解析の過程";
+
+        /// <summary>解析の後：「解析の過程」ボタン（要確認の梁があれば件数を出す）。</summary>
+        private void AddLiveViewButton(JwShapeCommon.JwFileHandle h)
+        {
+            if (_liveView == null || _settingsStrip == null) return;
+            int check = h.Beams?.Count(b => b.HasDroppedGExtraHole || b.MissingEndHole) ?? 0;
+            check += h.LianjieShiftBlockedBeams.Count;
+            _liveButtonText = check > 0 ? $"解析の過程（要確認 {check}）" : "解析の過程";
+            if (_liveButton == null)
+            {
+                _liveButton = new Button { Dock = DockStyle.Right, AutoSize = true, Padding = new Padding(8, 0, 8, 0), FlatStyle = FlatStyle.System };
+                _liveButton.Click += (s, e) => ShowLiveView(!_liveView.Visible);
+                _autoTip.SetToolTip(_liveButton, "図面の縮図で解析の各ステップの結果を見直し、梁を指して梁番号・長さ・要確認を確認できます");
+                _settingsStrip.Controls.Add(_liveButton);
+            }
+            _liveButton.Text = _liveView.Visible ? "解析結果を表示" : _liveButtonText;
         }
 
         /// <summary>この図面の画法の指紋（推定できなければ null）。保存時に画法として覚える。</summary>

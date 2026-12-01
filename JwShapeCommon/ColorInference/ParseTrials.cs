@@ -55,6 +55,8 @@ public sealed class TrialResult
     public long ElapsedMs { get; init; }
     /// <summary>試行した時点の画面データ（予覧用。描画オブジェクトは UI スレッドで作る）。</summary>
     public JwCanvas? Canvas { get; init; }
+    /// <summary>2026年12月1日 識別した図形の座標（自動解析の過程の表示用）。失敗なら null。</summary>
+    public RecognizedShapes? Shapes { get; init; }
 
     public bool Valid => Error == null && Metrics is { Beams: > 0 };
 
@@ -88,7 +90,7 @@ public sealed class TrialResult
     internal TrialResult For(string role, int color, PillarDrawingMethod? method, string source, string evidence) => new()
     {
         Role = role, Color = color, Method = method, Source = source, Evidence = evidence, Settings = Settings,
-        Metrics = Metrics, Error = Error, ElapsedMs = ElapsedMs, Canvas = Canvas, Weight = Weight,
+        Metrics = Metrics, Error = Error, ElapsedMs = ElapsedMs, Canvas = Canvas, Shapes = Shapes, Weight = Weight,
     };
 
     /// <summary>用途ごとの評価値（大きいほど良い）。無効なら負。</summary>
@@ -216,9 +218,9 @@ public sealed class ParseTrials
     /// <param name="saved">顧客設定（無ければ null）</param>
     /// <param name="inference">推定（失敗なら null）</param>
     public static ParseTrials Run(JwProjectPathModel model, TrialSettings start, TrialSettings? saved, JwwColorInference? inference,
-                                  IProgress<string>? progress = null, string savedLabel = "顧客設定")
+                                  IProgress<string>? progress = null, string savedLabel = "顧客設定", IProgress<AutoParseEvent>? events = null)
     {
-        var t = RunFrom(model, start, saved, inference, progress, savedLabel);
+        var t = RunFrom(model, start, saved, inference, progress, savedLabel, events);
         // 2026年11月29日 兜底：採用した設定でも梁が 0 本（＝何も出力されない）なら、推定だけの設定から試し直す。
         // 試行を省いた場合（大きな図面・時間切れ・梁の候補がすべて失敗）は試し直さない（推定の梁の色も試し済みか、時間がかかりすぎるため）
         if (!t.ChosenValid && inference != null && t.SkippedReason == null)
@@ -228,7 +230,8 @@ public sealed class ParseTrials
             {
                 JwLogging.AppLog.Info("試行解析：開始設定 {Start} では梁が見つからないため、推定だけの設定 {Inferred} から試し直します", start, inferred);
                 progress?.Report("開始設定では梁が見つからないため、図面の推定から試し直しています");
-                var retry = RunFrom(model, inferred, null, inference, progress, savedLabel);
+                events?.Report(AutoParseEvent.Info(AutoParsePhase.Trial, "試行：開始設定では梁が見つからないため、図面の推定から試し直しています"));
+                var retry = RunFrom(model, inferred, null, inference, progress, savedLabel, events);
                 if (retry.ChosenValid || retry.SkippedReason != null)
                 {
                     retry.FallbackReason = $"{savedLabel}（梁 {Name(start.Beam, null)}）ではこの図面の梁が見つからないため、図面の推定から解析しました";
@@ -237,6 +240,7 @@ public sealed class ParseTrials
                     return retry;
                 }
                 Apply(t.Chosen);
+                ReportChosen(t.Chosen, events);
             }
         }
         return t;
@@ -246,8 +250,11 @@ public sealed class ParseTrials
     bool ChosenValid { get; set; }
 
     static ParseTrials RunFrom(JwProjectPathModel model, TrialSettings start, TrialSettings? saved, JwwColorInference? inference,
-                               IProgress<string>? progress, string savedLabel)
+                               IProgress<string>? progress, string savedLabel, IProgress<AutoParseEvent>? events = null)
     {
+        string? M(PillarDrawingMethod? m) => m?.ToString();
+        void Ev(AutoParseState state, string role, int color, PillarDrawingMethod? method, string msg) =>
+            events?.Report(new AutoParseEvent(AutoParsePhase.Trial, state, role, color, M(method), msg));
         var t = new ParseTrials { Start = start };
         var current = start;
         bool first = true;
@@ -260,14 +267,9 @@ public sealed class ParseTrials
             var cands = CandidatesOf(role, start, saved, inference, savedLabel);
             if (cands.Count == 0) continue;
             var tried = new List<TrialResult>();
-            // 連結：色ごとに今の解析方式 → もう一方の方式 の順に試す（端点を梁端部に描くか通り芯交点に描くかは図面による）
-            var expanded = role != ColorRoles.Lianjie
-                ? cands.Select(c => (c.Color, c.Method, Lj: current.LianjieMethod, c.Source, c.Evidence)).ToList()
-                : cands.SelectMany(c => new[]
-                  {
-                      (c.Color, c.Method, Lj: current.LianjieMethod, c.Source, c.Evidence),
-                      (c.Color, c.Method, Lj: Other(current.LianjieMethod), Source: c.Source + "・別の方式", c.Evidence),
-                  }).ToList();
+            // 連結の解析方式（梁端部／通り芯交点）：今の方式で 0 件なら解析の中（JwFileHandle.ParseLianjie）で
+            // もう一方の方式に切り替えるので、ここでは今の方式だけ試す。結果の Settings には実際に使った方式が入る
+            var expanded = cands.Select(c => (c.Color, c.Method, Lj: current.LianjieMethod, c.Source, c.Evidence)).ToList();
             foreach (var (color, method, lj, source, evidence) in expanded)
             {
                 var settings = current.With(role, color, method) with { LianjieMethod = lj };
@@ -279,6 +281,7 @@ public sealed class ParseTrials
                     break;
                 }
                 progress?.Report($"{role}：{label} を試しています（{source}）");
+                Ev(AutoParseState.Trying, role, color, method, $"試行：{role} {label} を試しています（{source}）");
                 // 同じ設定（前の項目の採用値で、この項目が開始設定のままの場合など）は解析し直さない
                 var r = cache.TryGetValue(settings, out var hit)
                     ? hit.For(role, color, method, source, evidence)
@@ -288,6 +291,8 @@ public sealed class ParseTrials
                 tried.Add(r);
                 t.Results.Add(r);
                 JwLogging.AppLog.Info("試行解析 {Role} {Value}（{Source}）→ {Summary} {Ms}ms", role, label, source, r.Summary, r.ElapsedMs);
+                events?.Report(new AutoParseEvent(AutoParsePhase.Trial, AutoParseState.Result, role, color, M(method),
+                    $"　→ {r.Label}：{r.Summary}（{r.ElapsedMs / 1000.0:0.0} 秒）") { Shapes = r.Shapes });
                 if (first)
                 {
                     first = false;
@@ -297,7 +302,8 @@ public sealed class ParseTrials
                         t.SkippedReason = r.Metrics == null && r.ElapsedMs >= (long)FirstTrialTimeout.TotalMilliseconds
                             ? $"図面が大きく、1 回目の解析が {FirstTrialTimeout.TotalSeconds:0} 秒で終わらないため、候補の試行を省きました"
                             : $"図面が大きい（1 回の解析 {r.ElapsedMs / 1000.0:0.#} 秒）ため、候補の試行を省きました";
-                        t.Chosen = start;
+                        // 連結は解析の中で別の方式に切り替わることがあるので、実際に使った方式（r.Settings）を採用する
+                        t.Chosen = r.Valid ? start with { LianjieMethod = r.Settings.LianjieMethod } : start;
                         t.ChosenValid = r.Valid;
                         if (!r.Valid && inference != null && FromInference(inference, start) is { Beam: >= 0 } inf && inf != start)
                         {
@@ -305,6 +311,9 @@ public sealed class ParseTrials
                             t.FallbackReason = $"{savedLabel}（梁 {Name(start.Beam, null)}）ではこの図面の梁が見つからないため、図面の推定値を使いました（大きな図面のため試行は省略）";
                         }
                         Apply(t.Chosen);
+                        events?.Report(AutoParseEvent.Info(AutoParsePhase.Trial, "試行：" + t.SkippedReason));
+                        if (t.FallbackReason != null) events?.Report(AutoParseEvent.Info(AutoParsePhase.Trial, "試行：" + t.FallbackReason));
+                        ReportChosen(t.Chosen, events);
                         return t;
                     }
                 }
@@ -322,15 +331,29 @@ public sealed class ParseTrials
             // 開始設定で未設定の項目は、件数が 0 の候補では使い始めない
             if (best != null && (current.ValueOf(role).Color >= 0 || best.Score.Primary > 0))
                 current = current.With(role, best.Color, best.Method) with { LianjieMethod = best.Settings.LianjieMethod };
+            ReportRole(current, role, events);
         }
         t.Chosen = current;
         t.ChosenValid = cache.TryGetValue(current, out var fin) ? fin.Valid : cache.Values.Any(r => r.Valid);
         Apply(current);
+        if (t.SkippedReason != null) events?.Report(AutoParseEvent.Info(AutoParsePhase.Trial, "試行：" + t.SkippedReason));
         return t;
     }
 
-    static LianjieParsingMethod Other(LianjieParsingMethod m) =>
-        m == LianjieParsingMethod.CenterPoint ? LianjieParsingMethod.OnBeam : LianjieParsingMethod.CenterPoint;
+    /// <summary>用途 role の採用値を進捗として伝える。</summary>
+    static void ReportRole(TrialSettings s, string role, IProgress<AutoParseEvent>? events)
+    {
+        if (events == null) return;
+        var (c, m) = s.ValueOf(role);
+        string label = Name(c, m) + (role == ColorRoles.Lianjie && c >= 0 ? "/" + TrialSettings.LianjieMethodName(s.LianjieMethod) : "");
+        events.Report(new AutoParseEvent(AutoParsePhase.Trial, c >= 0 ? AutoParseState.Adopted : AutoParseState.NotFound, role, c, m?.ToString(),
+            c >= 0 ? $"試行：{role} は {label} を採用" : $"試行：{role} は未設定のまま"));
+    }
+
+    static void ReportChosen(TrialSettings s, IProgress<AutoParseEvent>? events)
+    {
+        foreach (var role in TrialRoles) ReportRole(s, role, events);
+    }
 
     /// <summary>重み＝0.2 + 0.8 × 純度（推定が無ければ 1）。純度 0 の色でも件数が十分あれば選ばれる余地を残す。</summary>
     static double WeightOf(JwwColorInference? inference, string role, int color) =>
@@ -470,15 +493,18 @@ public sealed class ParseTrials
         try
         {
             Apply(s);
-            var h = new JwFileHandle(model) { Cancellation = cancellation };
+            var h = new JwFileHandle(model) { Cancellation = cancellation, IsAutoParse = true };
             h.ReadJwFile();
             h.FollowTheStep();
             var canvas = h.BuildCanvas();
             var m = Measure(h);
+            // 連結を別の方式で識別できた場合は、その方式を採用候補の設定にする
+            if (h.LianjieMethodUsed is { } used && used != s.LianjieMethod) s = s with { LianjieMethod = used };
             return new TrialResult
             {
                 Role = role, Color = color, Method = method, Source = source, Evidence = evidence, Settings = s,
                 Metrics = m, ElapsedMs = sw.ElapsedMilliseconds, Canvas = h.HasCanvas ? canvas : null,
+                Shapes = RecognizedShapes.From(h),
             };
         }
         catch (Exception ex)

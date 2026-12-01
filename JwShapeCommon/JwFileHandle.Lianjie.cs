@@ -36,18 +36,70 @@ namespace JwShapeCommon
 
         #region 连结的识别
 
+        /// <summary>
+        /// 2026年12月1日 実際に連結を識別できた解析方式（連結の線が無い・どちらの方式でも 0 件なら null）。
+        /// </summary>
+        public LianjieParsingMethod? LianjieMethodUsed { get; private set; }
+
+        /// <summary>
+        /// 2026年12月1日 連結の端点の描き方は図面によって 2 通り（梁端部／通り芯交点）ある。設定の方式で 1 件も
+        /// 識別できなければ、もう一方の方式で識別し直す。どちらでも 0 件なら連結の識別を終える。
+        /// </summary>
         private void ParseLianjie()
         {
+            LianjieMethodUsed = null;
             _lianjieShiftBlocked.Clear();
+            _lianjieShiftBlockedBeams.Clear();
             var pairs = CrossingLinePairFinder.Find(_lianjieSens.Select(ToXian).ToList())
                 .Select(p => new JwChengduiXian { XianOne = p.First, XianTwo = p.Second, Xians = new List<JwXian> { p.First, p.Second } })
                 .ToList();
             if (pairs.Count == 0) return;
 
+            var configured = JwFileConsts.LianjieParsingMethod;
+            var other = configured == LianjieParsingMethod.CenterPoint ? LianjieParsingMethod.OnBeam : LianjieParsingMethod.CenterPoint;
+            if (ParseLianjieBy(configured, pairs) > 0)
+            {
+                LianjieMethodUsed = configured;
+                return;
+            }
+
+            ResetLianjieResults();
+            int n = ParseLianjieBy(other, pairs);
+            if (n > 0)
+            {
+                LianjieMethodUsed = other;
+                SendMsg($"連結の線 {pairs.Count}組を「{LianjieMethodLabel(configured)}」では識別できないため、「{LianjieMethodLabel(other)}」で識別しました（連結 {n}件）");
+                JwLogging.AppLog.Info("連結：{Configured} で 0 件のため {Other} で識別 → {Count}件 file={File}", configured, other, n, LogFileName);
+                return;
+            }
+
+            ResetLianjieResults();
+            SendMsg($"連結の線 {pairs.Count}組が見つかりましたが、どちらの解析方式（梁端部・通り芯交点）でも連結を識別できません");
+            JwLogging.AppLog.Warn("連結：線 {Pairs}組をどちらの方式でも識別できない file={File}", pairs.Count, LogFileName);
+        }
+
+        private static string LianjieMethodLabel(LianjieParsingMethod m) => m == LianjieParsingMethod.CenterPoint ? "通り芯交点" : "梁端部";
+
+        /// <summary>
+        /// 0 件だった方式の途中結果を取り消す（梁端部方式では片側だけ作った連結穴が梁に残ることがある）。
+        /// </summary>
+        private void ResetLianjieResults()
+        {
+            LianjieSingles.Clear();
+            _holeOwners.Clear();
+            _lianjieShiftBlocked.Clear();
+            _lianjieShiftBlockedBeams.Clear();
+            foreach (var beam in _tempBeams.Concat(Beams).Distinct())
+                beam.Holes?.RemoveAll(h => h != null && h.FirstCreateFrom == HoleCreateFrom.Lianjie);
+        }
+
+        /// <summary>方式 method で連結を識別し、識別できた件数を返す。</summary>
+        private int ParseLianjieBy(LianjieParsingMethod method, List<JwChengduiXian> pairs)
+        {
             bool isBr8 = JwFileConsts.LjCompentType == LianjieCompentType.BR8;
             Func<JwXian, JwLianjieSingle>? build;
             bool useLongerOfPair = false;
-            switch (JwFileConsts.LianjieParsingMethod)
+            switch (method)
             {
                 case LianjieParsingMethod.CenterPoint when isBr8:
                     build = BuildBr8CenterLianjie;
@@ -60,7 +112,7 @@ namespace JwShapeCommon
                     build = BuildOnBeamLianjie;
                     break;
                 default:
-                    return;
+                    return 0;
             }
 
             foreach (var pair in pairs)
@@ -68,6 +120,7 @@ namespace JwShapeCommon
                 pair.GroupId = Guid.NewGuid().ToString();
                 AddLianjiePair(pair, build, useLongerOfPair);
             }
+            return LianjieSingles.Count;
         }
 
         private void AddLianjiePair(JwChengduiXian pair, Func<JwXian, JwLianjieSingle> build, bool useLongerOfPair)
@@ -235,6 +288,10 @@ namespace JwShapeCommon
         /// </summary>
         private readonly List<string> _lianjieShiftBlocked = new();
 
+        /// <summary>2026年12月1日 同じ箇所の梁（自動解析の過程の表示で、要確認の梁を縮図上に示す）。</summary>
+        private readonly List<JwBeam> _lianjieShiftBlockedBeams = new();
+        public IReadOnlyList<JwBeam> LianjieShiftBlockedBeams => _lianjieShiftBlockedBeams;
+
         /// <summary>
         /// 2026年12月1日 连结孔默认在接触中心（G 孔）± 84。若连结打孔一侧（往前或往后）有柱（K 柱・下階柱）孔组，
         /// 且其中心与接触中心的距离小于 84×2，两组孔会重叠：此时连结孔改为以柱孔组中心为基准，往同一方向 ± 84。
@@ -282,6 +339,7 @@ namespace JwShapeCommon
             if (!segment.Contains(newPoint))
             {
                 double sc = JwFileConsts.JwScale;
+                _lianjieShiftBlockedBeams.Add(segment);
                 _lianjieShiftBlocked.Add($"{(string.IsNullOrEmpty(segment.BeamCode) ? "（梁番号なし）" : segment.BeamCode)}");
                 JwLogging.AppLog.Warn("連結穴の移動先が梁の範囲外のため移動しない 梁={Beam} 連結穴={Hole} 柱={Pillar} 移動先={New} file={File}",
                     segment.BeamCode, Math.Round(hole.HoleCenter * sc, 1), Math.Round(Along(pillar.Hole) * sc, 1), Math.Round(newCenter * sc, 1), LogFileName);

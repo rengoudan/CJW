@@ -23,6 +23,9 @@ namespace JwShapeCommon
         /// <summary>識別した下階柱の件数（試行解析の比較用）</summary>
         public int DownPillarMarkCount => DownPillarMarks.Count;
 
+        /// <summary>2026年12月1日 自動解析の過程の表示用（読み取りのみ）。</summary>
+        public IReadOnlyList<JwDownPillarMark> DownPillarMarksForPreview => DownPillarMarks;
+
         /// <summary>允许的「标记在梁中心线上」误差</summary>
         private const double DownPillarCenterTolerance = 0.02;
 

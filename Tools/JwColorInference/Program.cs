@@ -86,6 +86,8 @@ static class Program
         // parse --db <db> --case <工事名>/<階名>=<図面.jww> [--set 梁=1 --set 連結=1 ...] [--timeout 秒]
         // beams <a.jww> <out.txt>：梁の幅・端部・孔・接触を出力（変更前後の比較用）
         if (args.Length == 3 && args[0] == "beams") { BeamDump.Run(args[1], args[2]); return 0; }
+        // auto <a.jww> [近接距離]：自動解析（推定＋試行解析＋IsAutoParse）の継手・切断梁・連結の結果
+        if (args.Length >= 2 && args[0] == "auto") { AutoCheck.Run(args[1], args.Length >= 3 ? double.Parse(args[2]) : null); return 0; }
         if (args.Length >= 3 && args[0] == "parse")
         {
             string? db = null; string? cs = null; int timeout = 60;

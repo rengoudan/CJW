@@ -38,7 +38,14 @@ namespace JwShapeCommon
             "画面の生成",
         };
 
-        private void Report(string stepName, ParseStepStatus status, long ms = 0, string? summary = null, Exception? error = null)
+        /// <summary>
+        /// 2026年12月1日 true なら、各ステップの完了時に識別できている図形の座標を取り出して進捗に添える（自動解析の過程の表示用）。
+        /// 座標をコピーするだけなので解析結果には影響しない。
+        /// </summary>
+        public bool CaptureShapes { get; set; }
+
+        private void Report(string stepName, ParseStepStatus status, long ms = 0, string? summary = null, Exception? error = null,
+                            ColorInference.RecognizedShapes? shapes = null)
         {
             if (Progress == null) return;
             int idx = ParseStepNames is string[] arr ? Array.IndexOf(arr, stepName) : -1;
@@ -51,6 +58,7 @@ namespace JwShapeCommon
                 ElapsedMs = ms,
                 Summary = summary,
                 Error = error,
+                Shapes = shapes,
             });
         }
 
@@ -86,8 +94,16 @@ namespace JwShapeCommon
             catch (Exception ex) { AppLog.Warn(ex, "解析ステップの集計に失敗 {Step}", stepName); }
             AppLog.Debug("解析ステップ完了 {Step}({Method}) {Ms}ms {Summary} file={File}",
                 stepName, methodName, sw.ElapsedMilliseconds, text ?? "", LogFileName);
+            ColorInference.RecognizedShapes? shapes = null;
+            if (CaptureShapes && Progress != null)
+            {
+                // 寸法は最後の 2 ステップだけ（重複を除く処理が重いため）
+                bool dims = stepName is "最終補正" or "画面の生成";
+                try { shapes = ColorInference.RecognizedShapes.From(this, dims); }
+                catch (Exception ex) { AppLog.Warn(ex, "解析ステップの図形の取り出しに失敗 {Step}", stepName); }
+            }
             Report(stepName, text != null && text.StartsWith("⚠") ? ParseStepStatus.Warning : ParseStepStatus.Done,
-                sw.ElapsedMilliseconds, text);
+                sw.ElapsedMilliseconds, text, shapes: shapes);
         }
 
         /// <summary>

@@ -91,13 +91,20 @@ namespace RGBJWMain.Forms
             InitReparseButton();
             SetReparseEnabled(false);
             BeginProgress(Path.GetFileName(_path));
+            // 2026年12月1日 自動解析：試行で使った縮図のまま、解析の各ステップで識別した図形を順に見せる（進捗カードはその下で更新）
+            ShowLiveView(true);
+            _liveView?.BeginParse(JwFileHandle.ParseStepNames);
 
             var handle = new JwFileHandle(jwProjectPathModel)
             {
                 // UI スレッドで生成した Progress<T> は通知を UI スレッドへ自動で戻す
                 Progress = new Progress<ParseProgress>(OnParseProgress),
+                // 2026年12月1日 自動解析：継手があるのに切断梁が無ければ継手の近接距離を広げて判定し直す
+                IsAutoParse = AutoImport != null,
+                CaptureShapes = _liveView != null,
             };
             _jwFileHandle = handle;
+            _liveForward = _liveView != null;
 
             JwCanvas? jc = null;
             Exception? error = null;
@@ -126,11 +133,20 @@ namespace RGBJWMain.Forms
             }
             finally
             {
-                _parsing = false;
-                if (!IsDisposed) SetReparseEnabled(true);
+                _liveForward = false;
             }
 
+            // 2026年12月1日 解析の過程の表示：成功したら結果の画面へは切り替えず、この縮図（寸法つき）のまま残す。
+            // 結果の画面へは「解析結果を表示」で切り替える。失敗・データなしは進捗カード（エラー詳細・再解析）を見せる
+            bool ok = error == null && handle.HasCanvas;
+            if (_liveView != null && !IsDisposed)
+                _liveView.FinishParse(ok, ok ? $"解析完了　梁 {handle.Beams?.Count ?? 0}本・柱 {handle.Pillars?.Count ?? 0}本・連結 {handle.LianjieSingles?.Count ?? 0}件"
+                                              : error != null ? "解析に失敗しました" : "有効なデータが検出されません");
+            _parsing = false;
+            if (!IsDisposed) SetReparseEnabled(true);
+
             if (IsDisposed) return;
+            if (!ok) ShowLiveView(false);
             if (error != null)
             {
                 // ステップ失敗は Step()、読み込み失敗は ReadJwFile で既にログ済み。それ以外（描画準備など）はここで記録
@@ -146,6 +162,7 @@ namespace RGBJWMain.Forms
             }
             uiSymbolButton1.Enabled = true;
             EndProgressSucceeded(handle);
+            AddLiveViewButton(handle);
         }
 
         protected override void OnFormClosing(FormClosingEventArgs e)
@@ -173,15 +190,19 @@ namespace RGBJWMain.Forms
         {
             if (IsDisposed || !IsHandleCreated) return; // 閉じた後に他の解析から届いた通知は無視
             string mg = string.Format("{0}{1}", e.Msg, Environment.NewLine);
+            // 2026年12月1日 本解析中は、解析の過程の表示（AutoParseLiveView）の記録にも出す（試行中のメッセージは出さない）
+            bool toLive = _liveForward && sender is JwFileHandle h && ReferenceEquals(h, _jwFileHandle);
             if (uiTextBox1.InvokeRequired)
             {
                 uiTextBox1.BeginInvoke(() =>
                 {
                     uiTextBox1.AppendText(mg);
+                    if (toLive) _liveView?.AddParseMessage(e.Msg);
                 });
             }
             else
             {
+                if (toLive) _liveView?.AddParseMessage(e.Msg);
 
                 if (e.ShowTime && e.UpdateTime.HasValue)
                 {
