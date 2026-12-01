@@ -21,10 +21,13 @@ namespace JwData
 
     public static class DbContextFactoryBuilder
     {
+        /// <summary>2026年12月1日 ローカル（SQLite）のデータベースファイル：プログラムフォルダの jwdata.db。</summary>
+        public static string DefaultSqlitePath => Path.Combine(AppContext.BaseDirectory, "jwdata.db");
+
         /// <summary>従来どおり：プログラムフォルダの jwdata.db（SQLite）。</summary>
         public static IDbContextFactory<JwDataContext>? CreateFactory(bool enableLogging = false)
         {
-            var dbPath = Path.Combine(AppContext.BaseDirectory, "jwdata.db");
+            var dbPath = DefaultSqlitePath;
             if (!File.Exists(dbPath))
             {
                 //MessageBox.Show($"数据库文件未找到：\n{dbPath}\n\n请确保数据库文件存在后再启动程序。", "数据库未找到", MessageBoxButtons.OK, MessageBoxIcon.Error); return null;
@@ -61,8 +64,7 @@ namespace JwData
             optionsBuilder.UseQueryTrackingBehavior(QueryTrackingBehavior.TrackAll);
             if (provider.Equals(DbProviders.Sqlite, StringComparison.OrdinalIgnoreCase))
             {
-                var dbPath = Path.Combine(AppContext.BaseDirectory, "jwdata.db");
-                connectionString ??= $"Data Source={dbPath}";
+                connectionString ??= $"Data Source={DefaultSqlitePath}";
 
                 optionsBuilder.UseSqlite(connectionString, x => x.UseNetTopologySuite());
             }

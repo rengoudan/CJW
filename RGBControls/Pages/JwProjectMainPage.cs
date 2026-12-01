@@ -43,7 +43,7 @@ namespace RGBJWMain.Pages
         protected override void OnLoad(EventArgs e)
         {
             base.OnLoad(e);
-            this.dbContext?.Database.EnsureCreated();
+            // 2026年12月1日 テーブル作成／更新は起動時（DatabaseStartup）に Migrate で行う。EnsureCreated は履歴を残さないため使わない。
 
             this.dbContext?.JwProjectMainDatas.Load();
 

@@ -11,7 +11,7 @@ namespace RGBControls.Classes
 {
     /// <summary>
     /// 2026年11月24日 起動時にデータの保存先を決めて ServiceFactory を初期化する（MainForm より前に呼ぶ）。
-    /// ローカル：何もしない（ServiceFactory.GetInstance() が従来どおり jwdata.db を開く）。
+    /// ローカル：jwdata.db が無ければ作成、古ければ更新（2026年12月1日）。その後 ServiceFactory.GetInstance() が従来どおり jwdata.db を開く。
     /// リモート：接続確認 → テーブル作成／更新 → ServiceFactory.Initialize。失敗したら設定画面を出す。
     /// </summary>
     public static class DatabaseStartup
@@ -31,7 +31,12 @@ namespace RGBControls.Classes
                 {
                     IsRemote = false;
                     Description = "ローカル";
-                    return true;
+                    // 2026年12月1日 jwdata.db が無ければ作成、古ければ未適用のマイグレーションを適用
+                    var localError = RunWithWait("データベースを準備しています…", PrepareLocal);
+                    if (localError == null)
+                        return true;
+                    MessageBox.Show(localError, "データベース", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                    return false;
                 }
 
                 var error = TryConnect(s);
@@ -54,7 +59,46 @@ namespace RGBControls.Classes
         {
             var conn = SqlServerDatabase.BuildConnectionString(s.Server, s.Database, s.UserName, s.GetPassword(),
                 s.TrustServerCertificate, s.ConnectTimeout);
+            return RunWithWait($"データベースに接続しています…\n{s.Server} / {s.Database}", () => Connect(conn));
+        }
 
+        /// <summary>2026年12月1日 ローカル（SQLite）：作成／更新。</summary>
+        /// <returns>エラー内容（null = 成功）。</returns>
+        private static string? PrepareLocal()
+        {
+            var path = DbContextFactoryBuilder.DefaultSqlitePath;
+            string? backup = null;
+            try
+            {
+                var r = SqliteDatabase.Check(path);
+                switch (r.Status)
+                {
+                    case SqliteDatabase.Status.NewerThanApp:
+                        return "このデータベースは新しいバージョンのプログラムで更新されています。プログラムを更新してください。\n" + path;
+                    case SqliteDatabase.Status.NoMigrationHistory:
+                        return "このデータベースには更新履歴（__EFMigrationsHistory）が無いため、自動で更新できません。\n" + path;
+                    case SqliteDatabase.Status.DatabaseMissing:
+                    case SqliteDatabase.Status.NeedsUpgrade:
+                        JwLogging.AppLog.Info("Local database migrate: {Status} pending={Pending} path={Path}", r.Status, r.PendingCount, path);
+                        backup = SqliteDatabase.Migrate(path);
+                        if (backup != null)
+                            JwLogging.AppLog.Info("Local database backup: {Backup}", backup);
+                        break;
+                }
+                JwLogging.AppLog.Info("Local database ready");
+                return null;
+            }
+            catch (Exception ex)
+            {
+                JwLogging.AppLog.Warn(ex, "Local database init failed");
+                return "データベースの準備に失敗しました：" + ex.Message
+                    + (backup != null ? "\n更新前のバックアップ：" + backup : "");
+            }
+        }
+
+        /// <summary>待機画面を出したまま work を別スレッドで実行する。</summary>
+        private static string? RunWithWait(string message, Func<string?> work)
+        {
             using var wait = new Form
             {
                 Text = "データベース",
@@ -66,7 +110,7 @@ namespace RGBControls.Classes
             };
             wait.Controls.Add(new Label
             {
-                Text = $"データベースに接続しています…\n{s.Server} / {s.Database}",
+                Text = message,
                 Dock = DockStyle.Fill,
                 TextAlign = System.Drawing.ContentAlignment.MiddleCenter,
             });
@@ -74,7 +118,7 @@ namespace RGBControls.Classes
             string? error = null;
             wait.Shown += async (_, _) =>
             {
-                error = await Task.Run(() => Connect(conn));
+                error = await Task.Run(work);
                 wait.Close();
             };
             wait.ShowDialog();
