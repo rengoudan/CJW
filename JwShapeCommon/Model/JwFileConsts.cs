@@ -188,6 +188,12 @@ namespace JwShapeCommon
         public static double PianchaLianjieValue = 84;
 
         /// <summary>
+        /// 2026年12月1日 G 端上下（翼缘）的追加孔列与 K柱・下階柱的翼缘孔列的最小中心距（mm）。
+        /// 小于此值时去掉 G 端的追加孔列（优先保留柱的上下孔），该梁作为「要確認」提示。
+        /// </summary>
+        public static double GExtraPillarMinGap = 45;
+
+        /// <summary>
         /// jww
         /// 转换过来的 读取到小数点第几位 0的话 不做改变
         /// </summary>

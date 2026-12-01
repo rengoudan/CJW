@@ -1248,7 +1248,44 @@ namespace JwShapeCommon
                 if (same != null) same.IsCenterEnd = true;
             }
 
+            DropGExtraNearPillar();
+
             //XXLength = jwBeamMarks.Sum(m => m.PreCenterDistance);
+        }
+
+        /// <summary>
+        /// 2026年12月1日 最近一次 holeorder 时去掉的 G 端追加孔列的位置（距梁起点 mm）。非空时该梁为「要確認」。
+        /// </summary>
+        public List<double> DroppedGExtraHoles { get; private set; } = new List<double>();
+
+        /// <summary>
+        /// 2026年12月1日 有被去掉的 G 端追加孔列（需人工确认加工内容）。
+        /// </summary>
+        public bool HasDroppedGExtraHole => DroppedGExtraHoles.Count > 0;
+
+        /// <summary>
+        /// 2026年12月1日 G 端上下（翼缘）原约定打 2 列（G 中心 + 往梁内侧 56mm 的追加列）。
+        /// 追加列与 K柱・下階柱的翼缘孔列中心距小于 GExtraPillarMinGap（45mm）时，两列孔会重叠或过近
+        /// （2FA(元図) G2+190：追加列 899 与 K柱列 882.7 相距 16mm），此时优先保留柱的上下孔，去掉 G 追加列。
+        /// 腹板孔和 G 中心的翼缘列不变。
+        /// </summary>
+        private void DropGExtraNearPillar()
+        {
+            DroppedGExtraHoles = new List<double>();
+            double min = JwFileConsts.GExtraPillarMinGap / JwFileConsts.JwScale;
+            var pillarCols = JwHoleMachinings
+                .Where(m => !m.IsGExtraFlange && (m.HasLeft || m.HasRight)
+                            && (m.HoleCreateFrom == HoleCreateFrom.Pillar || m.HoleCreateFrom == HoleCreateFrom.DownPillar))
+                .ToList();
+            if (pillarCols.Count == 0) return;
+            foreach (var g in JwHoleMachinings.Where(m => m.IsGExtraFlange).ToList())
+            {
+                bool near = pillarCols.Any(p => Math.Abs(p.RealLocation - g.RealLocation) < min
+                                                && ((g.HasLeft && p.HasLeft) || (g.HasRight && p.HasRight)));
+                if (!near) continue;
+                JwHoleMachinings.Remove(g);
+                DroppedGExtraHoles.Add(Math.Round(g.RelativeStartDistance, 1));
+            }
         }
 
         private void checkAddMark(JwBeamMarkPoint mark)
@@ -1439,6 +1476,12 @@ namespace JwShapeCommon
                     z.HasLeft = z.HasLeft || jwHoleMachining.HasLeft;
                     z.HasRight = z.HasRight || jwHoleMachining.HasRight;
                     z.HasTop = z.HasTop || jwHoleMachining.HasTop;
+                    // 2026年12月1日 G 端追加孔列与其他孔组的列完全重合时，这一列也是其他孔组的孔，不能当作 G 追加列去掉
+                    if (z.IsGExtraFlange && !jwHoleMachining.IsGExtraFlange)
+                    {
+                        z.IsGExtraFlange = false;
+                        z.HoleCreateFrom = jwHoleMachining.HoleCreateFrom;
+                    }
                 }
             }
             

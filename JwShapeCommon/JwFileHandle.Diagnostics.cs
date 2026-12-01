@@ -125,10 +125,12 @@ namespace JwShapeCommon
         private string? RevisionSummary()
         {
             int missing = Beams?.Count(b => b.MissingEndHole) ?? 0;
+            int gdrop = Beams?.Count(b => b.HasDroppedGExtraHole) ?? 0;
             int suppressed = SuppressedErrors.Values.Sum();
-            if (missing == 0 && suppressed == 0) return null;
+            if (missing == 0 && gdrop == 0 && suppressed == 0) return null;
             var parts = new List<string>();
             if (missing > 0) parts.Add($"終端穴なし {missing}本");
+            if (gdrop > 0) parts.Add($"G端の追加穴を削除 {gdrop}本");
             if (suppressed > 0) parts.Add($"回避した例外 {suppressed}件");
             return "⚠ " + string.Join("・", parts);
         }
@@ -159,6 +161,17 @@ namespace JwShapeCommon
                     AppLog.Warn("終端穴が見つからない梁 dir={Dir} TL=({X},{Y}) end={End} file={File}",
                         b.DirectionType, b.TopLeft?.X, b.TopLeft?.Y, b.EndTelosType, LogFileName);
                 SendMsg($"【注意】終端穴が見つからない梁が {missing.Count} 本あります（終端の加工は出力されません）。図面の該当箇所を確認してください。");
+            }
+
+            // 2026年12月1日 G 端の上下追加穴を K柱・下階柱の穴に近すぎるため削除した梁
+            var gdrop = Beams?.Where(b => b.HasDroppedGExtraHole).ToList() ?? new List<JwBeam>();
+            if (gdrop.Count > 0)
+            {
+                foreach (var b in gdrop.Take(20))
+                    AppLog.Warn("G端の追加穴を削除 {Beam} 位置={Pos} dir={Dir} TL=({X},{Y}) file={File}",
+                        b.BeamCode, string.Join("/", b.DroppedGExtraHoles), b.DirectionType, b.TopLeft?.X, b.TopLeft?.Y, LogFileName);
+                var names = string.Join("、", gdrop.Select(b => string.IsNullOrEmpty(b.BeamCode) ? "（梁番号なし）" : b.BeamCode).Distinct().Take(10));
+                SendMsg($"【要確認】G 端の上下追加穴が柱（K柱・下階柱）の穴と {JwFileConsts.GExtraPillarMinGap}mm 未満のため、G 端の追加穴を削除した梁が {gdrop.Count} 本あります（{names}）。加工内容を確認してください。");
             }
 
             if (SuppressedErrors.Count == 0) return;

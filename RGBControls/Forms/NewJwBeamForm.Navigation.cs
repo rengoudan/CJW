@@ -25,16 +25,27 @@ namespace RGBJWMain.Forms
         /// 図のデータの Holes は描画処理の途中で空になることがあり、1 本ごとの CSV は端部の穴を形状から作るため、どちらも基準にしない。
         /// </summary>
         private bool BeamNeedsCheck(JwBeam b) =>
+            HolesMissing(b) || b.HasDroppedGExtraHole;
+
+        private bool HolesMissing(JwBeam b) =>
             _savedHoleCounts.TryGetValue(b.Id ?? "", out var n) ? n == 0 : b.MissingEndHole;
 
         /// <summary>
         /// 要確認の理由。この画面の 2D 図・1 本ごとの CSV は端部の穴を形状から作るので穴が見えることがある。
         /// 何が「穴なし」なのかをはっきり書く（工事一覧の状態列・階の梁製造 CSV と同じ基準）。
+        /// 2026年12月1日 G 端の追加穴を削除した梁（柱の穴に近すぎる）の理由を追加。
         /// </summary>
-        private string NeedCheckReason(JwBeam b) =>
-            _savedHoleCounts.ContainsKey(b.Id ?? "")
-                ? "保存データに穴がありません（階の梁製造CSVに穴が出ません）"
-                : "解析時に終端穴が見つかりませんでした";
+        private string NeedCheckReason(JwBeam b)
+        {
+            var reasons = new List<string>();
+            if (HolesMissing(b))
+                reasons.Add(_savedHoleCounts.ContainsKey(b.Id ?? "")
+                    ? "保存データに穴がありません（階の梁製造CSVに穴が出ません）"
+                    : "解析時に終端穴が見つかりませんでした");
+            if (b.HasDroppedGExtraHole)
+                reasons.Add($"G 端の上下追加穴（{string.Join("・", b.DroppedGExtraHoles)}）が柱の穴と {JwFileConsts.GExtraPillarMinGap}mm 未満のため削除しました");
+            return string.Join("／", reasons);
+        }
 
         private void LoadSavedHoleCounts()
         {

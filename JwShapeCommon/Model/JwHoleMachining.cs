@@ -46,6 +46,12 @@ namespace JwShapeCommon.Model
 
         public HoleCreateFrom HoleCreateFrom { get; set; }
 
+        /// <summary>
+        /// 2026年12月1日 G 端上下（翼缘）的追加孔列（GTopBottomAddHole 生成，G 中心往梁内侧 56mm）。
+        /// 与 K柱・下階柱的翼缘孔列太近时会被去掉（JwBeam.DropGExtraNearPillar）。
+        /// </summary>
+        public bool IsGExtraFlange { get; set; }
+
 
         public string ToCsvString(double y)
         {
@@ -71,6 +77,9 @@ namespace JwShapeCommon.Model
             result.HasLeft = true;
             result.HasRight = true;
             result.HasTop = false;
+            // 2026年12月1日 原来未设置由来，默认值成了 Pillar（与 K柱的孔无法区分）
+            result.HoleCreateFrom = this.HoleCreateFrom;
+            result.IsGExtraFlange = true;
             return result;
         }
 

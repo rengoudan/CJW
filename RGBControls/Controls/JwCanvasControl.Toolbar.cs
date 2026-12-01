@@ -341,7 +341,8 @@ namespace RGBJWMain.Controls
                 }
                 catch (Exception ex) { JwLogging.AppLog.Warn(ex, "穴の数を読み込めませんでした"); }
             }
-            jwShowBeams1.IsNeedCheck = b => _savedHoles.TryGetValue(b.Id ?? "", out var n) ? n == 0 : b.MissingEndHole;
+            // 2026年12月1日 G 端の追加穴を削除した梁（柱の穴に近すぎる）も要確認（保存済みかどうかに関係なく、穴の計算結果で判定）
+            jwShowBeams1.IsNeedCheck = b => (_savedHoles.TryGetValue(b.Id ?? "", out var n) ? n == 0 : b.MissingEndHole) || b.HasDroppedGExtraHole;
             jwShowBeams1.HoleCount = b => _savedHoles.TryGetValue(b.Id ?? "", out var n) ? n : b.Holes.Count;
             _needCheckBeams = canvas?.Beams?.Where(b => jwShowBeams1.IsNeedCheck(b)).OrderBy(b => b.BeamCode, StringComparer.Ordinal).ToList() ?? new();
             _needIndex = -1;
