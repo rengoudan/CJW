@@ -278,7 +278,6 @@
             Controls.Add(uiPanel1);
             Name = "JwFileSettingForm";
             Text = "JwFileSettingForm";
-            ZoomScaleRect = new Rectangle(15, 15, 800, 450);
             Load += JwFileSettingForm_Load;
             uiPanel1.ResumeLayout(false);
             ResumeLayout(false);

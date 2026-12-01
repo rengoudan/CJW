@@ -17,7 +17,7 @@ using System.Windows.Forms;
 
 namespace RGBJWMain.Forms
 {
-    public partial class FileParseForm : UIForm2
+    public partial class FileParseForm : AntdUI.Window
     {
         private JwProjectMainService JwProjectMainService => ServiceFactory.GetInstance().CreateJwProjectMainService();
         public FileParseForm()

@@ -206,13 +206,11 @@
             // 
             // FileParseForm
             // 
-            AllowShowTitle = false;
             AutoScaleMode = AutoScaleMode.None;
             ClientSize = new Size(1040, 1035);
             Controls.Add(panel1);
             Name = "FileParseForm";
             Padding = new Padding(0);
-            ShowTitle = false;
             Text = "FileParseForm";
             WindowState = FormWindowState.Maximized;
             Load += FileParseForm_Load;

@@ -16,7 +16,7 @@ using System.Windows.Forms;
 
 namespace RGBJWMain.Forms
 {
-    public partial class ShowJwCanvasForm : UIForm2
+    public partial class ShowJwCanvasForm : AntdUI.Window
     {
         private JwProjectMainService JwProjectMainService => ServiceFactory.GetInstance().CreateJwProjectMainService();
         public ShowJwCanvasForm()

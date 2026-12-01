@@ -13,7 +13,7 @@ using System.Windows.Forms;
 
 namespace RGBJWMain.Forms
 {
-    public partial class JwFileSettingForm : UIForm
+    public partial class JwFileSettingForm : AntdUI.Window
     {
         public JwFileSettingForm()
         {

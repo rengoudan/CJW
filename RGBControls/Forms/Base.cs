@@ -12,13 +12,20 @@ using System.Windows.Forms;
 
 namespace RGBJWMain.Forms
 {
-    public partial class Base : UIForm
+    public partial class Base : AntdUI.Window
     {
         public JwDataContext? dbContext;
         public Base()
         {
             InitializeComponent();
         }
+
+        /// <summary>成功・警告の通知（旧 UIForm の ShowSuccessTip 等の代わり。AntdUI の Message）。</summary>
+        public void ShowSuccessTip(string msg) => AntdUI.Message.success(this, msg);
+        public void ShowWarningTip(string msg) => AntdUI.Message.warn(this, msg);
+        public void ShowErrorTip(string msg) => AntdUI.Message.error(this, msg);
+        public void ShowInfoTip(string msg) => AntdUI.Message.info(this, msg);
+        public bool ShowAskDialog(string msg) => AntdUI.Modal.open(this, "確認", msg, AntdUI.TType.Warn) == System.Windows.Forms.DialogResult.OK;
 
         //protected override void OnLoad(EventArgs e)
         //{

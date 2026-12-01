@@ -36,7 +36,6 @@
             ClientSize = new Size(705, 450);
             Name = "Base";
             Text = "Base";
-            ZoomScaleRect = new Rectangle(15, 15, 800, 450);
             ResumeLayout(false);
         }
 
