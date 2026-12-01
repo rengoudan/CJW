@@ -66,9 +66,9 @@
             btnLog.Dock = DockStyle.Right;
             btnLog.Ghost = true;
             btnLog.Name = "btnLog";
-            btnLog.Size = new Size(112, 40);
+            btnLog.IconSvg = "FileTextOutlined";
+            btnLog.Size = new Size(48, 40);
             btnLog.TabIndex = 2;
-            btnLog.Text = "ログ";
             btnLog.Click += (s, e) => ShowNav(RGBControls.Pages.WorkbenchNav.Logs);
             // 
             // btnBack（戻る：ホームへ）
