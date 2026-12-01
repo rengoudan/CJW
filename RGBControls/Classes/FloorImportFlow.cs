@@ -4,7 +4,6 @@ using JwServices;
 using JwShapeCommon.ColorInference;
 using RGBControls.Forms;
 using RGBJWMain.Forms;
-using Sunny.UI;
 
 namespace RGBControls.Classes
 {
@@ -29,7 +28,7 @@ namespace RGBControls.Classes
             int remaining = Math.Max(0, planned - parsed);
             if (paths.Count > remaining)
             {
-                UIMessageBox.ShowWarning(remaining == 0
+                AntdUI.Modal.open("注意", remaining == 0
                     ? JwProjectMainService.ImportBlockedReason(parsed, planned) ?? "これ以上取り込めません。"
                     : $"この工事は残り {remaining} 階分しか取り込めませんが、{paths.Count} ファイルが選択されています。\n取り込むファイルを {remaining} 個以内にしてください。");
                 return 0;
@@ -70,8 +69,8 @@ namespace RGBControls.Classes
             {
                 if (!string.Equals(Path.GetExtension(path), ".jww", StringComparison.OrdinalIgnoreCase))
                 {
-                    UIMessageBox.ShowError(string.Equals(Path.GetExtension(path), ".jws", StringComparison.OrdinalIgnoreCase)
-                        ? "JWSを処理できません" : "jww ファイルを選んでください。");
+                    AntdUI.Modal.open("エラー", string.Equals(Path.GetExtension(path), ".jws", StringComparison.OrdinalIgnoreCase)
+                        ? "JWSを処理できません" : "jww ファイルを選んでください。", AntdUI.TType.Error);
                     return Result.Failed;
                 }
 

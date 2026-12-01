@@ -5,8 +5,6 @@ using Microsoft.Extensions.Logging.Abstractions;
 using Microsoft.Extensions.Primitives;
 using NetTopologySuite.Algorithm;
 using NetTopologySuite.Geometries;
-using Sunny.UI;
-using Sunny.UI.Win32;
 using System;
 using System.Collections.Generic;
 using System.Drawing;

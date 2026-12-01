@@ -2,7 +2,6 @@
 using JwShapeCommon.Event;
 using JwShapeCommon.JwService.Models;
 using RGB.Jw.JW.Dtos;
-using Sunny.UI;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -116,7 +115,7 @@ namespace JwShapeCommon
 
     public class SetNewPageArgs : EventArgs
     {
-        public UIPage NewPage { get; set; }
+        public System.Windows.Forms.Control NewPage { get; set; }
 
         public int PageId { get; set; }
 

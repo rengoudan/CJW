@@ -60,7 +60,7 @@ namespace RGBControls.Classes
             f != null && (ReplaceNames.Contains(f.Name) || (f.OriginalFontName != null && ReplaceNames.Contains(f.OriginalFontName)));
 
         private static bool IsMultilineText(Control c) =>
-            (c is TextBoxBase tb && tb.Multiline) || (c is Sunny.UI.UITextBox ut && ut.Multiline);
+            (c is TextBoxBase tb && tb.Multiline) || (c is AntdUI.Input ai && ai.Multiline) || (c is Sunny.UI.UITextBox ut && ut.Multiline);
 
         private static Font Get(Font f, string name)
         {

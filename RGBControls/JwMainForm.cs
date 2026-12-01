@@ -92,7 +92,7 @@ namespace RGBJWMain
             if(e.NewPage != null)
             {
                 RemoveAllPages();
-                AddPage(e.NewPage);
+                AddPage((UIPage)e.NewPage);
             }
         }
         private void ChangeJwPage(object sender, ChangePageArgs e)
