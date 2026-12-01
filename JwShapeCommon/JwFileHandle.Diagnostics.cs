@@ -127,10 +127,12 @@ namespace JwShapeCommon
             int missing = Beams?.Count(b => b.MissingEndHole) ?? 0;
             int gdrop = Beams?.Count(b => b.HasDroppedGExtraHole) ?? 0;
             int suppressed = SuppressedErrors.Values.Sum();
-            if (missing == 0 && gdrop == 0 && suppressed == 0) return null;
+            int ljBlocked = _lianjieShiftBlocked.Count;
+            if (missing == 0 && gdrop == 0 && ljBlocked == 0 && suppressed == 0) return null;
             var parts = new List<string>();
             if (missing > 0) parts.Add($"終端穴なし {missing}本");
             if (gdrop > 0) parts.Add($"G端の追加穴を削除 {gdrop}本");
+            if (ljBlocked > 0) parts.Add($"連結穴が柱に近い {ljBlocked}箇所");
             if (suppressed > 0) parts.Add($"回避した例外 {suppressed}件");
             return "⚠ " + string.Join("・", parts);
         }
@@ -172,6 +174,13 @@ namespace JwShapeCommon
                         b.BeamCode, string.Join("/", b.DroppedGExtraHoles), b.DirectionType, b.TopLeft?.X, b.TopLeft?.Y, LogFileName);
                 var names = string.Join("、", gdrop.Select(b => string.IsNullOrEmpty(b.BeamCode) ? "（梁番号なし）" : b.BeamCode).Distinct().Take(10));
                 SendMsg($"【要確認】G 端の上下追加穴が柱（K柱・下階柱）の穴と {JwFileConsts.GExtraPillarMinGap}mm 未満のため、G 端の追加穴を削除した梁が {gdrop.Count} 本あります（{names}）。加工内容を確認してください。");
+            }
+
+            // 2026年12月1日 連結穴が柱（K柱・下階柱）に近いが、移動先が梁の範囲外のため移動しなかった箇所
+            if (_lianjieShiftBlocked.Count > 0)
+            {
+                var names = string.Join("、", _lianjieShiftBlocked.Distinct().Take(10));
+                SendMsg($"【要確認】連結穴が柱（K柱・下階柱）の穴に近すぎますが、柱の先へ移すと梁の範囲外になるため移動していない箇所が {_lianjieShiftBlocked.Count} 箇所あります（{names}）。加工内容を確認してください。");
             }
 
             if (SuppressedErrors.Count == 0) return;

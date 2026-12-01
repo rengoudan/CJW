@@ -38,6 +38,7 @@ namespace JwShapeCommon
 
         private void ParseLianjie()
         {
+            _lianjieShiftBlocked.Clear();
             var pairs = CrossingLinePairFinder.Find(_lianjieSens.Select(ToXian).ToList())
                 .Select(p => new JwChengduiXian { XianOne = p.First, XianTwo = p.Second, Xians = new List<JwXian> { p.First, p.Second } })
                 .ToList();
@@ -230,8 +231,15 @@ namespace JwShapeCommon
         }
 
         /// <summary>
-        /// 2026年12月1日 连结孔默认在接触中心（G 孔）± 84。若连结一侧有柱（K 柱）孔组，且其中心与接触中心的距离小于 84×2，
-        /// 两组孔会重叠：此时连结孔改为以柱孔组中心为基准 ± 84。
+        /// 2026年12月1日 连結孔の移動先が梁の範囲外になるため移動しなかった箇所（解析終了時に要確認として通知）。
+        /// </summary>
+        private readonly List<string> _lianjieShiftBlocked = new();
+
+        /// <summary>
+        /// 2026年12月1日 连结孔默认在接触中心（G 孔）± 84。若连结打孔一侧（往前或往后）有柱（K 柱・下階柱）孔组，
+        /// 且其中心与接触中心的距离小于 84×2，两组孔会重叠：此时连结孔改为以柱孔组中心为基准，往同一方向 ± 84。
+        /// （BG10B：K 柱，往后；JJ7+310：下階柱，往前。原来只认 K 柱，下階柱的情况未处理）
+        /// 移动后超出所在梁（被切断时为所在的子梁）的范围时不移动，作为要確認通知。
         /// 返回连结孔沿梁方向的移动量（图面单位，未移动为 0），连结取付点需同样移动。
         /// </summary>
         private double ShiftPastNearPillarHole(JwTouch touch, JwHole hole, bool before)
@@ -253,7 +261,8 @@ namespace JwShapeCommon
                     .SelectMany(t => t.Holes));
             }
             var pillar = candidates
-                .Where(h => h != null && h.Location != null && h.IsMachining && h.FirstCreateFrom == HoleCreateFrom.Pillar)
+                .Where(h => h != null && h.Location != null && h.IsMachining
+                            && (h.FirstCreateFrom == HoleCreateFrom.Pillar || h.FirstCreateFrom == HoleCreateFrom.DownPillar))
                 .Select(h => new { Hole = h, Dist = dir * (Along(h) - gCenter) })
                 .Where(t => t.Dist > 0.001 && t.Dist < limit)
                 .OrderBy(t => t.Dist)
@@ -261,11 +270,27 @@ namespace JwShapeCommon
             if (pillar == null) return 0;
 
             double newCenter = Along(pillar.Hole) + dir * offset;
+            var newPoint = horizontal ? new JWPoint(newCenter, hole.Location.Y) : new JWPoint(hole.Location.X, newCenter);
+
+            // 移動先は元の位置と同じ梁（切断されている場合は同じ子梁）の範囲内であること
+            var segment = winner;
+            if (winner.IsParentBeam)
+            {
+                segment = Beams.Where(t => t.IsQiegeBeam && t.ParentBeam?.Id == winner.Id)
+                               .FirstOrDefault(t => t.Contains(hole.Location)) ?? winner;
+            }
+            if (!segment.Contains(newPoint))
+            {
+                double sc = JwFileConsts.JwScale;
+                _lianjieShiftBlocked.Add($"{(string.IsNullOrEmpty(segment.BeamCode) ? "（梁番号なし）" : segment.BeamCode)}");
+                JwLogging.AppLog.Warn("連結穴の移動先が梁の範囲外のため移動しない 梁={Beam} 連結穴={Hole} 柱={Pillar} 移動先={New} file={File}",
+                    segment.BeamCode, Math.Round(hole.HoleCenter * sc, 1), Math.Round(Along(pillar.Hole) * sc, 1), Math.Round(newCenter * sc, 1), LogFileName);
+                return 0;
+            }
+
             double delta = newCenter - hole.HoleCenter;
             hole.HoleCenter = newCenter;
-            hole.Location = hole.LocationCenter = horizontal
-                ? new JWPoint(newCenter, hole.Location.Y)
-                : new JWPoint(hole.Location.X, newCenter);
+            hole.Location = hole.LocationCenter = newPoint;
             return delta;
         }
 
