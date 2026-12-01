@@ -1239,6 +1239,14 @@ namespace JwShapeCommon
             endx.PreBeamStartDistance = Math.Round(endx.Coordinate - sb, 2);
             endx.PreCenterDistance = Math.Round(endx.Coordinate - precb, 2);
             checkAddMark(endx);
+            // 2026年12月1日 芯终点与已有孔组标记同一坐标时（如 B 端位置正好有接触孔），checkAddMark 不追加 endx，
+            // 梁上就没有芯终点标记，梁図JW 的芯距离・梁长按累加值计算而短 20mm（2FA(元図) BJ5+445：2700/2747 → 应为 2720/2767）。
+            // 此时把芯终点标志加到该已有标记上。
+            if (!jwBeamMarks.Contains(endx))
+            {
+                var same = jwBeamMarks.Find(t => t.IsCenter && !t.IsCenterStart && Math.Round(t.Coordinate, 2) == Math.Round(endx.Coordinate, 2));
+                if (same != null) same.IsCenterEnd = true;
+            }
 
             //XXLength = jwBeamMarks.Sum(m => m.PreCenterDistance);
         }
