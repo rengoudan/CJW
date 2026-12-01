@@ -33,6 +33,7 @@ namespace RGBControls.Forms
             input4.Text = this.Zxjianju.ToString();
             input5.Text = this.Kongjing.ToString();
             uiDoubleUpDown1.Value = this.Ytiaozheng;
+            switchDecimal.Checked = config.Csv.AllowDecimal; // 2026年12月1日 穴位置の小数を許可するか
             input1.TextChanged += Input1_TextChanged;
             input2.TextChanged += Input2_TextChanged;
             input3.TextChanged += Input3_TextChanged;
@@ -102,6 +103,9 @@ namespace RGBControls.Forms
                 _ytiaozheng = value;
             }
         }
+        /// <summary>2026年12月1日 穴位置（先端からの距離）に小数を許可するか。オフなら CSV で整数に四捨五入する。</summary>
+        public bool AllowDecimal => switchDecimal.Checked;
+
         private double _kongjing;
         public double Kongjing
         {

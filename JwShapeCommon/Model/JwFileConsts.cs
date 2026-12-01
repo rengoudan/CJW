@@ -22,6 +22,12 @@ namespace JwShapeCommon
         public static int CsvZxNum = 1;
         public static double CsvZxJianju = 0.0;
         public static double CsvYTiaozheng= 0.0;
+
+        /// <summary>
+        /// 2026年12月1日 加工 CSV の穴位置（先端からの距離）に小数を許可するか。
+        /// false なら整数に四捨五入して出力する（JJ10A の 1789.3 → 1789 など）。appconfig.json の Csv.AllowDecimal、既定 true。
+        /// </summary>
+        public static bool CsvAllowDecimal = true;
         #endregion
 
         public static LianjieCompentType LjCompentType = LianjieCompentType.BR8;

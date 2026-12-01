@@ -41,6 +41,8 @@
             uiDoubleUpDown1 = new Sunny.UI.UIDoubleUpDown();
             label6 = new AntdUI.Label();
             input5 = new AntdUI.Input();
+            label7 = new AntdUI.Label();
+            switchDecimal = new AntdUI.Switch();
             SuspendLayout();
             // 
             // label3
@@ -154,11 +156,30 @@
             input5.Size = new Size(241, 49);
             input5.TabIndex = 12;
             input5.Text = "0.0";
-            // 
+            //
+            // label7
+            //
+            label7.Location = new Point(3, 450);
+            label7.Name = "label7";
+            label7.Size = new Size(167, 35);
+            label7.TabIndex = 13;
+            label7.Text = "穴位置の小数";
+            //
+            // switchDecimal
+            //
+            switchDecimal.CheckedText = "許可する";
+            switchDecimal.UnCheckedText = "四捨五入";
+            switchDecimal.Location = new Point(184, 446);
+            switchDecimal.Name = "switchDecimal";
+            switchDecimal.Size = new Size(174, 40);
+            switchDecimal.TabIndex = 14;
+            //
             // CsvSettings
-            // 
+            //
             AutoScaleDimensions = new SizeF(11F, 24F);
             AutoScaleMode = AutoScaleMode.Font;
+            Controls.Add(switchDecimal);
+            Controls.Add(label7);
             Controls.Add(input5);
             Controls.Add(label6);
             Controls.Add(uiDoubleUpDown1);
@@ -192,5 +213,7 @@
         private Sunny.UI.UIDoubleUpDown uiDoubleUpDown1;
         private AntdUI.Label label6;
         private AntdUI.Input input5;
+        private AntdUI.Label label7;
+        private AntdUI.Switch switchDecimal;
     }
 }

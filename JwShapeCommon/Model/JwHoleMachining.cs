@@ -55,9 +55,10 @@ namespace JwShapeCommon.Model
 
         public string ToCsvString(double y)
         {
-
+            // 2026年12月1日 小数を許可しない設定なら、穴位置を整数に四捨五入（0.5 は切り上げ）
+            double x = JwFileConsts.CsvAllowDecimal ? RelativeStartDistance : Math.Round(RelativeStartDistance, 0, MidpointRounding.AwayFromZero);
             //double ysjv = Math.Abs(Y) + .CsvYwucha;
-            return string.Format("{3},絶対,先端,{0},{1},1,{2},1,{4},\r\n", RelativeStartDistance.ToString("0.0"), y.ToString("0.0"), JwFileConsts.CsvHxJianju.ToString("0.0"), JwFileConsts.EllipseDiameter.ToString("0.0"), JwFileConsts.CsvZxJianju.ToString("0.0"));
+            return string.Format("{3},絶対,先端,{0},{1},1,{2},1,{4},\r\n", x.ToString("0.0"), y.ToString("0.0"), JwFileConsts.CsvHxJianju.ToString("0.0"), JwFileConsts.EllipseDiameter.ToString("0.0"), JwFileConsts.CsvZxJianju.ToString("0.0"));
             //return $"{Id},{RelativeStartDistance},{HasLeft},{HasRight},{HasTop}";
         }
 

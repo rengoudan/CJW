@@ -659,6 +659,7 @@ namespace RGBControls.Controls
                 JwFileConsts.CsvZxJianju = settingsForm.Zxjianju;
                 JwFileConsts.CsvZxNum = settingsForm.Zxnum;
                 JwFileConsts.CsvYTiaozheng = settingsForm.Ytiaozheng;
+                JwFileConsts.CsvAllowDecimal = settingsForm.AllowDecimal; // 2026年12月1日
                 var str = _thisCanvas.ToProcessCsv();
                 this.textBox1.Text = str;
             }

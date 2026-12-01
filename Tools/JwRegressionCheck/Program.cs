@@ -240,6 +240,10 @@ static class Program
         JwFileConsts.CsvHxNum = (int)D("Hxnum"); JwFileConsts.CsvHxJianju = D("Hxjianju");
         JwFileConsts.CsvZxNum = (int)D("Zxnum"); JwFileConsts.CsvZxJianju = D("Zxjianju");
         JwFileConsts.EllipseDiameter = D("Kongjing"); JwFileConsts.CsvYTiaozheng = D("Ytiaozheng");
+        // 2026年12月1日 穴位置の小数（Csv.AllowDecimal、既定 true）。旧バージョンには無い
+        var allowField = typeof(JwFileConsts).GetField("CsvAllowDecimal", BindingFlags.Public | BindingFlags.Static);
+        if (allowField != null)
+            allowField.SetValue(null, !csv.TryGetProperty("AllowDecimal", out var ad) || ad.ValueKind != System.Text.Json.JsonValueKind.False);
         Console.WriteLine($"CSV 設定: 穴径 {JwFileConsts.EllipseDiameter}  Y調整 {JwFileConsts.CsvYTiaozheng}");
     }
 

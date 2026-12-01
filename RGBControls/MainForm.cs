@@ -56,6 +56,7 @@ namespace RGBControls
             JwFileConsts.CsvZxNum = config.Csv.Zxnum;
             JwFileConsts.EllipseDiameter = config.Csv.Kongjing;
             JwFileConsts.CsvYTiaozheng = config.Csv.Ytiaozheng;
+            JwFileConsts.CsvAllowDecimal = config.Csv.AllowDecimal; // 2026年12月1日
             JwFileConsts.ExcludeDegenerateRectangles = config.Parse.ExcludeDegenerateRectangles;
             RGBControls.Classes.HoleRuleConfig.ApplyFromConfig(); // 2026年12月1日 穴の由来ごとの上・中・下
         }
@@ -73,6 +74,7 @@ namespace RGBControls
                 JwFileConsts.CsvZxNum = settingsForm.Zxnum;
                 JwFileConsts.EllipseDiameter = settingsForm.Kongjing;
                 JwFileConsts.CsvYTiaozheng = settingsForm.Ytiaozheng;
+                JwFileConsts.CsvAllowDecimal = settingsForm.AllowDecimal;
                 var config = AppConfigManager.Current;
 
                 config.Csv.Hxnum = JwFileConsts.CsvHxNum;
@@ -81,6 +83,7 @@ namespace RGBControls
                 config.Csv.Zxnum= JwFileConsts.CsvZxNum;
                 config.Csv.Kongjing = JwFileConsts.EllipseDiameter;
                 config.Csv.Ytiaozheng = JwFileConsts.CsvYTiaozheng;
+                config.Csv.AllowDecimal = JwFileConsts.CsvAllowDecimal;
                 //config.Database.TimeoutSeconds = 60;
                 AppConfigManager.Save();
                 Refresh();
