@@ -251,12 +251,14 @@ namespace JwServices
             await context.SaveChangesAsync();
         });
 
-        public async Task UpdateBeamBFDistance(string beamId, BaiFangGTBDistanceType baiFangGTB)
+        /// <param name="droppedGExtraHole">2026年12月1日 29/35 を変えて穴を再計算した結果の「G 端追加穴の削除」（null なら変更しない）</param>
+        public async Task UpdateBeamBFDistance(string beamId, BaiFangGTBDistanceType baiFangGTB, bool? droppedGExtraHole = null)
         {
             var beam = await GetByIdAsync<JwBeamData>(beamId);
             if (beam != null)
             {
                 beam.BaiFangGTBDistance = baiFangGTB;
+                if (droppedGExtraHole.HasValue) beam.HasDroppedGExtraHole = droppedGExtraHole.Value;
                 await UpdateAsync<JwBeamData>(beam);
             }
         }

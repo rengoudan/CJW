@@ -90,6 +90,9 @@ namespace JwData.Migrations
                     b.Property<double>("EndGOffset")
                         .HasColumnType("REAL");
 
+                    b.Property<bool>("HasDroppedGExtraHole")
+                        .HasColumnType("INTEGER");
+
                     b.Property<double>("SectionWidth")
                         .HasColumnType("REAL");
 

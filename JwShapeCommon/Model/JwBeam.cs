@@ -1040,6 +1040,7 @@ namespace JwShapeCommon
             data.WidthType = this.WidthType;
             data.StartGOffset = this.StartGOffset;
             data.EndGOffset = this.EndGOffset;
+            data.HasDroppedGExtraHole = this.HasDroppedGExtraHole; // 2026年12月1日 要確認（G 端の追加穴を削除）
             data.InitialBeamCode=this.InitialBeamCode;
             data.HasCsv=this.HasCsv;
             data.Jiaodu=this.Jiaodu;

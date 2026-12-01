@@ -17,7 +17,8 @@ namespace RGBControls.Controls
         private CheckBox? _needCheckOnly;
         private Label? _needCheckCount;
 
-        private static bool NeedsCheck(JwBeamData b) => b.JwHoles.Count == 0;
+        // 2026年12月1日 G 端の追加穴を削除した梁も要確認（工事一覧の状態列と同じ基準）
+        private static bool NeedsCheck(JwBeamData b) => b.JwHoles.Count == 0 || b.HasDroppedGExtraHole;
 
         /// <summary>一覧の列定義の後に呼ぶ。</summary>
         private void SetupNeedCheckUi()
@@ -26,7 +27,7 @@ namespace RGBControls.Controls
             liangtable.Columns.Insert(1, new AntdUI.Column("JwHoles", "確認")
             {
                 Render = (value, record, row) => record is JwBeamData b && NeedsCheck(b)
-                    ? new AntdUI.CellTag("穴なし", AntdUI.TTypeMini.Error)
+                    ? new AntdUI.CellTag(b.JwHoles.Count == 0 ? "穴なし" : "G端追加穴削除", AntdUI.TTypeMini.Error)
                     : null,
             });
 

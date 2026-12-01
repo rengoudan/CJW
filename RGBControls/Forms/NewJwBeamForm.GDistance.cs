@@ -55,7 +55,8 @@ namespace RGBJWMain.Forms
             {
                 try
                 {
-                    await _jwProjectMainService.UpdateBeamBFDistance(_jwbeam.Id, value);
+                    // 2026年12月1日 位置が変わると G 端追加穴の削除（要確認）も変わることがあるので一緒に保存
+                    await _jwProjectMainService.UpdateBeamBFDistance(_jwbeam.Id, value, _jwbeam.HasDroppedGExtraHole);
                 }
                 catch (Exception ex)
                 {

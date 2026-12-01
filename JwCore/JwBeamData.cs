@@ -84,6 +84,12 @@ namespace JwCore
         public double StartGOffset { get; set; } = 55;
 
         public double EndGOffset { get; set; } = 55;
+
+        /// <summary>
+        /// 2026年12月1日 G 端の上下追加穴が K柱・下階柱の穴と 45mm 未満のため削除された梁（要確認）。
+        /// 穴の計算（JwBeam.holeorder）の結果を保存時に写す。工事一覧の状態列・階画面の「確認」列で使う。
+        /// </summary>
+        public bool HasDroppedGExtraHole { get; set; }
         /// <summary>
         /// 2026年4月21日 增加梁指纹的概念
         /// </summary>

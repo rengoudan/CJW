@@ -108,6 +108,9 @@ namespace JwData.Migrations.SqlServer.Migrations
                     b.Property<double>("EndGOffset")
                         .HasColumnType("float");
 
+                    b.Property<bool>("HasDroppedGExtraHole")
+                        .HasColumnType("bit");
+
                     b.Property<double>("SectionWidth")
                         .HasColumnType("float");
 

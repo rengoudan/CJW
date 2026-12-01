@@ -6,10 +6,12 @@ namespace JwServices
     /// 2026年11月22日 階の状態列（未解析／解析済／要確認／CSV出力済）用。
     /// 读取部分只做统计，不改任何数据；ExportCount 只在 CSV 导出成功后 +1（CSV 内容不变）。
     /// </summary>
-    public sealed record FloorCheck(string SubId, long MainId, int PillarRows, int BeamRows, int BeamsWithoutHoles)
+    public sealed record FloorCheck(string SubId, long MainId, int PillarRows, int BeamRows, int BeamsWithoutHoles, int BeamsDroppedGExtra = 0)
     {
-        /// <summary>柱が1本も無い・梁が1本も無い・穴が1つも無い梁がある、のいずれか。</summary>
-        public bool NeedsCheck => PillarRows == 0 || BeamRows == 0 || BeamsWithoutHoles > 0;
+        /// <summary>
+        /// 柱が1本も無い・梁が1本も無い・穴が1つも無い梁がある・G 端の追加穴を削除した梁がある（2026年12月1日）、のいずれか。
+        /// </summary>
+        public bool NeedsCheck => PillarRows == 0 || BeamRows == 0 || BeamsWithoutHoles > 0 || BeamsDroppedGExtra > 0;
 
         /// <summary>要確認の理由（表示用）。</summary>
         public string Reason
@@ -20,6 +22,7 @@ namespace JwServices
                 if (BeamRows == 0) parts.Add("梁なし");
                 if (PillarRows == 0) parts.Add("柱なし");
                 if (BeamsWithoutHoles > 0) parts.Add($"穴なし梁 {BeamsWithoutHoles}本");
+                if (BeamsDroppedGExtra > 0) parts.Add($"G端追加穴削除 {BeamsDroppedGExtra}本");
                 return string.Join("・", parts);
             }
         }
@@ -38,9 +41,10 @@ namespace JwServices
                 Beams = context.JwBeamDatas.Count(b => b.JwProjectSubDataId == s.Id),
                 NoHole = context.JwBeamDatas.Count(b => b.JwProjectSubDataId == s.Id
                                                        && !context.JwHoleDatas.Any(h => h.JwBeamDataId == b.Id)),
+                GDrop = context.JwBeamDatas.Count(b => b.JwProjectSubDataId == s.Id && b.HasDroppedGExtraHole),
             });
             var rows = await q.ToListAsync();
-            return rows.Select(r => new FloorCheck(r.Id, r.JwProjectMainDataId, r.Pillars, r.Beams, r.NoHole)).ToList();
+            return rows.Select(r => new FloorCheck(r.Id, r.JwProjectMainDataId, r.Pillars, r.Beams, r.NoHole, r.GDrop)).ToList();
         }
 
         /// <summary>
