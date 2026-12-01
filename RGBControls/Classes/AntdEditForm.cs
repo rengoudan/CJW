@@ -113,18 +113,21 @@ namespace RGBControls.Classes
             foreach (var f in _option.Fields)
             {
                 _fields[f.Key] = f;
+                // 2026年12月2日 AntdUI の部品は既定の大きさが 0 のことがあるため、行と部品の大きさを明示する
                 var label = new AntdUI.Label
                 {
                     Text = f.Required ? "* " + f.Label : f.Label,
-                    AutoSize = true,
-                    Margin = new Padding(0, 8, 12, 8),
+                    Dock = DockStyle.Fill,
+                    TextAlign = ContentAlignment.MiddleLeft,
+                    Margin = new Padding(0, 0, 12, 0),
                 };
                 Control editor = CreateEditor(f);
+                editor.Dock = DockStyle.Fill;
                 editor.Margin = new Padding(0, 4, 0, 4);
-                editor.Width = 320;
+                editor.Size = new Size(320, 36);
                 _editors[f.Key] = editor;
                 int row = _grid.RowCount++;
-                _grid.RowStyles.Add(new RowStyle(SizeType.AutoSize));
+                _grid.RowStyles.Add(new RowStyle(SizeType.Absolute, 48));
                 _grid.Controls.Add(label, 0, row);
                 _grid.Controls.Add(editor, 1, row);
             }
