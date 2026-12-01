@@ -2,7 +2,6 @@ using JwCore;
 using JwServices;
 using JwShapeCommon.ColorInference;
 using RGBControls.Classes;
-using Sunny.UI;
 
 namespace RGBJWMain.Forms
 {

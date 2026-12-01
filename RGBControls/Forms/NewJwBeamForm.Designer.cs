@@ -32,20 +32,20 @@
             panel7 = new AntdUI.Panel();
             input19 = new AntdUI.Input();
             button3 = new AntdUI.Button();
-            switch1 = new AntdUI.Switch();
-            uiComboBox1 = new Sunny.UI.UIComboBox();
+            switch1 = new RGBControls.Classes.AntdSwitch();
+            uiComboBox1 = new RGBControls.Classes.AntdCombo();
             panel4 = new Panel();
             button1 = new AntdUI.Button();
-            uiSymbolButton2 = new Sunny.UI.UISymbolButton();
+            uiSymbolButton2 = new AntdUI.Button();
             pageHeader1 = new AntdUI.PageHeader();
             panel5 = new Panel();
-            select7 = new AntdUI.Select();
+            select7 = new RGBControls.Classes.AntdCombo();
             button2 = new AntdUI.Button();
-            uiSymbolButton1 = new Sunny.UI.UISymbolButton();
+            uiSymbolButton1 = new AntdUI.Button();
             panel2 = new Panel();
             panel6 = new Panel();
             panel3 = new Panel();
-            uiTextBox1 = new Sunny.UI.UITextBox();
+            uiTextBox1 = new AntdUI.Input();
             divider1 = new AntdUI.Divider();
             panel1.SuspendLayout();
             panel7.SuspendLayout();
@@ -122,21 +122,15 @@
             // uiComboBox1
             // 
             uiComboBox1.DataSource = null;
-            uiComboBox1.FillColor = Color.White;
             uiComboBox1.Font = new Font("宋体", 12F, FontStyle.Regular, GraphicsUnit.Point);
-            uiComboBox1.ItemHoverColor = Color.FromArgb(155, 200, 255);
-            uiComboBox1.ItemSelectForeColor = Color.FromArgb(235, 243, 255);
             uiComboBox1.Location = new Point(1034, 70);
             uiComboBox1.Margin = new Padding(4, 5, 4, 5);
             uiComboBox1.MinimumSize = new Size(64, 0);
             uiComboBox1.Name = "uiComboBox1";
             uiComboBox1.Padding = new Padding(0, 0, 37, 2);
             uiComboBox1.Size = new Size(203, 30);
-            uiComboBox1.SymbolSize = 24;
             uiComboBox1.TabIndex = 2;
             uiComboBox1.Text = "uiComboBox1";
-            uiComboBox1.TextAlignment = ContentAlignment.MiddleLeft;
-            uiComboBox1.Watermark = "";
             // 
             // panel4
             // 
@@ -169,10 +163,8 @@
             uiSymbolButton2.MinimumSize = new Size(1, 1);
             uiSymbolButton2.Name = "uiSymbolButton2";
             uiSymbolButton2.Size = new Size(198, 36);
-            uiSymbolButton2.Symbol = 261891;
             uiSymbolButton2.TabIndex = 32;
             uiSymbolButton2.Text = "梁レシピCSV";
-            uiSymbolButton2.TipsFont = new Font("宋体", 9F, FontStyle.Regular, GraphicsUnit.Point);
             uiSymbolButton2.Click += uiSymbolButton2_Click;
             // 
             // pageHeader1
@@ -232,7 +224,6 @@
             uiSymbolButton1.MinimumSize = new Size(1, 1);
             uiSymbolButton1.Name = "uiSymbolButton1";
             uiSymbolButton1.Size = new Size(202, 36);
-            uiSymbolButton1.Symbol = 558052;
             uiSymbolButton1.TabIndex = 0;
             uiSymbolButton1.Text = "梁図JW";
             uiSymbolButton1.Click += uiSymbolButton1_Click;
@@ -278,13 +269,9 @@
             uiTextBox1.Multiline = true;
             uiTextBox1.Name = "uiTextBox1";
             uiTextBox1.Padding = new Padding(5);
-            uiTextBox1.ShowScrollBar = true;
-            uiTextBox1.ShowText = false;
             uiTextBox1.Size = new Size(1561, 244);
             uiTextBox1.TabIndex = 1;
             uiTextBox1.Text = "uiTextBox1";
-            uiTextBox1.TextAlignment = ContentAlignment.MiddleLeft;
-            uiTextBox1.Watermark = "";
             // 
             // divider1
             // 
@@ -323,21 +310,21 @@
 
         #endregion
         private Panel panel1;
-        private Sunny.UI.UISymbolButton uiSymbolButton1;
+        private AntdUI.Button uiSymbolButton1;
         private Panel panel2;
         private Panel panel3;
         private AntdUI.Divider divider1;
-        private Sunny.UI.UITextBox uiTextBox1;
+        private AntdUI.Input uiTextBox1;
         private Panel panel5;
-        private AntdUI.Select select7;
+        private RGBControls.Classes.AntdCombo select7;
         private AntdUI.Button button2;
         private AntdUI.PageHeader pageHeader1;
-        private Sunny.UI.UISymbolButton uiSymbolButton2;
+        private AntdUI.Button uiSymbolButton2;
         private Panel panel4;
         private AntdUI.Button button1;
-        private Sunny.UI.UIComboBox uiComboBox1;
+        private RGBControls.Classes.AntdCombo uiComboBox1;
         private Panel panel6;
-        private AntdUI.Switch switch1;
+        private RGBControls.Classes.AntdSwitch switch1;
         private AntdUI.Panel panel7;
         private AntdUI.Input input19;
         private AntdUI.Button button3;

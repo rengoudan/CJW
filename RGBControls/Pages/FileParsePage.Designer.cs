@@ -28,14 +28,14 @@
         /// </summary>
         private void InitializeComponent()
         {
-            uiLine1 = new Sunny.UI.UILine();
+            uiLine1 = new AntdUI.Divider();
             panel1 = new Panel();
             panel3 = new Panel();
-            uiSplitContainer1 = new Sunny.UI.UISplitContainer();
-            uiTextBox1 = new Sunny.UI.UITextBox();
+            uiSplitContainer1 = new System.Windows.Forms.SplitContainer();
+            uiTextBox1 = new AntdUI.Input();
             jwCanvasControl1 = new Controls.JwCanvasControl();
             panel2 = new Panel();
-            uiButton1 = new Sunny.UI.UIButton();
+            uiButton1 = new AntdUI.Button();
             panel1.SuspendLayout();
             panel3.SuspendLayout();
             uiSplitContainer1.BeginInit();
@@ -57,7 +57,6 @@
             uiLine1.Size = new Size(800, 29);
             uiLine1.TabIndex = 0;
             uiLine1.Text = "JW-ファイル属性";
-            uiLine1.TextAlign = ContentAlignment.MiddleLeft;
             // 
             // panel1
             // 
@@ -110,12 +109,8 @@
             uiTextBox1.Multiline = true;
             uiTextBox1.Name = "uiTextBox1";
             uiTextBox1.Padding = new Padding(5);
-            uiTextBox1.ShowScrollBar = true;
-            uiTextBox1.ShowText = false;
             uiTextBox1.Size = new Size(148, 369);
             uiTextBox1.TabIndex = 0;
-            uiTextBox1.TextAlignment = ContentAlignment.MiddleLeft;
-            uiTextBox1.Watermark = "";
             // 
             // jwCanvasControl1
             // 
@@ -169,13 +164,13 @@
 
         #endregion
 
-        private Sunny.UI.UILine uiLine1;
+        private AntdUI.Divider uiLine1;
         private Panel panel1;
         private Panel panel2;
-        private Sunny.UI.UIButton uiButton1;
+        private AntdUI.Button uiButton1;
         private Panel panel3;
         private Controls.JwCanvasControl jwCanvasControl1;
-        private Sunny.UI.UISplitContainer uiSplitContainer1;
-        private Sunny.UI.UITextBox uiTextBox1;
+        private System.Windows.Forms.SplitContainer uiSplitContainer1;
+        private AntdUI.Input uiTextBox1;
     }
 }

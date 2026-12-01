@@ -4,7 +4,6 @@ using JwData;
 using JwShapeCommon;
 using NPOI.POIFS.Crypt.Dsig;
 using NPOI.SS.Formula.Functions;
-using Sunny.UI;
 using System;
 using System.Collections.Generic;
 using System.ComponentModel;
@@ -18,7 +17,7 @@ using System.Windows.Forms;
 
 namespace RGBJWMain.Forms
 {
-    public partial class JwSingleBeamForm : UIForm
+    public partial class JwSingleBeamForm : AntdUI.Window
     {
 
         public JwSingleBeamForm()

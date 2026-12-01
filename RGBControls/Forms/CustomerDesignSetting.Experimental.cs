@@ -1,3 +1,4 @@
+using RGBControls.Classes;
 using JwShapeCommon;
 using JwSharedConfig.Config;
 
@@ -9,7 +10,7 @@ namespace RGBJWMain.Forms
     /// </summary>
     public partial class CustomerDesignSetting
     {
-        private Sunny.UI.UISwitch? _excludeDegenerateSwitch;
+        private AntdSwitch? _excludeDegenerateSwitch;
 
         /// <summary>在「穴処理方法」一行下方追加一行，并把窗口加高一行（底部按钮面板为 Dock=Bottom，会自动下移）。</summary>
         private void AddExperimentalOptions()
@@ -17,7 +18,7 @@ namespace RGBJWMain.Forms
             if (_excludeDegenerateSwitch != null) return;
             const int rowHeight = 50;
 
-            var label = new Sunny.UI.UIMarkLabel
+            var label = new AntdUI.Label
             {
                 Font = uiMarkLabel15.Font,
                 ForeColor = uiMarkLabel15.ForeColor,
@@ -27,7 +28,7 @@ namespace RGBJWMain.Forms
                 Text = "退化矩形を除外（試験）",
                 TextAlign = ContentAlignment.MiddleLeft,
             };
-            _excludeDegenerateSwitch = new Sunny.UI.UISwitch
+            _excludeDegenerateSwitch = new AntdSwitch
             {
                 ActiveText = "除外",
                 InActiveText = "しない",

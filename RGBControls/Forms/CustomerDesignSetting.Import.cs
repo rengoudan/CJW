@@ -1,6 +1,5 @@
 using RGBControls.Classes;
 using JwServices;
-using Sunny.UI;
 
 namespace RGBJWMain.Forms
 {

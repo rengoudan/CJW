@@ -29,41 +29,41 @@
         private void InitializeComponent()
         {
             panel1 = new Panel();
-            uiButton1 = new Sunny.UI.UIButton();
-            uiNearSpliteMax = new Sunny.UI.UIDoubleUpDown();
-            uiMarkLabel5 = new Sunny.UI.UIMarkLabel();
-            uiComboBox2 = new Sunny.UI.UIComboBox();
-            uiComboBox1 = new Sunny.UI.UIComboBox();
-            uiCbSplitcolor = new Sunny.UI.UIComboBox();
-            uiMarkLabel4 = new Sunny.UI.UIMarkLabel();
-            uiCbpillarcolor = new Sunny.UI.UIComboBox();
-            uiMarkLabel3 = new Sunny.UI.UIMarkLabel();
-            uiCbTextColor = new Sunny.UI.UIComboBox();
-            uiMarkLabel2 = new Sunny.UI.UIMarkLabel();
-            uiCbBeamcolor = new Sunny.UI.UIComboBox();
-            uiMarkLabel1 = new Sunny.UI.UIMarkLabel();
-            uiMarkLabel6 = new Sunny.UI.UIMarkLabel();
-            uiTextBox1 = new Sunny.UI.UITextBox();
-            uiMarkLabel7 = new Sunny.UI.UIMarkLabel();
-            uiGap200 = new Sunny.UI.UIDoubleUpDown();
-            uiMarkLabel8 = new Sunny.UI.UIMarkLabel();
-            uidownpillarcolor = new Sunny.UI.UIComboBox();
-            uiMarkLabel9 = new Sunny.UI.UIMarkLabel();
-            uiDoubleUpDown1 = new Sunny.UI.UIDoubleUpDown();
-            uiMarkLabel10 = new Sunny.UI.UIMarkLabel();
-            uiComboBox4 = new Sunny.UI.UIComboBox();
-            uiMarkLabel11 = new Sunny.UI.UIMarkLabel();
-            uiComboBox5 = new Sunny.UI.UIComboBox();
-            uiMarkLabel12 = new Sunny.UI.UIMarkLabel();
-            uiComboBox6 = new Sunny.UI.UIComboBox();
-            uiMarkLabel13 = new Sunny.UI.UIMarkLabel();
-            uiComboBox7 = new Sunny.UI.UIComboBox();
-            uiMarkLabel14 = new Sunny.UI.UIMarkLabel();
-            uiComboBox8 = new Sunny.UI.UIComboBox();
-            ucbfgm = new Sunny.UI.UIComboBox();
-            lianjiecompenttypecbb = new Sunny.UI.UIComboBox();
-            uiMarkLabel15 = new Sunny.UI.UIMarkLabel();
-            uiSwitch1 = new Sunny.UI.UISwitch();
+            uiButton1 = new AntdUI.Button();
+            uiNearSpliteMax = new RGBControls.Classes.AntdNumber();
+            uiMarkLabel5 = new AntdUI.Label();
+            uiComboBox2 = new RGBControls.Classes.AntdCombo();
+            uiComboBox1 = new RGBControls.Classes.AntdCombo();
+            uiCbSplitcolor = new RGBControls.Classes.AntdCombo();
+            uiMarkLabel4 = new AntdUI.Label();
+            uiCbpillarcolor = new RGBControls.Classes.AntdCombo();
+            uiMarkLabel3 = new AntdUI.Label();
+            uiCbTextColor = new RGBControls.Classes.AntdCombo();
+            uiMarkLabel2 = new AntdUI.Label();
+            uiCbBeamcolor = new RGBControls.Classes.AntdCombo();
+            uiMarkLabel1 = new AntdUI.Label();
+            uiMarkLabel6 = new AntdUI.Label();
+            uiTextBox1 = new AntdUI.Input();
+            uiMarkLabel7 = new AntdUI.Label();
+            uiGap200 = new RGBControls.Classes.AntdNumber();
+            uiMarkLabel8 = new AntdUI.Label();
+            uidownpillarcolor = new RGBControls.Classes.AntdCombo();
+            uiMarkLabel9 = new AntdUI.Label();
+            uiDoubleUpDown1 = new RGBControls.Classes.AntdNumber();
+            uiMarkLabel10 = new AntdUI.Label();
+            uiComboBox4 = new RGBControls.Classes.AntdCombo();
+            uiMarkLabel11 = new AntdUI.Label();
+            uiComboBox5 = new RGBControls.Classes.AntdCombo();
+            uiMarkLabel12 = new AntdUI.Label();
+            uiComboBox6 = new RGBControls.Classes.AntdCombo();
+            uiMarkLabel13 = new AntdUI.Label();
+            uiComboBox7 = new RGBControls.Classes.AntdCombo();
+            uiMarkLabel14 = new AntdUI.Label();
+            uiComboBox8 = new RGBControls.Classes.AntdCombo();
+            ucbfgm = new RGBControls.Classes.AntdCombo();
+            lianjiecompenttypecbb = new RGBControls.Classes.AntdCombo();
+            uiMarkLabel15 = new AntdUI.Label();
+            uiSwitch1 = new RGBControls.Classes.AntdSwitch();
             panel1.SuspendLayout();
             SuspendLayout();
             // 
@@ -96,12 +96,9 @@
             uiNearSpliteMax.Minimum = 0D;
             uiNearSpliteMax.MinimumSize = new Size(100, 0);
             uiNearSpliteMax.Name = "uiNearSpliteMax";
-            uiNearSpliteMax.ShowText = false;
             uiNearSpliteMax.Size = new Size(119, 29);
-            uiNearSpliteMax.Step = 5D;
             uiNearSpliteMax.TabIndex = 22;
             uiNearSpliteMax.Text = "uiDoubleUpDown1";
-            uiNearSpliteMax.TextAlignment = ContentAlignment.MiddleCenter;
             // 
             // uiMarkLabel5
             // 
@@ -118,61 +115,43 @@
             // uiComboBox2
             // 
             uiComboBox2.DataSource = null;
-            uiComboBox2.FillColor = Color.White;
             uiComboBox2.Font = new Font("宋体", 12F, FontStyle.Regular, GraphicsUnit.Point);
-            uiComboBox2.ItemHoverColor = Color.FromArgb(155, 200, 255);
-            uiComboBox2.ItemSelectForeColor = Color.FromArgb(235, 243, 255);
             uiComboBox2.Location = new Point(383, 300);
             uiComboBox2.Margin = new Padding(4, 5, 4, 5);
             uiComboBox2.MinimumSize = new Size(63, 0);
             uiComboBox2.Name = "uiComboBox2";
             uiComboBox2.Padding = new Padding(0, 0, 30, 2);
             uiComboBox2.Size = new Size(111, 29);
-            uiComboBox2.SymbolSize = 24;
             uiComboBox2.TabIndex = 20;
             uiComboBox2.Text = "線種番号";
-            uiComboBox2.TextAlignment = ContentAlignment.MiddleLeft;
             uiComboBox2.Visible = false;
-            uiComboBox2.Watermark = "";
             // 
             // uiComboBox1
             // 
             uiComboBox1.DataSource = null;
-            uiComboBox1.FillColor = Color.White;
             uiComboBox1.Font = new Font("宋体", 12F, FontStyle.Regular, GraphicsUnit.Point);
-            uiComboBox1.ItemHoverColor = Color.FromArgb(155, 200, 255);
-            uiComboBox1.ItemSelectForeColor = Color.FromArgb(235, 243, 255);
             uiComboBox1.Location = new Point(266, 361);
             uiComboBox1.Margin = new Padding(4, 5, 4, 5);
             uiComboBox1.MinimumSize = new Size(63, 0);
             uiComboBox1.Name = "uiComboBox1";
             uiComboBox1.Padding = new Padding(0, 0, 30, 2);
             uiComboBox1.Size = new Size(111, 29);
-            uiComboBox1.SymbolSize = 24;
             uiComboBox1.TabIndex = 19;
             uiComboBox1.Text = "線種番号";
-            uiComboBox1.TextAlignment = ContentAlignment.MiddleLeft;
             uiComboBox1.Visible = false;
-            uiComboBox1.Watermark = "";
             // 
             // uiCbSplitcolor
             // 
             uiCbSplitcolor.DataSource = null;
-            uiCbSplitcolor.FillColor = Color.White;
             uiCbSplitcolor.Font = new Font("宋体", 12F, FontStyle.Regular, GraphicsUnit.Point);
-            uiCbSplitcolor.ItemHoverColor = Color.FromArgb(155, 200, 255);
-            uiCbSplitcolor.ItemSelectForeColor = Color.FromArgb(235, 243, 255);
             uiCbSplitcolor.Location = new Point(513, 361);
             uiCbSplitcolor.Margin = new Padding(4, 5, 4, 5);
             uiCbSplitcolor.MinimumSize = new Size(63, 0);
             uiCbSplitcolor.Name = "uiCbSplitcolor";
             uiCbSplitcolor.Padding = new Padding(0, 0, 30, 2);
             uiCbSplitcolor.Size = new Size(119, 29);
-            uiCbSplitcolor.SymbolSize = 24;
             uiCbSplitcolor.TabIndex = 18;
             uiCbSplitcolor.Text = "線⾊番号";
-            uiCbSplitcolor.TextAlignment = ContentAlignment.MiddleLeft;
-            uiCbSplitcolor.Watermark = "";
             // 
             // uiMarkLabel4
             // 
@@ -189,21 +168,15 @@
             // uiCbpillarcolor
             // 
             uiCbpillarcolor.DataSource = null;
-            uiCbpillarcolor.FillColor = Color.White;
             uiCbpillarcolor.Font = new Font("宋体", 12F, FontStyle.Regular, GraphicsUnit.Point);
-            uiCbpillarcolor.ItemHoverColor = Color.FromArgb(155, 200, 255);
-            uiCbpillarcolor.ItemSelectForeColor = Color.FromArgb(235, 243, 255);
             uiCbpillarcolor.Location = new Point(513, 300);
             uiCbpillarcolor.Margin = new Padding(4, 5, 4, 5);
             uiCbpillarcolor.MinimumSize = new Size(63, 0);
             uiCbpillarcolor.Name = "uiCbpillarcolor";
             uiCbpillarcolor.Padding = new Padding(0, 0, 30, 2);
             uiCbpillarcolor.Size = new Size(119, 29);
-            uiCbpillarcolor.SymbolSize = 24;
             uiCbpillarcolor.TabIndex = 15;
             uiCbpillarcolor.Text = "線⾊番号";
-            uiCbpillarcolor.TextAlignment = ContentAlignment.MiddleLeft;
-            uiCbpillarcolor.Watermark = "";
             // 
             // uiMarkLabel3
             // 
@@ -220,20 +193,14 @@
             // uiCbTextColor
             // 
             uiCbTextColor.DataSource = null;
-            uiCbTextColor.FillColor = Color.White;
             uiCbTextColor.Font = new Font("宋体", 12F, FontStyle.Regular, GraphicsUnit.Point);
-            uiCbTextColor.ItemHoverColor = Color.FromArgb(155, 200, 255);
-            uiCbTextColor.ItemSelectForeColor = Color.FromArgb(235, 243, 255);
             uiCbTextColor.Location = new Point(513, 170);
             uiCbTextColor.Margin = new Padding(4, 5, 4, 5);
             uiCbTextColor.MinimumSize = new Size(63, 0);
             uiCbTextColor.Name = "uiCbTextColor";
             uiCbTextColor.Padding = new Padding(0, 0, 30, 2);
             uiCbTextColor.Size = new Size(119, 29);
-            uiCbTextColor.SymbolSize = 24;
             uiCbTextColor.TabIndex = 13;
-            uiCbTextColor.TextAlignment = ContentAlignment.MiddleLeft;
-            uiCbTextColor.Watermark = "";
             // 
             // uiMarkLabel2
             // 
@@ -250,20 +217,14 @@
             // uiCbBeamcolor
             // 
             uiCbBeamcolor.DataSource = null;
-            uiCbBeamcolor.FillColor = Color.White;
             uiCbBeamcolor.Font = new Font("宋体", 12F, FontStyle.Regular, GraphicsUnit.Point);
-            uiCbBeamcolor.ItemHoverColor = Color.FromArgb(155, 200, 255);
-            uiCbBeamcolor.ItemSelectForeColor = Color.FromArgb(235, 243, 255);
             uiCbBeamcolor.Location = new Point(513, 103);
             uiCbBeamcolor.Margin = new Padding(4, 5, 4, 5);
             uiCbBeamcolor.MinimumSize = new Size(63, 0);
             uiCbBeamcolor.Name = "uiCbBeamcolor";
             uiCbBeamcolor.Padding = new Padding(0, 0, 30, 2);
             uiCbBeamcolor.Size = new Size(119, 29);
-            uiCbBeamcolor.SymbolSize = 24;
             uiCbBeamcolor.TabIndex = 12;
-            uiCbBeamcolor.TextAlignment = ContentAlignment.MiddleLeft;
-            uiCbBeamcolor.Watermark = "";
             // 
             // uiMarkLabel1
             // 
@@ -297,11 +258,8 @@
             uiTextBox1.MinimumSize = new Size(1, 16);
             uiTextBox1.Name = "uiTextBox1";
             uiTextBox1.Padding = new Padding(5);
-            uiTextBox1.ShowText = false;
             uiTextBox1.Size = new Size(249, 29);
             uiTextBox1.TabIndex = 24;
-            uiTextBox1.TextAlignment = ContentAlignment.MiddleLeft;
-            uiTextBox1.Watermark = "";
             // 
             // uiMarkLabel7
             // 
@@ -324,12 +282,9 @@
             uiGap200.Minimum = 0D;
             uiGap200.MinimumSize = new Size(100, 0);
             uiGap200.Name = "uiGap200";
-            uiGap200.ShowText = false;
             uiGap200.Size = new Size(119, 29);
-            uiGap200.Step = 1D;
             uiGap200.TabIndex = 14;
             uiGap200.Text = "uiGap200";
-            uiGap200.TextAlignment = ContentAlignment.MiddleCenter;
             uiGap200.Value = 5D;
             // 
             // uiMarkLabel8
@@ -347,20 +302,14 @@
             // uidownpillarcolor
             // 
             uidownpillarcolor.DataSource = null;
-            uidownpillarcolor.FillColor = Color.White;
             uidownpillarcolor.Font = new Font("宋体", 12F, FontStyle.Regular, GraphicsUnit.Point);
-            uidownpillarcolor.ItemHoverColor = Color.FromArgb(155, 200, 255);
-            uidownpillarcolor.ItemSelectForeColor = Color.FromArgb(235, 243, 255);
             uidownpillarcolor.Location = new Point(513, 587);
             uidownpillarcolor.Margin = new Padding(4, 5, 4, 5);
             uidownpillarcolor.MinimumSize = new Size(63, 0);
             uidownpillarcolor.Name = "uidownpillarcolor";
             uidownpillarcolor.Padding = new Padding(0, 0, 30, 2);
             uidownpillarcolor.Size = new Size(119, 29);
-            uidownpillarcolor.SymbolSize = 24;
             uidownpillarcolor.TabIndex = 13;
-            uidownpillarcolor.TextAlignment = ContentAlignment.MiddleLeft;
-            uidownpillarcolor.Watermark = "";
             // 
             // uiMarkLabel9
             // 
@@ -383,12 +332,9 @@
             uiDoubleUpDown1.Minimum = -100D;
             uiDoubleUpDown1.MinimumSize = new Size(100, 0);
             uiDoubleUpDown1.Name = "uiDoubleUpDown1";
-            uiDoubleUpDown1.ShowText = false;
             uiDoubleUpDown1.Size = new Size(119, 29);
-            uiDoubleUpDown1.Step = 50D;
             uiDoubleUpDown1.TabIndex = 28;
             uiDoubleUpDown1.Text = "uiDoubleUpDown1";
-            uiDoubleUpDown1.TextAlignment = ContentAlignment.MiddleCenter;
             // 
             // uiMarkLabel10
             // 
@@ -405,20 +351,14 @@
             // uiComboBox4
             // 
             uiComboBox4.DataSource = null;
-            uiComboBox4.FillColor = Color.White;
             uiComboBox4.Font = new Font("宋体", 12F, FontStyle.Regular, GraphicsUnit.Point);
-            uiComboBox4.ItemHoverColor = Color.FromArgb(155, 200, 255);
-            uiComboBox4.ItemSelectForeColor = Color.FromArgb(235, 243, 255);
             uiComboBox4.Location = new Point(513, 680);
             uiComboBox4.Margin = new Padding(4, 5, 4, 5);
             uiComboBox4.MinimumSize = new Size(63, 0);
             uiComboBox4.Name = "uiComboBox4";
             uiComboBox4.Padding = new Padding(0, 0, 30, 2);
             uiComboBox4.Size = new Size(119, 29);
-            uiComboBox4.SymbolSize = 24;
             uiComboBox4.TabIndex = 13;
-            uiComboBox4.TextAlignment = ContentAlignment.MiddleLeft;
-            uiComboBox4.Watermark = "";
             // 
             // uiMarkLabel11
             // 
@@ -435,20 +375,14 @@
             // uiComboBox5
             // 
             uiComboBox5.DataSource = null;
-            uiComboBox5.FillColor = Color.White;
             uiComboBox5.Font = new Font("宋体", 12F, FontStyle.Regular, GraphicsUnit.Point);
-            uiComboBox5.ItemHoverColor = Color.FromArgb(155, 200, 255);
-            uiComboBox5.ItemSelectForeColor = Color.FromArgb(235, 243, 255);
             uiComboBox5.Location = new Point(460, 723);
             uiComboBox5.Margin = new Padding(4, 5, 4, 5);
             uiComboBox5.MinimumSize = new Size(63, 0);
             uiComboBox5.Name = "uiComboBox5";
             uiComboBox5.Padding = new Padding(0, 0, 30, 2);
             uiComboBox5.Size = new Size(172, 29);
-            uiComboBox5.SymbolSize = 24;
             uiComboBox5.TabIndex = 14;
-            uiComboBox5.TextAlignment = ContentAlignment.MiddleLeft;
-            uiComboBox5.Watermark = "";
             // 
             // uiMarkLabel12
             // 
@@ -465,20 +399,14 @@
             // uiComboBox6
             // 
             uiComboBox6.DataSource = null;
-            uiComboBox6.FillColor = Color.White;
             uiComboBox6.Font = new Font("宋体", 12F, FontStyle.Regular, GraphicsUnit.Point);
-            uiComboBox6.ItemHoverColor = Color.FromArgb(155, 200, 255);
-            uiComboBox6.ItemSelectForeColor = Color.FromArgb(235, 243, 255);
             uiComboBox6.Location = new Point(460, 235);
             uiComboBox6.Margin = new Padding(4, 5, 4, 5);
             uiComboBox6.MinimumSize = new Size(63, 0);
             uiComboBox6.Name = "uiComboBox6";
             uiComboBox6.Padding = new Padding(0, 0, 30, 2);
             uiComboBox6.Size = new Size(172, 29);
-            uiComboBox6.SymbolSize = 24;
             uiComboBox6.TabIndex = 15;
-            uiComboBox6.TextAlignment = ContentAlignment.MiddleLeft;
-            uiComboBox6.Watermark = "";
             // 
             // uiMarkLabel13
             // 
@@ -495,20 +423,14 @@
             // uiComboBox7
             // 
             uiComboBox7.DataSource = null;
-            uiComboBox7.FillColor = Color.White;
             uiComboBox7.Font = new Font("宋体", 12F, FontStyle.Regular, GraphicsUnit.Point);
-            uiComboBox7.ItemHoverColor = Color.FromArgb(155, 200, 255);
-            uiComboBox7.ItemSelectForeColor = Color.FromArgb(235, 243, 255);
             uiComboBox7.Location = new Point(460, 532);
             uiComboBox7.Margin = new Padding(4, 5, 4, 5);
             uiComboBox7.MinimumSize = new Size(63, 0);
             uiComboBox7.Name = "uiComboBox7";
             uiComboBox7.Padding = new Padding(0, 0, 30, 2);
             uiComboBox7.Size = new Size(172, 29);
-            uiComboBox7.SymbolSize = 24;
             uiComboBox7.TabIndex = 15;
-            uiComboBox7.TextAlignment = ContentAlignment.MiddleLeft;
-            uiComboBox7.Watermark = "";
             // 
             // uiMarkLabel14
             // 
@@ -525,57 +447,39 @@
             // uiComboBox8
             // 
             uiComboBox8.DataSource = null;
-            uiComboBox8.FillColor = Color.White;
             uiComboBox8.Font = new Font("宋体", 12F, FontStyle.Regular, GraphicsUnit.Point);
-            uiComboBox8.ItemHoverColor = Color.FromArgb(155, 200, 255);
-            uiComboBox8.ItemSelectForeColor = Color.FromArgb(235, 243, 255);
             uiComboBox8.Location = new Point(513, 765);
             uiComboBox8.Margin = new Padding(4, 5, 4, 5);
             uiComboBox8.MinimumSize = new Size(63, 0);
             uiComboBox8.Name = "uiComboBox8";
             uiComboBox8.Padding = new Padding(0, 0, 30, 2);
             uiComboBox8.Size = new Size(119, 29);
-            uiComboBox8.SymbolSize = 24;
             uiComboBox8.TabIndex = 13;
-            uiComboBox8.TextAlignment = ContentAlignment.MiddleLeft;
-            uiComboBox8.Watermark = "";
             // 
             // ucbfgm
             // 
             ucbfgm.DataSource = null;
-            ucbfgm.FillColor = Color.White;
             ucbfgm.Font = new Font("宋体", 12F, FontStyle.Regular, GraphicsUnit.Point);
-            ucbfgm.ItemHoverColor = Color.FromArgb(155, 200, 255);
-            ucbfgm.ItemSelectForeColor = Color.FromArgb(235, 243, 255);
             ucbfgm.Location = new Point(383, 361);
             ucbfgm.Margin = new Padding(4, 5, 4, 5);
             ucbfgm.MinimumSize = new Size(63, 0);
             ucbfgm.Name = "ucbfgm";
             ucbfgm.Padding = new Padding(0, 0, 30, 2);
             ucbfgm.Size = new Size(111, 29);
-            ucbfgm.SymbolSize = 24;
             ucbfgm.TabIndex = 16;
             ucbfgm.Text = "識別方法";
-            ucbfgm.TextAlignment = ContentAlignment.MiddleLeft;
-            ucbfgm.Watermark = "";
             // 
             // lianjiecompenttypecbb
             // 
             lianjiecompenttypecbb.DataSource = null;
-            lianjiecompenttypecbb.FillColor = Color.White;
             lianjiecompenttypecbb.Font = new Font("宋体", 12F, FontStyle.Regular, GraphicsUnit.Point);
-            lianjiecompenttypecbb.ItemHoverColor = Color.FromArgb(155, 200, 255);
-            lianjiecompenttypecbb.ItemSelectForeColor = Color.FromArgb(235, 243, 255);
             lianjiecompenttypecbb.Location = new Point(383, 680);
             lianjiecompenttypecbb.Margin = new Padding(4, 5, 4, 5);
             lianjiecompenttypecbb.MinimumSize = new Size(63, 0);
             lianjiecompenttypecbb.Name = "lianjiecompenttypecbb";
             lianjiecompenttypecbb.Padding = new Padding(0, 0, 30, 2);
             lianjiecompenttypecbb.Size = new Size(122, 29);
-            lianjiecompenttypecbb.SymbolSize = 24;
             lianjiecompenttypecbb.TabIndex = 15;
-            lianjiecompenttypecbb.TextAlignment = ContentAlignment.MiddleLeft;
-            lianjiecompenttypecbb.Watermark = "";
             // 
             // uiMarkLabel15
             // 
@@ -650,40 +554,40 @@
         #endregion
 
         private Panel panel1;
-        private Sunny.UI.UIButton uiButton1;
-        private Sunny.UI.UIDoubleUpDown uiNearSpliteMax;
-        private Sunny.UI.UIMarkLabel uiMarkLabel5;
-        private Sunny.UI.UIComboBox uiComboBox2;
-        private Sunny.UI.UIComboBox uiComboBox1;
-        private Sunny.UI.UIComboBox uiCbSplitcolor;
-        private Sunny.UI.UIMarkLabel uiMarkLabel4;
-        private Sunny.UI.UIComboBox uiCbpillarcolor;
-        private Sunny.UI.UIMarkLabel uiMarkLabel3;
-        private Sunny.UI.UIComboBox uiCbTextColor;
-        private Sunny.UI.UIMarkLabel uiMarkLabel2;
-        private Sunny.UI.UIComboBox uiCbBeamcolor;
-        private Sunny.UI.UIMarkLabel uiMarkLabel1;
-        private Sunny.UI.UIMarkLabel uiMarkLabel6;
-        private Sunny.UI.UITextBox uiTextBox1;
-        private Sunny.UI.UIMarkLabel uiMarkLabel7;
-        private Sunny.UI.UIDoubleUpDown uiGap200;
-        private Sunny.UI.UIMarkLabel uiMarkLabel8;
-        private Sunny.UI.UIComboBox uidownpillarcolor;
-        private Sunny.UI.UIMarkLabel uiMarkLabel9;
-        private Sunny.UI.UIDoubleUpDown uiDoubleUpDown1;
-        private Sunny.UI.UIMarkLabel uiMarkLabel10;
-        private Sunny.UI.UIComboBox uiComboBox4;
-        private Sunny.UI.UIMarkLabel uiMarkLabel11;
-        private Sunny.UI.UIComboBox uiComboBox5;
-        private Sunny.UI.UIMarkLabel uiMarkLabel12;
-        private Sunny.UI.UIComboBox uiComboBox6;
-        private Sunny.UI.UIMarkLabel uiMarkLabel13;
-        private Sunny.UI.UIComboBox uiComboBox7;
-        private Sunny.UI.UIMarkLabel uiMarkLabel14;
-        private Sunny.UI.UIComboBox uiComboBox8;
-        private Sunny.UI.UIComboBox ucbfgm;
-        private Sunny.UI.UIComboBox lianjiecompenttypecbb;
-        private Sunny.UI.UIMarkLabel uiMarkLabel15;
-        private Sunny.UI.UISwitch uiSwitch1;
+        private AntdUI.Button uiButton1;
+        private RGBControls.Classes.AntdNumber uiNearSpliteMax;
+        private AntdUI.Label uiMarkLabel5;
+        private RGBControls.Classes.AntdCombo uiComboBox2;
+        private RGBControls.Classes.AntdCombo uiComboBox1;
+        private RGBControls.Classes.AntdCombo uiCbSplitcolor;
+        private AntdUI.Label uiMarkLabel4;
+        private RGBControls.Classes.AntdCombo uiCbpillarcolor;
+        private AntdUI.Label uiMarkLabel3;
+        private RGBControls.Classes.AntdCombo uiCbTextColor;
+        private AntdUI.Label uiMarkLabel2;
+        private RGBControls.Classes.AntdCombo uiCbBeamcolor;
+        private AntdUI.Label uiMarkLabel1;
+        private AntdUI.Label uiMarkLabel6;
+        private AntdUI.Input uiTextBox1;
+        private AntdUI.Label uiMarkLabel7;
+        private RGBControls.Classes.AntdNumber uiGap200;
+        private AntdUI.Label uiMarkLabel8;
+        private RGBControls.Classes.AntdCombo uidownpillarcolor;
+        private AntdUI.Label uiMarkLabel9;
+        private RGBControls.Classes.AntdNumber uiDoubleUpDown1;
+        private AntdUI.Label uiMarkLabel10;
+        private RGBControls.Classes.AntdCombo uiComboBox4;
+        private AntdUI.Label uiMarkLabel11;
+        private RGBControls.Classes.AntdCombo uiComboBox5;
+        private AntdUI.Label uiMarkLabel12;
+        private RGBControls.Classes.AntdCombo uiComboBox6;
+        private AntdUI.Label uiMarkLabel13;
+        private RGBControls.Classes.AntdCombo uiComboBox7;
+        private AntdUI.Label uiMarkLabel14;
+        private RGBControls.Classes.AntdCombo uiComboBox8;
+        private RGBControls.Classes.AntdCombo ucbfgm;
+        private RGBControls.Classes.AntdCombo lianjiecompenttypecbb;
+        private AntdUI.Label uiMarkLabel15;
+        private RGBControls.Classes.AntdSwitch uiSwitch1;
     }
 }

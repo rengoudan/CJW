@@ -13,12 +13,12 @@ namespace RGBJWMain.Forms
     /// </summary>
     public partial class CustomerDesignSetting
     {
-        private Sunny.UI.UIButton? _autoInferButton;
+        private AntdUI.Button? _autoInferButton;
 
         private void AddAutoInferButton()
         {
             if (_autoInferButton != null || _colorPreviewButton == null) return;
-            _autoInferButton = new Sunny.UI.UIButton
+            _autoInferButton = new AntdUI.Button
             {
                 Text = "色を自動推定",
                 Font = uiButton1.Font,
@@ -33,9 +33,9 @@ namespace RGBJWMain.Forms
         }
 
         /// <summary>推定する項目と、設定画面のコンボの対応（名前は「色分布を確認」画面と同じ）。</summary>
-        private (string Name, string Role, Sunny.UI.UIComboBox ColorBox, Sunny.UI.UIComboBox? MethodBox)[] InferableSettings() => new[]
+        private (string Name, string Role, AntdCombo ColorBox, AntdCombo? MethodBox)[] InferableSettings() => new[]
         {
-            ("梁輪郭線", ColorRoles.Beam, uiCbBeamcolor, (Sunny.UI.UIComboBox?)null),
+            ("梁輪郭線", ColorRoles.Beam, uiCbBeamcolor, (AntdCombo?)null),
             ("柱", ColorRoles.Pillar, uiCbpillarcolor, uiComboBox6),
             ("継手記号", ColorRoles.Cutting, uiCbSplitcolor, ucbfgm),
             ("下階柱記号", ColorRoles.DownPillar, uidownpillarcolor, null),

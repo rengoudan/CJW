@@ -28,11 +28,11 @@
         /// </summary>
         private void InitializeComponent()
         {
-            uiPanel1 = new Sunny.UI.UIPanel();
-            uiLabel2 = new Sunny.UI.UILabel();
-            uiLabel1 = new Sunny.UI.UILabel();
-            uiSwitch2 = new Sunny.UI.UISwitch();
-            uiSwitch1 = new Sunny.UI.UISwitch();
+            uiPanel1 = new System.Windows.Forms.Panel();
+            uiLabel2 = new AntdUI.Label();
+            uiLabel1 = new AntdUI.Label();
+            uiSwitch2 = new RGBControls.Classes.AntdSwitch();
+            uiSwitch1 = new RGBControls.Classes.AntdSwitch();
             rgbJwwShow1 = new RGBJwwShow();
             uiPanel1.SuspendLayout();
             SuspendLayout();
@@ -52,7 +52,6 @@
             uiPanel1.Size = new Size(1248, 54);
             uiPanel1.TabIndex = 0;
             uiPanel1.Text = null;
-            uiPanel1.TextAlignment = ContentAlignment.MiddleCenter;
             // 
             // uiLabel2
             // 
@@ -138,11 +137,11 @@
 
         #endregion
 
-        private Sunny.UI.UIPanel uiPanel1;
-        private Sunny.UI.UISwitch uiSwitch1;
-        private Sunny.UI.UILabel uiLabel2;
-        private Sunny.UI.UILabel uiLabel1;
-        private Sunny.UI.UISwitch uiSwitch2;
+        private System.Windows.Forms.Panel uiPanel1;
+        private RGBControls.Classes.AntdSwitch uiSwitch1;
+        private AntdUI.Label uiLabel2;
+        private AntdUI.Label uiLabel1;
+        private RGBControls.Classes.AntdSwitch uiSwitch2;
         private RGBJwwShow rgbJwwShow1;
     }
 }

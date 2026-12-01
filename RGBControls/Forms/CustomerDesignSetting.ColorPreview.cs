@@ -11,12 +11,12 @@ namespace RGBJWMain.Forms
     /// </summary>
     public partial class CustomerDesignSetting
     {
-        private Sunny.UI.UIButton? _colorPreviewButton;
+        private AntdUI.Button? _colorPreviewButton;
 
         private void AddColorPreviewButton()
         {
             if (_colorPreviewButton != null) return;
-            _colorPreviewButton = new Sunny.UI.UIButton
+            _colorPreviewButton = new AntdUI.Button
             {
                 Text = "色分布を確認",
                 Font = uiButton1.Font,
@@ -31,7 +31,7 @@ namespace RGBJWMain.Forms
         }
 
         /// <summary>設定項目名と線色コンボの対応（色分布画面での表示名）。</summary>
-        private (string Name, Sunny.UI.UIComboBox Box)[] ColorSettingBoxes() => new[]
+        private (string Name, AntdCombo Box)[] ColorSettingBoxes() => new[]
         {
             ("梁輪郭線", uiCbBeamcolor),
             ("梁符号の文字", uiCbTextColor),

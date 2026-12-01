@@ -28,10 +28,10 @@
         /// </summary>
         private void InitializeComponent()
         {
-            uiLabel2 = new Sunny.UI.UILabel();
-            uiLabel3 = new Sunny.UI.UILabel();
-            uiLabel4 = new Sunny.UI.UILabel();
-            uiLabel5 = new Sunny.UI.UILabel();
+            uiLabel2 = new AntdUI.Label();
+            uiLabel3 = new AntdUI.Label();
+            uiLabel4 = new AntdUI.Label();
+            uiLabel5 = new AntdUI.Label();
             SuspendLayout();
             // 
             // uiLabel2
@@ -97,9 +97,9 @@
         }
 
         #endregion
-        private Sunny.UI.UILabel uiLabel2;
-        private Sunny.UI.UILabel uiLabel3;
-        private Sunny.UI.UILabel uiLabel4;
-        private Sunny.UI.UILabel uiLabel5;
+        private AntdUI.Label uiLabel2;
+        private AntdUI.Label uiLabel3;
+        private AntdUI.Label uiLabel4;
+        private AntdUI.Label uiLabel5;
     }
 }

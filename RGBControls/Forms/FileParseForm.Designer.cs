@@ -34,21 +34,20 @@
             DataGridViewCellStyle dataGridViewCellStyle4 = new DataGridViewCellStyle();
             DataGridViewCellStyle dataGridViewCellStyle5 = new DataGridViewCellStyle();
             panel1 = new Panel();
-            uiSplitContainer1 = new Sunny.UI.UISplitContainer();
+            uiSplitContainer1 = new System.Windows.Forms.SplitContainer();
             panel3 = new Panel();
-            uiDataGridView1 = new Sunny.UI.UIDataGridView();
-            uiTextBox1 = new Sunny.UI.UITextBox();
+            uiDataGridView1 = new AntdUI.Table();
+            uiTextBox1 = new AntdUI.Input();
             jwCanvasControl1 = new Controls.JwCanvasControl();
             panel2 = new Panel();
-            uiSymbolButton2 = new Sunny.UI.UISymbolButton();
-            uiSymbolButton1 = new Sunny.UI.UISymbolButton();
+            uiSymbolButton2 = new AntdUI.Button();
+            uiSymbolButton1 = new AntdUI.Button();
             panel1.SuspendLayout();
             uiSplitContainer1.BeginInit();
             uiSplitContainer1.Panel1.SuspendLayout();
             uiSplitContainer1.Panel2.SuspendLayout();
             uiSplitContainer1.SuspendLayout();
             panel3.SuspendLayout();
-            ((System.ComponentModel.ISupportInitialize)uiDataGridView1).BeginInit();
             panel2.SuspendLayout();
             SuspendLayout();
             // 
@@ -95,9 +94,6 @@
             // uiDataGridView1
             // 
             dataGridViewCellStyle1.BackColor = Color.FromArgb(235, 243, 255);
-            uiDataGridView1.AlternatingRowsDefaultCellStyle = dataGridViewCellStyle1;
-            uiDataGridView1.BackgroundColor = Color.White;
-            uiDataGridView1.ColumnHeadersBorderStyle = DataGridViewHeaderBorderStyle.Single;
             dataGridViewCellStyle2.Alignment = DataGridViewContentAlignment.MiddleCenter;
             dataGridViewCellStyle2.BackColor = Color.FromArgb(80, 160, 255);
             dataGridViewCellStyle2.Font = new Font("宋体", 12F, FontStyle.Regular, GraphicsUnit.Point);
@@ -105,8 +101,6 @@
             dataGridViewCellStyle2.SelectionBackColor = SystemColors.Highlight;
             dataGridViewCellStyle2.SelectionForeColor = SystemColors.HighlightText;
             dataGridViewCellStyle2.WrapMode = DataGridViewTriState.True;
-            uiDataGridView1.ColumnHeadersDefaultCellStyle = dataGridViewCellStyle2;
-            uiDataGridView1.ColumnHeadersHeightSizeMode = DataGridViewColumnHeadersHeightSizeMode.AutoSize;
             dataGridViewCellStyle3.Alignment = DataGridViewContentAlignment.MiddleLeft;
             dataGridViewCellStyle3.BackColor = SystemColors.Window;
             dataGridViewCellStyle3.Font = new Font("宋体", 12F, FontStyle.Regular, GraphicsUnit.Point);
@@ -114,11 +108,7 @@
             dataGridViewCellStyle3.SelectionBackColor = SystemColors.Highlight;
             dataGridViewCellStyle3.SelectionForeColor = SystemColors.HighlightText;
             dataGridViewCellStyle3.WrapMode = DataGridViewTriState.False;
-            uiDataGridView1.DefaultCellStyle = dataGridViewCellStyle3;
             uiDataGridView1.Dock = DockStyle.Fill;
-            uiDataGridView1.EnableHeadersVisualStyles = false;
-            uiDataGridView1.Font = new Font("宋体", 12F, FontStyle.Regular, GraphicsUnit.Point);
-            uiDataGridView1.GridColor = Color.FromArgb(80, 160, 255);
             uiDataGridView1.Location = new Point(0, 0);
             uiDataGridView1.Name = "uiDataGridView1";
             dataGridViewCellStyle4.Alignment = DataGridViewContentAlignment.MiddleLeft;
@@ -128,14 +118,10 @@
             dataGridViewCellStyle4.SelectionBackColor = Color.FromArgb(80, 160, 255);
             dataGridViewCellStyle4.SelectionForeColor = Color.White;
             dataGridViewCellStyle4.WrapMode = DataGridViewTriState.True;
-            uiDataGridView1.RowHeadersDefaultCellStyle = dataGridViewCellStyle4;
             dataGridViewCellStyle5.BackColor = Color.White;
             dataGridViewCellStyle5.Font = new Font("宋体", 12F, FontStyle.Regular, GraphicsUnit.Point);
-            uiDataGridView1.RowsDefaultCellStyle = dataGridViewCellStyle5;
-            uiDataGridView1.RowTemplate.Height = 25;
-            uiDataGridView1.SelectedIndex = -1;
+
             uiDataGridView1.Size = new Size(237, 324);
-            uiDataGridView1.StripeOddColor = Color.FromArgb(235, 243, 255);
             uiDataGridView1.TabIndex = 0;
             // 
             // uiTextBox1
@@ -148,12 +134,8 @@
             uiTextBox1.Multiline = true;
             uiTextBox1.Name = "uiTextBox1";
             uiTextBox1.Padding = new Padding(5);
-            uiTextBox1.ShowScrollBar = true;
-            uiTextBox1.ShowText = false;
             uiTextBox1.Size = new Size(237, 650);
             uiTextBox1.TabIndex = 0;
-            uiTextBox1.TextAlignment = ContentAlignment.MiddleLeft;
-            uiTextBox1.Watermark = "";
             // 
             // jwCanvasControl1
             // 
@@ -179,16 +161,13 @@
             // 
             // uiSymbolButton2
             // 
-            uiSymbolButton2.FillColor = Color.Red;
             uiSymbolButton2.Font = new Font("宋体", 12F, FontStyle.Regular, GraphicsUnit.Point);
             uiSymbolButton2.Location = new Point(244, 12);
             uiSymbolButton2.MinimumSize = new Size(1, 1);
             uiSymbolButton2.Name = "uiSymbolButton2";
             uiSymbolButton2.Size = new Size(178, 35);
-            uiSymbolButton2.Symbol = 61453;
             uiSymbolButton2.TabIndex = 1;
             uiSymbolButton2.Text = "キャンセル";
-            uiSymbolButton2.TipsFont = new Font("宋体", 9F, FontStyle.Regular, GraphicsUnit.Point);
             uiSymbolButton2.Click += uiSymbolButton2_Click;
             // 
             // uiSymbolButton1
@@ -198,10 +177,8 @@
             uiSymbolButton1.MinimumSize = new Size(1, 1);
             uiSymbolButton1.Name = "uiSymbolButton1";
             uiSymbolButton1.Size = new Size(178, 35);
-            uiSymbolButton1.Symbol = 557697;
             uiSymbolButton1.TabIndex = 0;
             uiSymbolButton1.Text = "保存";
-            uiSymbolButton1.TipsFont = new Font("宋体", 9F, FontStyle.Regular, GraphicsUnit.Point);
             uiSymbolButton1.Click += uiSymbolButton1_Click;
             // 
             // FileParseForm
@@ -220,7 +197,6 @@
             uiSplitContainer1.EndInit();
             uiSplitContainer1.ResumeLayout(false);
             panel3.ResumeLayout(false);
-            ((System.ComponentModel.ISupportInitialize)uiDataGridView1).EndInit();
             panel2.ResumeLayout(false);
             ResumeLayout(false);
         }
@@ -229,12 +205,12 @@
 
         private Panel panel1;
         private Panel panel2;
-        private Sunny.UI.UISplitContainer uiSplitContainer1;
-        private Sunny.UI.UITextBox uiTextBox1;
+        private System.Windows.Forms.SplitContainer uiSplitContainer1;
+        private AntdUI.Input uiTextBox1;
         private Controls.JwCanvasControl jwCanvasControl1;
-        private Sunny.UI.UISymbolButton uiSymbolButton1;
+        private AntdUI.Button uiSymbolButton1;
         private Panel panel3;
-        private Sunny.UI.UIDataGridView uiDataGridView1;
-        private Sunny.UI.UISymbolButton uiSymbolButton2;
+        private AntdUI.Table uiDataGridView1;
+        private AntdUI.Button uiSymbolButton2;
     }
 }

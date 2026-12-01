@@ -1,6 +1,5 @@
 using JwLogging;
 using RGBControls.Errors;
-using Sunny.UI;
 
 namespace RGBControls.Pages
 {

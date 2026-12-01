@@ -89,7 +89,7 @@
             jwBeamDatasBindingSource = new BindingSource(components);
             jwCanvasControl1 = new RGBJWMain.Controls.JwCanvasControl();
             panel2 = new Panel();
-            uiSymbolButton1 = new Sunny.UI.UISymbolButton();
+            uiSymbolButton1 = new AntdUI.Button();
             saveFileDialog1 = new SaveFileDialog();
             panel1.SuspendLayout();
             ((System.ComponentModel.ISupportInitialize)splitContainer1).BeginInit();
@@ -696,7 +696,6 @@
             uiSymbolButton1.Size = new Size(205, 35);
             uiSymbolButton1.TabIndex = 0;
             uiSymbolButton1.Text = "設計図のエクスポート";
-            uiSymbolButton1.TipsFont = new Font("宋体", 9F, FontStyle.Regular, GraphicsUnit.Point);
             uiSymbolButton1.Click += uiSymbolButton1_Click;
             // 
             // ShowJwCanvasForm
@@ -768,7 +767,7 @@
         private DataGridViewTextBoxColumn directionTypeDataGridViewTextBoxColumn;
         private DataGridViewTextBoxColumn idDataGridViewTextBoxColumn;
         private DataGridViewTextBoxColumn creationTimeDataGridViewTextBoxColumn;
-        private Sunny.UI.UISymbolButton uiSymbolButton1;
+        private AntdUI.Button uiSymbolButton1;
         private SaveFileDialog saveFileDialog1;
         private DataGridViewTextBoxColumn pillarCodeDataGridViewTextBoxColumn;
         private DataGridViewTextBoxColumn TaggTitle;

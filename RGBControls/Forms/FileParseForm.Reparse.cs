@@ -7,17 +7,16 @@ namespace RGBJWMain.Forms
     /// </summary>
     public partial class FileParseForm
     {
-        private Sunny.UI.UISymbolButton? _reparseButton;
+        private AntdUI.Button? _reparseButton;
         private int _initialLogHeight = -1;
 
         /// <summary>ツールバー（キャンセルの右）に「再解析」ボタンを置く。</summary>
         private void InitReparseButton()
         {
             if (_reparseButton != null) return;
-            _reparseButton = new Sunny.UI.UISymbolButton
+            _reparseButton = new AntdUI.Button
             {
                 Text = "再解析",
-                Symbol = 61473, // 更新（循環矢印）
                 Font = uiSymbolButton2.Font,
                 Size = uiSymbolButton2.Size,
                 Location = new Point(uiSymbolButton2.Right + (uiSymbolButton2.Left - uiSymbolButton1.Right), uiSymbolButton2.Top),

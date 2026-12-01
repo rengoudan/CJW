@@ -49,7 +49,7 @@ namespace RGBJWMain.Forms
             uiMarkLabel2.Visible = false;
         }
 
-        /// <summary>AntdUI.Select の選択肢（工事の材料一覧と同じ順）。</summary>
+        /// <summary>AntdCombo の選択肢（工事の材料一覧と同じ順）。</summary>
         private List<JwMaterialData> _materials = new();
 
         private void uiComboBox1_SelectedIndexChanged(object sender, EventArgs e)

@@ -28,7 +28,7 @@
         /// </summary>
         private void InitializeComponent()
         {
-            uiComboBox1 = new AntdUI.Select();
+            uiComboBox1 = new RGBControls.Classes.AntdCombo();
             uiMarkLabel6 = new AntdUI.Label();
             uiMarkLabel1 = new AntdUI.Label();
             uiMarkLabel2 = new AntdUI.Label();
@@ -142,7 +142,7 @@
 
         #endregion
 
-        private AntdUI.Select uiComboBox1;
+        private RGBControls.Classes.AntdCombo uiComboBox1;
         private AntdUI.Label uiMarkLabel6;
         private AntdUI.Label uiMarkLabel1;
         private AntdUI.Label uiMarkLabel2;

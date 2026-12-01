@@ -98,7 +98,7 @@ namespace RGBJWMain.Forms
         private void OnNavKeyDown(object? sender, KeyEventArgs e)
         {
             // 文字入力中（工区の入力など）は矢印キーを奪わない
-            if (ActiveControl is TextBoxBase || ActiveControl is Sunny.UI.UITextBox || ActiveControl is ComboBox) return;
+            if (ActiveControl is TextBoxBase || ActiveControl is AntdUI.Input || ActiveControl is ComboBox) return;
             if (e.KeyCode == Keys.Left) { MoveBeam(-1); e.Handled = true; }
             else if (e.KeyCode == Keys.Right) { MoveBeam(+1); e.Handled = true; }
         }

@@ -1,6 +1,5 @@
 ﻿using JwShapeCommon;
 using JwSharedConfig.Config;
-using Sunny.UI;
 using System;
 using System.Collections.Generic;
 using System.ComponentModel;
@@ -118,7 +117,7 @@ namespace RGBControls.Forms
 
         private void Input1_TextChanged(object? sender, EventArgs e)
         {
-            if (input1.Text.IsNumber())
+            if (double.TryParse(input1.Text, out _))
             {
                 _hxnum = Convert.ToInt32(input1.Text);
             }
@@ -144,7 +143,7 @@ namespace RGBControls.Forms
 
         private void Input3_TextChanged(object? sender, EventArgs e)
         {
-            if (input3.Text.IsNumber())
+            if (double.TryParse(input3.Text, out _))
             {
                 _zxnum = Convert.ToInt32(input3.Text);
             }

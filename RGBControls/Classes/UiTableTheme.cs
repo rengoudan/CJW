@@ -56,7 +56,7 @@ namespace RGBControls.Classes
 
         private static void FixGrid(DataGridView g)
         {
-            if (g is not Sunny.UI.UIDataGridView)
+            // 旧 SunnyUI の表は無くなったため、すべての DataGridView に適用
             {
                 // SunnyUI の表は既に青ヘッダー・縞模様なので、普通の DataGridView だけ合わせる
                 g.EnableHeadersVisualStyles = false;

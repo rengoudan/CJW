@@ -28,9 +28,9 @@
         /// </summary>
         private void InitializeComponent()
         {
-            uiLine1 = new Sunny.UI.UILine();
+            uiLine1 = new AntdUI.Divider();
             panel1 = new Panel();
-            uiButton1 = new Sunny.UI.UIButton();
+            uiButton1 = new AntdUI.Button();
             panel2 = new Panel();
             panel1.SuspendLayout();
             SuspendLayout();
@@ -47,7 +47,6 @@
             uiLine1.Size = new Size(800, 29);
             uiLine1.TabIndex = 2;
             uiLine1.Text = "JW-ファイル属性";
-            uiLine1.TextAlign = ContentAlignment.MiddleLeft;
             // 
             // panel1
             // 
@@ -92,9 +91,9 @@
 
         #endregion
 
-        public Sunny.UI.UILine uiLine1;
+        public AntdUI.Divider uiLine1;
         public Panel panel1;
-        public Sunny.UI.UIButton uiButton1;
+        public AntdUI.Button uiButton1;
         public Panel panel2;
     }
 }

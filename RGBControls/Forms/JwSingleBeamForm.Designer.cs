@@ -32,10 +32,10 @@
             panel3 = new Panel();
             beamSingleShow1 = new RGBJWMain.Controls.BeamSingleShow();
             panel2 = new Panel();
-            uiComboBox3 = new Sunny.UI.UIComboBox();
-            uiMarkLabel7 = new Sunny.UI.UIMarkLabel();
-            uiSymbolButton1 = new Sunny.UI.UISymbolButton();
-            select1 = new AntdUI.Select();
+            uiComboBox3 = new RGBControls.Classes.AntdCombo();
+            uiMarkLabel7 = new AntdUI.Label();
+            uiSymbolButton1 = new AntdUI.Button();
+            select1 = new RGBControls.Classes.AntdCombo();
             panel1.SuspendLayout();
             panel3.SuspendLayout();
             panel2.SuspendLayout();
@@ -86,20 +86,14 @@
             // uiComboBox3
             // 
             uiComboBox3.DataSource = null;
-            uiComboBox3.FillColor = Color.White;
             uiComboBox3.Font = new Font("宋体", 12F, FontStyle.Regular, GraphicsUnit.Point);
-            uiComboBox3.ItemHoverColor = Color.FromArgb(155, 200, 255);
-            uiComboBox3.ItemSelectForeColor = Color.FromArgb(235, 243, 255);
             uiComboBox3.Location = new Point(273, 9);
             uiComboBox3.Margin = new Padding(4, 5, 4, 5);
             uiComboBox3.MinimumSize = new Size(63, 0);
             uiComboBox3.Name = "uiComboBox3";
             uiComboBox3.Padding = new Padding(0, 0, 30, 2);
             uiComboBox3.Size = new Size(172, 29);
-            uiComboBox3.SymbolSize = 24;
             uiComboBox3.TabIndex = 15;
-            uiComboBox3.TextAlignment = ContentAlignment.MiddleLeft;
-            uiComboBox3.Watermark = "";
             // 
             // uiMarkLabel7
             // 
@@ -120,10 +114,8 @@
             uiSymbolButton1.MinimumSize = new Size(1, 1);
             uiSymbolButton1.Name = "uiSymbolButton1";
             uiSymbolButton1.Size = new Size(107, 35);
-            uiSymbolButton1.Symbol = 558052;
             uiSymbolButton1.TabIndex = 0;
             uiSymbolButton1.Text = "輸出JWW";
-            uiSymbolButton1.TipsFont = new Font("宋体", 9F, FontStyle.Regular, GraphicsUnit.Point);
             uiSymbolButton1.Click += uiSymbolButton1_Click;
             // 
             // select1
@@ -142,7 +134,6 @@
             Controls.Add(panel1);
             Name = "JwSingleBeamForm";
             Text = "JwSingleBeamForm";
-            ZoomScaleRect = new Rectangle(15, 15, 800, 450);
             Load += JwSingleBeamForm_Load;
             Shown += JwSingleBeamForm_Shown;
             panel1.ResumeLayout(false);
@@ -157,9 +148,9 @@
         private Panel panel3;
         private Panel panel2;
         private Controls.BeamSingleShow beamSingleShow1;
-        private Sunny.UI.UISymbolButton uiSymbolButton1;
-        private Sunny.UI.UIMarkLabel uiMarkLabel7;
-        private Sunny.UI.UIComboBox uiComboBox3;
-        private AntdUI.Select select1;
+        private AntdUI.Button uiSymbolButton1;
+        private AntdUI.Label uiMarkLabel7;
+        private RGBControls.Classes.AntdCombo uiComboBox3;
+        private RGBControls.Classes.AntdCombo select1;
     }
 }

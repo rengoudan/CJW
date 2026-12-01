@@ -2,7 +2,6 @@
 using JwShapeCommon;
 using NPOI.SS.Formula.Functions;
 using RGBJWMain.Forms;
-using Sunny.UI;
 using System;
 using System.Collections.Generic;
 using System.ComponentModel;
@@ -557,7 +556,7 @@ namespace RGBJWMain.Controls
                             if (_showGoujiantext && ShowDetailText) // 2026年11月23日 縮小時は省く
                             {
                                 using var font = new Font("Arial", 12, FontStyle.Regular);
-                                pe.Graphics.DrawString(showtxt, font, Color.Yellow, txtx, txty);
+                                pe.Graphics.DrawString(showtxt, font, new SolidBrush(Color.Yellow), new PointF(txtx, txty));
                             }
 
                             // pe.Graphics.FillPolygon(bush, link.Polygon.ToArray());//箭头 s 点和 pr点

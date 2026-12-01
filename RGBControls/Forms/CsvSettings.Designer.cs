@@ -38,11 +38,11 @@
             input3 = new AntdUI.Input();
             input4 = new AntdUI.Input();
             label5 = new AntdUI.Label();
-            uiDoubleUpDown1 = new Sunny.UI.UIDoubleUpDown();
+            uiDoubleUpDown1 = new RGBControls.Classes.AntdNumber();
             label6 = new AntdUI.Label();
             input5 = new AntdUI.Input();
             label7 = new AntdUI.Label();
-            switchDecimal = new AntdUI.Switch();
+            switchDecimal = new RGBControls.Classes.AntdSwitch();
             SuspendLayout();
             // 
             // label3
@@ -133,12 +133,9 @@
             uiDoubleUpDown1.Margin = new Padding(4, 5, 4, 5);
             uiDoubleUpDown1.MinimumSize = new Size(100, 0);
             uiDoubleUpDown1.Name = "uiDoubleUpDown1";
-            uiDoubleUpDown1.ShowText = false;
             uiDoubleUpDown1.Size = new Size(174, 44);
-            uiDoubleUpDown1.Step = 0.5D;
             uiDoubleUpDown1.TabIndex = 10;
             uiDoubleUpDown1.Text = "uiDoubleUpDown1";
-            uiDoubleUpDown1.TextAlignment = ContentAlignment.MiddleCenter;
             uiDoubleUpDown1.ValueChanged += uiDoubleUpDown1_ValueChanged;
             // 
             // label6
@@ -210,10 +207,10 @@
         private AntdUI.Input input3;
         private AntdUI.Input input4;
         private AntdUI.Label label5;
-        private Sunny.UI.UIDoubleUpDown uiDoubleUpDown1;
+        private RGBControls.Classes.AntdNumber uiDoubleUpDown1;
         private AntdUI.Label label6;
         private AntdUI.Input input5;
         private AntdUI.Label label7;
-        private AntdUI.Switch switchDecimal;
+        private RGBControls.Classes.AntdSwitch switchDecimal;
     }
 }
