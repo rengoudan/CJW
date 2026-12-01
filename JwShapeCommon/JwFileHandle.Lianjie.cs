@@ -134,23 +134,26 @@ namespace JwShapeCommon
                 startX = startTouch.JieChuPoint.X + shift;
                 startY = above ? startWinner.Center + halfSpacing : startWinner.Center - halfSpacing;
                 result.StartPosition = above ? LianjiePosition.Up : LianjiePosition.Down;
-                startHole = AppendLianjieHole(startTouch, before: false, resetPaired: true);
+                startHole = AppendLianjieHole(startTouch, before: false, resetPaired: true, out double moved);
+                startX += moved;
             }
             else
             {
                 startX = startTouch.JieChuPoint.X + halfSpacing;
+                double moved;
                 if (xian.Ptwo.Y > xian.Pone.Y)
                 {
                     startY = startTouch.LoserBeam.Center + offset84;
                     startTouch.JwHoleG.HasBhLinkHole = true;
-                    startHole = AppendLianjieHole(startTouch, before: false, resetPaired: true);
+                    startHole = AppendLianjieHole(startTouch, before: false, resetPaired: true, out moved);
                 }
                 else
                 {
                     startY = startTouch.LoserBeam.Center - shift;
                     startTouch.JwHoleG.HasPreLinkHole = true;
-                    startHole = AppendLianjieHole(startTouch, before: true, resetPaired: false);
+                    startHole = AppendLianjieHole(startTouch, before: true, resetPaired: false, out moved);
                 }
+                startY += moved;
             }
 
             // 终点
@@ -164,23 +167,26 @@ namespace JwShapeCommon
                 result.EndPosition = above ? LianjiePosition.Up : LianjiePosition.Down;
                 endX = endTouch.LoserBeam.Center - offset84; // 垂直梁左侧
                 endTouch.JwHoleG.HasPreLinkHole = true;
-                endHole = AppendLianjieHole(endTouch, before: true, resetPaired: true);
+                endHole = AppendLianjieHole(endTouch, before: true, resetPaired: true, out double moved);
+                endX += moved;
             }
             else
             {
                 endX = endWinner.Center - halfSpacing;
                 result.EndPosition = LianjiePosition.Left;
+                double moved;
                 if (xian.Pone.Y > xian.Ptwo.Y)
                 {
                     endY = endTouch.LoserBeam.Center + shift;
-                    endHole = AppendLianjieHole(endTouch, before: false, resetPaired: true);
+                    endHole = AppendLianjieHole(endTouch, before: false, resetPaired: true, out moved);
                 }
                 else
                 {
                     endY = endTouch.LoserBeam.Center - shift;
                     endTouch.JwHoleG.HasPreLinkHole = true;
-                    endHole = AppendLianjieHole(endTouch, before: true, resetPaired: true);
+                    endHole = AppendLianjieHole(endTouch, before: true, resetPaired: true, out moved);
                 }
+                endY += moved;
             }
 
             result.Start = new JwPointBeam { RealPoint = new JWPoint(startX, startY), Hole = startHole, HasChange = false, Position = result.StartPosition };
@@ -200,10 +206,11 @@ namespace JwShapeCommon
         /// <summary>
         /// 在接触点 G 孔的前/后追加连结孔并挂到胜方梁；胜方梁已被切断时，同时挂到包含该孔的子梁上。
         /// </summary>
-        private JwHole AppendLianjieHole(JwTouch touch, bool before, bool resetPaired)
+        private JwHole AppendLianjieHole(JwTouch touch, bool before, bool resetPaired, out double shift)
         {
             var winner = touch.WinnerBeam;
             var hole = touch.JwHoleG.AppendHole(before, winner);
+            shift = ShiftPastNearPillarHole(touch, hole, before);
             hole.Beam = winner;
             if (resetPaired) hole.IsPairedChanged = false;
             winner.Holes.Add(hole);
@@ -220,6 +227,46 @@ namespace JwShapeCommon
                 }
             }
             return hole;
+        }
+
+        /// <summary>
+        /// 2026年12月1日 连结孔默认在接触中心（G 孔）± 84。若连结一侧有柱（K 柱）孔组，且其中心与接触中心的距离小于 84×2，
+        /// 两组孔会重叠：此时连结孔改为以柱孔组中心为基准 ± 84。
+        /// 返回连结孔沿梁方向的移动量（图面单位，未移动为 0），连结取付点需同样移动。
+        /// </summary>
+        private double ShiftPastNearPillarHole(JwTouch touch, JwHole hole, bool before)
+        {
+            var winner = touch.WinnerBeam;
+            bool horizontal = winner.DirectionType == BeamDirectionType.Horizontal;
+            double Along(JwHole h) => horizontal ? h.Location.X : h.Location.Y;
+
+            double offset = JwFileConsts.PianchaLianjieValue / JwFileConsts.JwScale;
+            double limit = 2 * offset;
+            double dir = before ? -1 : 1;
+            double gCenter = Along(touch.JwHoleG);
+
+            var candidates = winner.Holes.AsEnumerable();
+            if (winner.IsParentBeam)
+            {
+                candidates = candidates.Concat(Beams
+                    .Where(t => t.IsQiegeBeam && t.ParentBeam?.Id == winner.Id)
+                    .SelectMany(t => t.Holes));
+            }
+            var pillar = candidates
+                .Where(h => h != null && h.Location != null && h.IsMachining && h.FirstCreateFrom == HoleCreateFrom.Pillar)
+                .Select(h => new { Hole = h, Dist = dir * (Along(h) - gCenter) })
+                .Where(t => t.Dist > 0.001 && t.Dist < limit)
+                .OrderBy(t => t.Dist)
+                .FirstOrDefault();
+            if (pillar == null) return 0;
+
+            double newCenter = Along(pillar.Hole) + dir * offset;
+            double delta = newCenter - hole.HoleCenter;
+            hole.HoleCenter = newCenter;
+            hole.Location = hole.LocationCenter = horizontal
+                ? new JWPoint(newCenter, hole.Location.Y)
+                : new JWPoint(hole.Location.X, newCenter);
+            return delta;
         }
 
         /// <summary>
