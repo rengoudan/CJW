@@ -65,7 +65,7 @@ namespace RGBJWMain.Controls
                 jwShowBeams1.RangeSelectMode = _rangeButton.Checked;
             };
             bar.Controls.Add(_rangeSeparator);
-            //bar.Controls.Add(_rangeButton);//日期暂时不开放
+            bar.Controls.Add(_rangeButton);//日期暂时不开放
 
             jwShowBeams1.RangeSelectModeChanged += (s, e) =>
             {

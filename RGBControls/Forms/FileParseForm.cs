@@ -49,6 +49,7 @@ namespace RGBJWMain.Forms
             GlobalEvent.GetGlobalEvent().ShowParseLogEvent += ShowParseLog;
             GlobalEvent.GetGlobalEvent().DeleteSelectedSquareEvent += DeleteSelectedSquare;
             GlobalEvent.GetGlobalEvent().UpdateNewGongQuEvent += FileParseUpdateNewGongQuEvent;
+            SetupGongquBatch(); // 2026年12月2日 範囲選択で工区を一括設定（FileParseForm.GongquBatch.cs）
         }
 
         private void DeleteSelectedSquare(object? sender, ControlSelectedSquareArgs e)
