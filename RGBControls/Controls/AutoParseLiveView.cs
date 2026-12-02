@@ -123,7 +123,9 @@ namespace RGBControls.Controls
 
             _status = new Label { Dock = DockStyle.Fill, TextAlign = ContentAlignment.MiddleLeft, AutoEllipsis = true };
             _bar = new ProgressBar { Dock = DockStyle.Right, Width = 160, Style = ProgressBarStyle.Marquee, MarqueeAnimationSpeed = 30 };
-            var bottom = new Panel { Dock = DockStyle.Bottom, Height = 38, Padding = new Padding(0, 8, 0, 4) };
+            // 2026年12月3日 高さは表示スケールに合わせる（150% だと「解析結果を表示」ボタンが窮屈だった）
+            int px(float v) => (int)Math.Round(v * DeviceDpi / 96f);
+            var bottom = new Panel { Dock = DockStyle.Bottom, Height = px(40), Padding = new Padding(0, px(6), 0, px(4)) };
             bottom.Controls.Add(_status);
             bottom.Controls.Add(_bar);
             _backButton = new Button { Text = "解析結果を表示", Dock = DockStyle.Right, AutoSize = true, Visible = false, FlatStyle = FlatStyle.System };

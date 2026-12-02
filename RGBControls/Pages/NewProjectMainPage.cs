@@ -52,6 +52,7 @@ namespace RGBControls.Pages
 
         private void Initform()
         {
+            LayoutTopBar();
             projectmaintable.Columns = new AntdUI.ColumnCollection
             {
                 new AntdUI.Column("ProjectName", "工事名"),

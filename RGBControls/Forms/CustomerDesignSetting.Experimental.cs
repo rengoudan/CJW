@@ -16,7 +16,7 @@ namespace RGBJWMain.Forms
         private void AddExperimentalOptions()
         {
             if (_excludeDegenerateSwitch != null) return;
-            const int rowHeight = 50;
+            const int rowHeight = 52; // 与 Designer 的行距一致（见 CustomerDesignSetting.Designer.cs）
 
             var label = new AntdUI.Label
             {
@@ -58,6 +58,7 @@ namespace RGBJWMain.Forms
             base.OnLoad(e); // CustomerDesignSetting_Load（包括追加试验选项那一行）在这里先执行
             AddColorPreviewButton(); // 2026年11月22日 见 CustomerDesignSetting.ColorPreview.cs
             AddAutoInferButton();    // 2026年11月29日 见 CustomerDesignSetting.AutoInfer.cs
+            AddWindowHeader();       // 2026年12月3日 见 CustomerDesignSetting.WindowHeader.cs（最小化・最大化・閉じる）
             RGBControls.Classes.FormLayoutHelper.FitToWorkingArea(this, allowScroll: true);
         }
 

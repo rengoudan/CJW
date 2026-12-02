@@ -60,7 +60,9 @@ namespace RGBJWMain.Forms
             var listPad = new Panel { Dock = DockStyle.Fill, Padding = new Padding(12, 0, 12, 0) };
             listPad.Controls.Add(_progressList);
 
-            _progressButtons = new FlowLayoutPanel { Dock = DockStyle.Bottom, Height = 44, FlowDirection = FlowDirection.RightToLeft, Padding = new Padding(8, 6, 8, 6), Visible = false };
+            // 2026年12月3日 高さは表示スケールに合わせる（150% だと「設定を変更して再解析」ボタンの下が切れていた）
+            int px(float v) => (int)Math.Round(v * DeviceDpi / 96f);
+            _progressButtons = new FlowLayoutPanel { Dock = DockStyle.Bottom, Height = px(44), FlowDirection = FlowDirection.RightToLeft, Padding = new Padding(px(8), px(6), px(8), px(6)), Visible = false };
 
             _progressHost = new Panel { Dock = DockStyle.Fill, BackColor = Color.White };
             // Dock の順序：後から追加したもの（前面）が内側になるよう、Fill を最後に前面へ

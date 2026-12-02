@@ -20,20 +20,28 @@ namespace RGBControls.Pages
         private void InitExportBar()
         {
             if (_exportBarFloor != null) return;
-            var bar = new FlowLayoutPanel { Dock = DockStyle.Top, Height = 44, Padding = new Padding(6, 6, 6, 0), WrapContents = false };
-            _exportBarFloor = new System.Windows.Forms.Label { AutoSize = true, Margin = new Padding(0, 9, 12, 0), Text = "階を選択してください" };
+            // 2026年12月3日 高さ・余白を DPI に合わせる（以前は 96 DPI の固定値で、150% だとボタンの文字が描かれなかった）。
+            // 未選択時のボタンは Ghost だと背景も枠も文字もほぼ見えないため、枠付きの通常ボタンにする。
+            float k = DeviceDpi / 96f;
+            int Px(float v) => (int)Math.Round(v * k);
+            var font = new Font(Classes.WorkbenchTheme.FontName, 10f); // UiFont が日本語 UI フォントへ置き換える
+            // 窓が狭いとき（低解像度・高スケール）は右側のボタンが切れないよう折り返し、帯の高さも合わせて伸ばす
+            var bar = new FlowLayoutPanel { Dock = DockStyle.Top, AutoSize = true, AutoSizeMode = AutoSizeMode.GrowAndShrink, MinimumSize = new Size(0, Px(48)), Padding = new Padding(Px(8), Px(6), Px(8), 0), WrapContents = true, Font = font };
+            _exportBarFloor = new System.Windows.Forms.Label { AutoSize = true, Margin = new Padding(0, Px(9), Px(12), Px(6)), Text = "階を選択してください" };
             bar.Controls.Add(_exportBarFloor);
             foreach (var text in ExportBarItems)
             {
                 var b = new AntdUI.Button
                 {
                     Text = text,
+                    Font = font,
                     AutoSizeMode = TAutoSize.Width,
-                    Height = 32,
-                    Margin = new Padding(0, 0, 6, 0),
+                    Height = Px(36),
+                    Margin = new Padding(0, 0, Px(6), Px(6)),
                     Enabled = false,
+                    Radius = 6,
                     Type = text == "梁製造CSV" ? TTypeMini.Primary : TTypeMini.Default,
-                    Ghost = text != "梁製造CSV",
+                    BorderWidth = text == "梁製造CSV" ? 0 : 1,
                 };
                 b.Click += (s, e) =>
                 {
@@ -45,6 +53,33 @@ namespace RGBControls.Pages
             panel3.Controls.Add(bar);
             bar.SendToBack(); // 表（Fill）より先に Dock=Top を確定させる
             table1.SelectIndexChanged += (s, e) => OnFloorSelected();
+        }
+
+        /// <summary>
+        /// 2026年12月3日 上部の「工事を追加」「アップロード」の帯。設計器の固定位置・固定サイズ（96 DPI 基準）だと
+        /// 表示スケール 150% で文字がボタンからはみ出すため、横並びの自動配置・文字幅に合わせた幅・DPI に合わせた高さにする。
+        /// </summary>
+        private void LayoutTopBar()
+        {
+            float k = DeviceDpi / 96f;
+            int Px(float v) => (int)Math.Round(v * k);
+            var flow = new FlowLayoutPanel
+            {
+                Dock = DockStyle.Fill,
+                WrapContents = false,
+                Padding = new Padding(Px(12), Px(8), Px(12), 0),
+                BackColor = Color.Transparent,
+            };
+            foreach (var b in new[] { button1, button2 })
+            {
+                panel1.Controls.Remove(b);
+                b.AutoSizeMode = TAutoSize.Width;
+                b.Height = Px(36);
+                b.Margin = new Padding(0, 0, Px(12), 0);
+                flow.Controls.Add(b);
+            }
+            panel1.Height = Px(52);
+            panel1.Controls.Add(flow);
         }
 
         /// <summary>左クリックで選んだ階も、右クリックと同じく「選択中の階」にする。</summary>

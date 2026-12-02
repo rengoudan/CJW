@@ -30,6 +30,12 @@ namespace RGBJWMain.Forms
                 "図面の形（梁・柱・継手記号・下階柱記号・ブレース・梁符号の文字）から線色を推定します。\n確認画面でチェックした項目だけ反映され、「保存」で確定します。");
             _autoInferButton.Click += async (s, e) => await AutoInferColorsAsync();
             uiButton1.Parent.Controls.Add(_autoInferButton);
+            // 2026年12月3日 「色分布を確認」が文字幅に合わせて広がっても重ならないよう、常にその右隣に置く
+            var preview = _colorPreviewButton;
+            void Follow() { if (_autoInferButton != null) _autoInferButton.Left = preview.Right + 12; }
+            preview.SizeChanged += (s, e) => Follow();
+            preview.LocationChanged += (s, e) => Follow();
+            Follow();
         }
 
         /// <summary>推定する項目と、設定画面のコンボの対応（名前は「色分布を確認」画面と同じ）。</summary>

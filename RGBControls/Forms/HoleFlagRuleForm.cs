@@ -44,6 +44,7 @@ namespace RGBControls.Forms
 
         public HoleFlagRuleForm()
         {
+            SuspendLayout(); // 2026年12月3日 下の寸法（96 DPI 基準）を表示スケールに合わせて拡大する（AutoScaleDimensions が無いと拡大されなかった）
             Text = "穴の設定（由来ごとの上・中・下）";
             FormBorderStyle = FormBorderStyle.Sizable;
             MaximizeBox = false;
@@ -51,6 +52,7 @@ namespace RGBControls.Forms
             ShowInTaskbar = false;
             StartPosition = FormStartPosition.CenterParent;
             Font = new Font("Meiryo UI", 10F);
+            AutoScaleDimensions = new SizeF(96F, 96F);
             AutoScaleMode = AutoScaleMode.Dpi;
             ClientSize = new Size(980, 590);
             MinimumSize = new Size(760, 490);
@@ -102,6 +104,8 @@ namespace RGBControls.Forms
             _btnResetAll.Click += (_, _) => ResetAll();
             _btnSave.Click += (_, _) => SaveAndClose();
             _btnCancel.Click += (_, _) => { DialogResult = DialogResult.Cancel; Close(); };
+            ResumeLayout(false);
+            PerformLayout();
         }
 
         /// <summary>

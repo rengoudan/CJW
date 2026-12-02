@@ -24,6 +24,7 @@ namespace RGBControls.Classes
         /// <returns>false = 利用者が中止した（プログラムを終了する）。</returns>
         public static bool Initialize()
         {
+            UiButtonFit.Install(); // 2026年12月3日 起動時のデータベース設定画面のボタンも文字が収まるように
             while (true)
             {
                 var s = AppConfigManager.Current.Database;

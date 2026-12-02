@@ -90,7 +90,7 @@ namespace RGBJWMain.Forms
             if (this._jwbeam != null)
             {
                 //this.newSingleBeamControl1.ShowBeam = this._jwbeam;
-                var csvshow = this._jwbeam.ToProcessCsv();
+                var csvshow = this._jwbeam.ToProcessCsv(GetFloorName(), "", 1);
                 this.uiTextBox1.Text = csvshow;
                 InitViewSwitch(); // 2026年11月21日 2D/3D 切り替え（NewJwBeamForm.View3D.cs）
                 if (!string.IsNullOrEmpty(this._jwbeam.GongQu))

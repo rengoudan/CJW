@@ -34,6 +34,7 @@ namespace RGBControls.Forms
         /// <param name="message">起動時に接続できなかったときの説明（上部に赤字で表示）。</param>
         public DatabaseSettingsForm(string? message = null)
         {
+            SuspendLayout(); // 2026年12月3日 下の寸法（96 DPI 基準）を表示スケールに合わせて拡大する（AutoScaleDimensions が無いと拡大されなかった）
             Text = "データベース設定";
             FormBorderStyle = FormBorderStyle.FixedDialog;
             MaximizeBox = false;
@@ -41,6 +42,7 @@ namespace RGBControls.Forms
             ShowInTaskbar = message != null; // 起動時はタスクバーに出す（MainForm がまだないため）
             StartPosition = FormStartPosition.CenterScreen;
             Font = new Font("Meiryo UI", 10F);
+            AutoScaleDimensions = new SizeF(96F, 96F);
             AutoScaleMode = AutoScaleMode.Dpi;
             ClientSize = new Size(620, message != null ? 470 : 420);
 
@@ -106,6 +108,8 @@ namespace RGBControls.Forms
             _btnSave.Click += async (_, _) => await SaveAsync();
             _btnCancel.Click += (_, _) => { DialogResult = DialogResult.Cancel; Close(); };
             UpdateEnabled();
+            ResumeLayout(false);
+            PerformLayout();
         }
 
         private static void AddRow(TableLayoutPanel grid, string? caption, Control control, int height)

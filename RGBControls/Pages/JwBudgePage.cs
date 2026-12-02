@@ -250,7 +250,8 @@ namespace RGBJWMain.Pages
 
             _btnExcel = WorkbenchTheme.ActionButton("EXCEL出力", AntdUI.TTypeMini.Primary, () => RunSelectedAsync(ExportExcelAsync, reload: false), _k);
             _btnAdd = WorkbenchTheme.ActionButton("新しい予算を追加", AntdUI.TTypeMini.Default, () => RunSelectedAsync(AddBudgetAsync), _k);
-            var buttons = new FlowLayoutPanel { Dock = DockStyle.Fill, FlowDirection = FlowDirection.LeftToRight, WrapContents = false, BackColor = Color.White, Padding = new Padding(0, S(6), 0, 0) };
+            // 2026年12月3日 Margin 0：表のセルの既定余白（3px）の分だけボタンの下が切れていた
+            var buttons = new FlowLayoutPanel { Dock = DockStyle.Fill, FlowDirection = FlowDirection.LeftToRight, WrapContents = false, BackColor = Color.White, Padding = new Padding(0, S(6), 0, 0), Margin = new Padding(0) };
             buttons.Controls.Add(_btnExcel);
             buttons.Controls.Add(_btnAdd);
 

@@ -36,6 +36,7 @@ namespace RGBControls
         {
             RGBControls.Classes.UiFont.Install(); // 2026年11月22日 画面フォントを Meiryo UI に統一（未インストールなら何もしない）
             RGBControls.Classes.UiTableTheme.Install(); // 2026年11月22日 表の配色を窓の配色（青テーマ）にそろえる
+            RGBControls.Classes.UiButtonFit.Install(); // 2026年12月3日 表示スケール 125%/150% でもボタンの文字が切れない・消えないように
             RGBControls.Classes.AntdJapanese.Install(); // 2026年11月22日 AntdUI の組み込み文言（データなし・OK/キャンセル）を日本語に
             InitializeComponent();
             //InstallDatabaseButton(); // 2026年11月24日 データベース設定（MainForm.Database.cs）

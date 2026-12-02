@@ -255,7 +255,8 @@ namespace RGBJWMain.Pages
             _btnSetting = WorkbenchTheme.ActionButton("解析設定", AntdUI.TTypeMini.Primary, () => RunSelectedAsync(OpenSettingsAsync), _k);
             _btnEdit = WorkbenchTheme.ActionButton("基本情報を編集", AntdUI.TTypeMini.Default, () => RunSelectedAsync(EditAsync), _k);
             _btnDelete = WorkbenchTheme.ActionButton("削除", AntdUI.TTypeMini.Error, () => RunSelectedAsync(DeleteAsync), _k, ghost: true);
-            var buttons = new FlowLayoutPanel { Dock = DockStyle.Fill, FlowDirection = FlowDirection.LeftToRight, WrapContents = false, BackColor = Color.White, Padding = new Padding(0, S(6), 0, 0) };
+            // 2026年12月3日 Margin 0：表のセルの既定余白（3px）の分だけボタンの下が切れていた
+            var buttons = new FlowLayoutPanel { Dock = DockStyle.Fill, FlowDirection = FlowDirection.LeftToRight, WrapContents = false, BackColor = Color.White, Padding = new Padding(0, S(6), 0, 0), Margin = new Padding(0) };
             buttons.Controls.Add(_btnSetting);
             buttons.Controls.Add(_btnEdit);
             buttons.Controls.Add(_btnDelete);

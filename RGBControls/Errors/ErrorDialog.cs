@@ -29,8 +29,9 @@ namespace RGBControls.Errors
             MaximizeBox = false;
             ShowInTaskbar = false;
             StartPosition = FormStartPosition.CenterParent;
-            MinimumSize = new Size(520, CollapsedHeight);
-            Size = new Size(640, CollapsedHeight);
+            // 2026年12月3日 高さ・幅は 96 DPI 基準の値を表示スケールに合わせる（150% だと下のボタンが窓の外に切れていた）
+            MinimumSize = new Size(Px(520), Px(CollapsedHeight));
+            Size = new Size(Px(640), Px(CollapsedHeight));
 
             var icon = new PictureBox
             {
@@ -108,6 +109,8 @@ namespace RGBControls.Errors
             Controls.Add(layout);
         }
 
+        private int Px(int v) => (int)Math.Round(v * DeviceDpi / 96f);
+
         private static Button MakeButton(string text, EventHandler onClick)
         {
             var b = new Button { Text = text, AutoSize = true, Padding = new Padding(6, 2, 6, 2), Margin = new Padding(4) };
@@ -119,7 +122,7 @@ namespace RGBControls.Errors
         {
             _detailBox.Visible = !_detailBox.Visible;
             _toggleButton.Text = _detailBox.Visible ? "詳細を隠す ▲" : "詳細を表示 ▼";
-            Height = _detailBox.Visible ? Math.Max(Height, ExpandedHeight) : CollapsedHeight;
+            Height = _detailBox.Visible ? Math.Max(Height, Px(ExpandedHeight)) : Px(CollapsedHeight);
         }
 
         private void CopyDetails()

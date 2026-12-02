@@ -21,7 +21,7 @@ namespace RGBJWMain.Forms
                 Text = "色分布を確認",
                 Font = uiButton1.Font,
                 Size = new Size(150, uiButton1.Height),
-                Location = new Point(24, uiButton1.Top),
+                Location = new Point(40, uiButton1.Top), // 与内容区左边距对齐
                 MinimumSize = uiButton1.MinimumSize,
             };
             new ToolTip().SetToolTip(_colorPreviewButton,
