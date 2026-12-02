@@ -141,6 +141,7 @@ namespace RGBJWMain.Controls
             bar.Controls.Add(_needCheckLabel);
             bar.Controls.Add(_needPrev);
             bar.Controls.Add(_needNext);
+            InitRangeSelectButton(bar); // 2026年12月2日 範囲選択（JwCanvasControl.RangeSelect.cs）
             panel2.Controls.Add(bar);
             bar.BringToFront();
 

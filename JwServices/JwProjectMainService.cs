@@ -124,6 +124,20 @@ namespace JwServices
             await UpdateAsync<JwBeamData>(bd);
             return bd;
         }
+
+        /// <summary>
+        /// 2026年12月2日 複数の梁の工区をまとめて変更する（階画面の範囲選択）。1 回の保存で行う。
+        /// 戻り値：DB にあって更新した梁の Id（DB に無い梁は含まない）。
+        /// </summary>
+        public Task<List<string>> ChangeBeamsGongquAsync(IEnumerable<string> ids, string gongqu) => WriteAsync(async () =>
+        {
+            var list = ids.Where(i => !string.IsNullOrEmpty(i)).Distinct().ToList();
+            if (list.Count == 0) return new List<string>();
+            var beams = await context.JwBeamDatas.Where(b => list.Contains(b.Id)).ToListAsync();
+            foreach (var b in beams) b.GongQu = gongqu ?? "";
+            await context.SaveChangesAsync();
+            return beams.Select(b => b.Id).ToList();
+        });
         #endregion
 
         #region 新增

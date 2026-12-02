@@ -49,6 +49,7 @@ namespace RGBControls.Controls
             SubData = subdata;
             inittable();
             SetupNeedCheckUi(); // 2026年11月22日 Sub.NeedCheck.cs
+            SetupGongquBatch(); // 2026年12月2日 範囲選択で工区を一括設定（Sub.GongquBatch.cs）
             //this.Resize += Sub_Resize;
             GlobalEvent.GetGlobalEvent().RefreshShowBeamsEvent += GlobalEvent_RefreshShowBeamsEvent;
 

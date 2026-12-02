@@ -64,6 +64,7 @@ namespace RGBJWMain.Controls
             MouseDown += (s, e) =>
             {
                 Focus(); // Home キーを受けるため
+                if (RangeMouseDown(e)) return; // 2026年12月2日 範囲選択（JwShowBeams.RangeSelect.cs）
                 if (e.Button != MouseButtons.Left) return;
                 _leftDown = true;
                 _dragging = false;
@@ -73,6 +74,7 @@ namespace RGBJWMain.Controls
             MouseMove += OnCanvasMouseMove;
             MouseUp += (s, e) =>
             {
+                if (RangeMouseUp(e)) { RaiseViewChanged(); return; }
                 if (e.Button == MouseButtons.Left)
                 {
                     if (_dragging) Cursor = Cursors.Default;
@@ -92,6 +94,7 @@ namespace RGBJWMain.Controls
             };
             KeyDown += (s, e) =>
             {
+                if (RangeKeyDown(e)) { e.Handled = true; return; }
                 if (e.KeyCode == Keys.Home) { FitAll(); e.Handled = true; }
                 else if (e.KeyCode == Keys.Escape) { ClearFocus(); e.Handled = true; }
             };
@@ -102,6 +105,7 @@ namespace RGBJWMain.Controls
         private void OnCanvasMouseMove(object? sender, MouseEventArgs e)
         {
             _cursor = e.Location;
+            if (RangeMouseMove(e)) { RaiseViewChanged(); return; }
             if (_leftDown && e.Button == MouseButtons.Left)
             {
                 if (!_dragging && (Math.Abs(e.X - _dragStart.X) > DragThreshold || Math.Abs(e.Y - _dragStart.Y) > DragThreshold))
@@ -352,6 +356,7 @@ namespace RGBJWMain.Controls
                         g.DrawRectangle(pen, r.X, r.Y, r.Width, r.Height);
                     }
             }
+            DrawRangeSelectedBeams(g); // 2026年12月2日 範囲選択で選んだ梁
             if (_hover?.DrawPoints?.Count > 2)
             {
                 using var pen = new Pen(Color.FromArgb(120, 200, 255), 3f * px);
@@ -372,7 +377,8 @@ namespace RGBJWMain.Controls
             g.SmoothingMode = SmoothingMode.AntiAlias;
             if (_showPillar) DrawPillarFocusLabel(g);
             if (_showcolor) DrawGongquLegend(g);
-            if (_hover?.JwSquareBase is JwBeam beam && !_dragging) DrawInfoCard(g, beam, _cursor);
+            if (_hover?.JwSquareBase is JwBeam beam && !_dragging && !_rangeDragging) DrawInfoCard(g, beam, _cursor);
+            DrawRangeScreen(g); // 2026年12月2日 範囲選択の矩形・案内
         }
 
         /// <summary>使っている工区だけ、色と本数を右上に表示する（原来固定显示 A～Z 全部）。</summary>
@@ -418,7 +424,7 @@ namespace RGBJWMain.Controls
                 ($"穴 {holes}　工区 {(string.IsNullOrEmpty(b.GongQu) ? "未設定" : b.GongQu)}　CSV {(b.HasCsv ? "○" : "対象外")}", Color.Gainsboro),
             };
             if (IsNeedCheck?.Invoke(b) == true) lines.Add(("要確認（穴なし）", Color.FromArgb(255, 110, 110)));
-            lines.Add(("クリックで梁画面", Color.Gray));
+            lines.Add((_rangeMode ? "範囲選択中（クリックでは開かない）" : "クリックで梁画面", Color.Gray));
 
             using var font = new Font(Font.FontFamily, 10f, FontStyle.Regular);
             using var bold = new Font(Font.FontFamily, 11f, FontStyle.Bold);

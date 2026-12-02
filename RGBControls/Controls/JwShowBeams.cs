@@ -169,6 +169,7 @@ namespace RGBJWMain.Controls
                 {
                     HasCreated = true;
                     _bounds = canvasDraw.controls;
+                    _rangeSelected.Clear(); // 2026年12月2日 図を作り直したら範囲選択も解除
                     UpdateBeamColors(); // 2026年11月23日 表示モードに合わせた梁の色
                     Invalidate();
                 }
@@ -754,6 +755,9 @@ namespace RGBJWMain.Controls
         bool nowisleftdown = false;
         protected override void OnMouseDown(MouseEventArgs e)
         {
+            // 2026年12月2日 base を呼ばないと MouseDown イベントが発生せず、InitInteraction の処理
+            // （範囲選択の開始・ドラッグ移動の開始・Focus）が動かなかった
+            base.OnMouseDown(e);
             nowisleftdown = false;
             if (e.Button != MouseButtons.Left)
             {
@@ -775,6 +779,8 @@ namespace RGBJWMain.Controls
         {
             // 2026年11月23日 ドラッグで図を動かした後のクリックは選択にしない
             if (_suppressClick) { _suppressClick = false; return; }
+            // 2026年12月2日 範囲選択中はクリックで梁画面を開かない（JwShowBeams.RangeSelect.cs）
+            if (_rangeMode) { base.OnClick(e); return; }
             if(HasCreated&& nowisleftdown)
             {
                 var z = MouseDownPoint;
