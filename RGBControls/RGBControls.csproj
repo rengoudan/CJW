@@ -89,9 +89,6 @@
     <Compile Update="Pages\EmptyPage.cs">
       <SubType>Form</SubType>
     </Compile>
-    <Compile Update="Pages\FileParsePage.cs">
-      <SubType>Form</SubType>
-    </Compile>
     <Compile Update="Pages\JwBaseDataPage.cs">
       <SubType>Form</SubType>
     </Compile>
