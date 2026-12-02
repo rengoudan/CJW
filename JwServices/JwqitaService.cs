@@ -188,6 +188,54 @@ namespace JwServices
             await UpdateAsync(data);
         }
 
+        /// <summary>データ（材料）が予算の明細で使われている件数（削除できるかの確認用）。</summary>
+        public Task<int> CountBudgetUsesOfMaterialAsync(string materialId) =>
+            context.JwBudgetSubDatas.CountAsync(b => b.JwMaterialDataId == materialId);
+
+        /// <summary>種類に含まれるデータのうち、予算の明細で使われている件数（削除できるかの確認用）。</summary>
+        public Task<int> CountBudgetUsesOfMaterialTypeAsync(string materialTypeId)
+        {
+            var ids = context.JwMaterialDatas.Where(m => m.JwMaterialTypeDataId == materialTypeId).Select(m => m.Id);
+            return context.JwBudgetSubDatas.CountAsync(b => ids.Contains(b.JwMaterialDataId));
+        }
+
+        /// <summary>
+        /// データ（材料）を削除する。予算の明細で使われているデータは削除せず false を返す。
+        /// </summary>
+        public Task<bool> DeleteJwMaterialDataAsync(string materialId) => WriteAsync(async () =>
+        {
+            if (await context.JwBudgetSubDatas.AnyAsync(b => b.JwMaterialDataId == materialId))
+                return false;
+
+            var material = await context.JwMaterialDatas.FindAsync(materialId);
+            if (material == null) return false;
+
+            context.JwMaterialDatas.Remove(material);
+            await context.SaveChangesAsync();
+            return true;
+        }, nameof(DeleteJwMaterialDataAsync));
+
+        /// <summary>
+        /// 種類を削除する（種類に含まれるデータも一緒に削除）。
+        /// いずれかのデータが予算の明細で使われている場合は削除せず false を返す。
+        /// </summary>
+        public Task<bool> DeleteJwMaterialTypeDataAsync(string materialTypeId) => WriteAsync(async () =>
+        {
+            var type = await context.JwMaterialTypeDatas.FindAsync(materialTypeId);
+            if (type == null) return false;
+
+            var ids = context.JwMaterialDatas.Where(m => m.JwMaterialTypeDataId == materialTypeId).Select(m => m.Id);
+            if (await context.JwBudgetSubDatas.AnyAsync(b => ids.Contains(b.JwMaterialDataId)))
+                return false;
+
+            var materials = await context.JwMaterialDatas.Where(m => m.JwMaterialTypeDataId == materialTypeId).ToListAsync();
+            context.JwMaterialDatas.RemoveRange(materials);
+            context.JwMaterialTypeDatas.Remove(type);
+
+            await context.SaveChangesAsync();
+            return true;
+        }, nameof(DeleteJwMaterialTypeDataAsync));
+
         public async Task UpdateJwCustDesignConstDataAsync(JwCustDesignConstData data)
         {
             await UpdateAsync<JwCustDesignConstData>(data);

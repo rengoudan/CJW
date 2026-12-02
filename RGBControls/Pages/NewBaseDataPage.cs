@@ -35,6 +35,7 @@ namespace RGBControls.Pages
         private bool _loading, _reloadAgain;
         private List<JwMaterialTypeData> _types = new();
         private JwMaterialTypeData? _selected;
+        private JwMaterialData? _selectedMaterial;
 
         private TableLayoutPanel _root = null!;
         private WLabel _subtitle = null!, _typeTitle = null!, _materialTitle = null!;
@@ -42,7 +43,7 @@ namespace RGBControls.Pages
         private readonly WLabel[] _kpiSubs = new WLabel[3];
         private readonly Panel[] _kpiCards = new Panel[3];
         private AntdUI.Table _typeTable = null!, _materialTable = null!;
-        private AntdUI.Button _btnAddMaterial = null!;
+        private AntdUI.Button _btnAddMaterial = null!, _btnDeleteType = null!, _btnDeleteMaterial = null!;
 
         public NewBaseDataPage()
         {
@@ -90,6 +91,10 @@ namespace RGBControls.Pages
             actions.Controls.Add(WorkbenchTheme.ActionButton("＋ 種類を追加", AntdUI.TTypeMini.Primary, () => { _ = RunAsync(AddTypeAsync); }, _k));
             _btnAddMaterial = WorkbenchTheme.ActionButton("＋ データを追加", AntdUI.TTypeMini.Success, () => { _ = RunAsync(AddMaterialAsync); }, _k);
             actions.Controls.Add(_btnAddMaterial);
+            _btnDeleteType = WorkbenchTheme.ActionButton("種類を削除", AntdUI.TTypeMini.Error, () => { _ = RunAsync(DeleteTypeAsync); }, _k, ghost: true);
+            actions.Controls.Add(_btnDeleteType);
+            _btnDeleteMaterial = WorkbenchTheme.ActionButton("データを削除", AntdUI.TTypeMini.Error, () => { _ = RunAsync(DeleteMaterialAsync); }, _k, ghost: true);
+            actions.Controls.Add(_btnDeleteMaterial);
             actions.Controls.Add(WorkbenchTheme.ActionButton("更新", AntdUI.TTypeMini.Default, () => { _ = ReloadAsync(); }, _k, ghost: true));
             // 2026年12月1日 穴の由来ごとの上・中・下（全体共通、RGBControls/Forms/HoleFlagRuleForm.cs）
             actions.Controls.Add(WorkbenchTheme.ActionButton("穴の設定", AntdUI.TTypeMini.Default, () =>
@@ -191,6 +196,10 @@ namespace RGBControls.Pages
                 new AntdUI.Column("UnitName", "単位") { Width = "70", Align = AntdUI.ColumnAlign.Center },
                 new AntdUI.Column("Remark", "摘要"),
             };
+            _materialTable.CellClick += (s, e) =>
+            {
+                if (e.Record is JwMaterialData m) { _selectedMaterial = m; RenderView(rebindTypes: false); }
+            };
             _materialTable.CellDoubleClick += (s, e) =>
             {
                 if (e.Record is JwMaterialData m) _ = RunAsync(() => EditMaterialAsync(m));
@@ -253,11 +262,17 @@ namespace RGBControls.Pages
             _materialTitle.Text = _selected == null
                 ? "データ"
                 : $"データ：{_selected.MaterialTypeName}（{count} 件）";
+            // 選んでいたデータが一覧から消えた（別の種類を選んだ・削除した）ら選択を外す
+            var sel = _selectedMaterial;
+            if (sel != null && (_selected == null || !_selected.JwMaterialDatas.Any(x => x.Id == sel.Id)))
+                _selectedMaterial = null;
             _materialTable.DataSource = _selected == null
                 ? new List<JwMaterialData>()
                 : _selected.JwMaterialDatas;
 
             _btnAddMaterial.Enabled = _selected != null;
+            _btnDeleteType.Enabled = _selected != null;
+            _btnDeleteMaterial.Enabled = _selectedMaterial != null;
         }
 
         private void SetKpi(int i, int value, string unit, Color? color)
@@ -288,6 +303,7 @@ namespace RGBControls.Pages
             try
             {
                 _selected = t;
+                _selectedMaterial = null;
                 await jwqitaService.LoadSubDataAsync(t);
             }
             catch (Exception ex)
@@ -428,6 +444,66 @@ namespace RGBControls.Pages
 
             await jwqitaService.UpdateJwMaterialTypeDataAsync(
                 id, Text2(frm, "MaterialTypeName"), (MaterialType)(frm["MaterialType"]));
+        }
+
+        /// <summary>
+        /// 選んだ種類を削除する（種類に含まれるデータも一緒に削除）。予算の明細で使われているデータがあれば削除しない。
+        /// </summary>
+        private async Task DeleteTypeAsync()
+        {
+            var t = _selected;
+            if (t == null)
+            {
+                ShowWarningTip("データの種類を選択してください");
+                return;
+            }
+
+            int used = await jwqitaService.CountBudgetUsesOfMaterialTypeAsync(t.Id);
+            if (used > 0)
+            {
+                UiMsg.ShowWarning($"「{t.MaterialTypeName}」のデータは予算の明細で {used} 件使われているため削除できません。\n先に予算の明細を変更または削除してください。");
+                return;
+            }
+
+            int count = t.JwMaterialDatas.Count();
+            string extra = count > 0 ? $"\nこの種類のデータ {count} 件も一緒に削除されます。" : "";
+            if (!UiMsg.ShowAsk($"データの種類「{t.MaterialTypeName}」を削除します。{extra}\nこの操作は元に戻せません。よろしいですか？")) return;
+
+            bool ok = await jwqitaService.DeleteJwMaterialTypeDataAsync(t.Id);
+            if (!ok) UiMsg.ShowWarning("予算で使われているため削除できませんでした。一覧を更新します。");
+            _selected = null;
+            _selectedMaterial = null;
+        }
+
+        /// <summary>選んだデータを削除する。予算の明細で使われているデータは削除しない。</summary>
+        private async Task DeleteMaterialAsync()
+        {
+            var parent = _selected;
+            var m = _selectedMaterial;
+            if (parent == null || m == null)
+            {
+                ShowWarningTip("削除するデータを選択してください");
+                return;
+            }
+
+            int used = await jwqitaService.CountBudgetUsesOfMaterialAsync(m.Id);
+            if (used > 0)
+            {
+                UiMsg.ShowWarning($"「{m.MaterialName}」は予算の明細で {used} 件使われているため削除できません。\n先に予算の明細を変更または削除してください。");
+                return;
+            }
+
+            if (!UiMsg.ShowAsk($"データ「{m.MaterialName}（{m.MaterialParameter}）」を削除します。\nこの操作は元に戻せません。よろしいですか？")) return;
+
+            bool ok = await jwqitaService.DeleteJwMaterialDataAsync(m.Id);
+            if (!ok)
+            {
+                UiMsg.ShowWarning("予算で使われているため削除できませんでした。一覧を更新します。");
+                return;
+            }
+            // 種類のデータ一覧（読み込み済みの一覧）からも外して、再読み込み前に画面に残らないようにする
+            parent.JwMaterialDatas.Remove(m);
+            _selectedMaterial = null;
         }
 
         /// <summary>種類の追加・編集ダイアログの入力チェック。同じ名前の種類は登録させない（excludeId は編集中の種類）。</summary>
