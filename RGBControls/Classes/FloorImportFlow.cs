@@ -25,7 +25,7 @@ namespace RGBControls.Classes
             if (paths.Count == 0) return 0;
             var service = ServiceFactory.GetInstance().CreateJwProjectMainService();
             var (parsed, planned) = await service.GetFloorCapacityAsync(main.Id);
-            int remaining = Math.Max(0, planned - parsed);
+            int remaining = Math.Max(0, JwProjectMainService.MaxImportableFloors(planned) - parsed);
             if (paths.Count > remaining)
             {
                 AntdUI.Modal.open("注意", remaining == 0

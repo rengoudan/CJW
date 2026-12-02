@@ -1,6 +1,7 @@
 using System;
 using System.Collections;
 using System.Collections.Generic;
+using System.Linq;
 using System.Reflection;
 using System.Windows.Forms;
 
@@ -65,13 +66,27 @@ namespace RGBControls.Classes
             return p?.GetValue(item);
         }
 
+        /// <summary>
+        /// 候補の項目。DataSource で入れた場合は _items、Designer などで Items に直接入れた場合は Items の内容
+        /// （SelectedIndex は Items の並びと一致する）。
+        /// </summary>
+        private IReadOnlyList<object> Candidates()
+        {
+            if (_items.Count > 0 || Items.Count == 0) return _items;
+            return Items.Cast<object>().ToList();
+        }
+
         /// <summary>選んだ項目（データソースの要素）。</summary>
         public object? SelectedItem
         {
-            get => SelectedIndex >= 0 && SelectedIndex < _items.Count ? _items[SelectedIndex] : null;
+            get
+            {
+                var c = Candidates();
+                return SelectedIndex >= 0 && SelectedIndex < c.Count ? c[SelectedIndex] : null;
+            }
             set
             {
-                int i = value == null ? -1 : _items.IndexOf(value);
+                int i = value == null ? -1 : Candidates().ToList().IndexOf(value);
                 if (i >= 0) SelectedIndex = i;
             }
         }
@@ -79,12 +94,17 @@ namespace RGBControls.Classes
         /// <summary>選んだ項目の ValueMember の値。</summary>
         public object? SelectedValue
         {
-            get => SelectedIndex >= 0 && SelectedIndex < _items.Count ? ValueOf(_items[SelectedIndex]) : null;
+            get
+            {
+                var c = Candidates();
+                return SelectedIndex >= 0 && SelectedIndex < c.Count ? ValueOf(c[SelectedIndex]) : null;
+            }
             set
             {
-                for (int i = 0; i < _items.Count; i++)
+                var c = Candidates();
+                for (int i = 0; i < c.Count; i++)
                 {
-                    var v = ValueOf(_items[i]);
+                    var v = ValueOf(c[i]);
                     if (Equals(v, value) || (v != null && value != null && Convert.ToString(v) == Convert.ToString(value)))
                     {
                         SelectedIndex = i;

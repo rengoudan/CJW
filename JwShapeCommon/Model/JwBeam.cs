@@ -1566,7 +1566,7 @@ namespace JwShapeCommon
                 var S = xh.ToString("D4");
                 StringBuilder sb = new StringBuilder();
                 sb.Append("START\r\n");
-                sb.Append(string.Format("{0},{1},{2},{3},,, {4}, 0.0, {5}, {6}, 0, 0.0, 0.0\r\n", xh.ToString("D4"), "H-", this.BeamCode, "", CsvSteelName(), Length, "1"));
+                sb.Append(string.Format("{0},{1},{2},{3},,, {4}, 0.0, {5}, {6}, 0, 0.0, 0.0\r\n", xh.ToString("D4"), "H-", this.BeamCode, jiebie, CsvSteelName(), Length, "1"));
                 sb.Append("0, 0, 0, , 0, 0\r\n");
                 var rights = JwHoleMachinings.Where(t => t.HasRight).OrderBy(t => t.RelativeStartDistance).ToList();
 
@@ -2133,7 +2133,7 @@ namespace JwShapeCommon
                         JWPoint endp = new JWPoint(beam.QieGePoints[i].X, beam.TopLeft.Y);
                         var nb = new JwBeam(beam, startp, endp, qieges.Contains(startp.X), qieges.Contains(endp.X));
                         JwQiegeZu qiegeZu = new JwQiegeZu { Qiegezb = endp.X, RJwBeam = nb };
-                        var pre = beam.jwQiegeZus.Last();
+                        var pre = beam.jwQiegeZus.LastOrDefault();
                         if (pre != null)
                         {
                             pre.AJwBeam = nb;
@@ -2146,7 +2146,7 @@ namespace JwShapeCommon
                     }
                     JWPoint enddp = beam.TopRight;
                     var edp = new JwBeam(beam, startp, enddp, true, false);
-                    var pres = beam.jwQiegeZus.Last();
+                    var pres = beam.jwQiegeZus.LastOrDefault();
                     if (pres != null)
                     {
                         pres.AJwBeam = edp;
@@ -2171,7 +2171,7 @@ namespace JwShapeCommon
                         int t = i + 1;
                         nb.BeamCode = beam.BeamCode + "-" + t.ToString();
                         JwQiegeZu qiegeZu = new JwQiegeZu { Qiegezb = endp.X, RJwBeam = nb };
-                        var pre = beam.jwQiegeZus.Last();
+                        var pre = beam.jwQiegeZus.LastOrDefault();
                         if (pre != null)
                         {
                             pre.AJwBeam = nb;
@@ -2184,7 +2184,7 @@ namespace JwShapeCommon
                     JWPoint enddp = beam.TopLeft;
                     var endbeam = new JwBeam(beam, startp, enddp, true, false);
                     endbeam.BeamCode = beam.BeamCode + "-" + (beam.QieGePoints.Count + 1).ToString();
-                    var pres = beam.jwQiegeZus.Last();
+                    var pres = beam.jwQiegeZus.LastOrDefault();
                     if (pres != null)
                     {
                         pres.AJwBeam = endbeam;
@@ -2328,7 +2328,7 @@ namespace JwShapeCommon
                         var endx= beam.QieGePoints[i].X;
                         var nb = new JwBeam(beam, startx, endx, qieges.Contains(startx), qieges.Contains(endx));
                         JwQiegeZu qiegeZu = new JwQiegeZu { Qiegezb = endx, RJwBeam = nb };
-                        var pre = beam.jwQiegeZus.Last();
+                        var pre = beam.jwQiegeZus.LastOrDefault();
                         if (pre != null)
                         {
                             pre.AJwBeam = nb;
@@ -2376,7 +2376,7 @@ namespace JwShapeCommon
                     var endright=beam.TopRight.X;
                     var edp = new JwBeam(beam, startx, endright, true, false);
                     edp.ParentBeam = beam;
-                    var pres = beam.jwQiegeZus.Last();
+                    var pres = beam.jwQiegeZus.LastOrDefault();
                     if (pres != null)
                     {
                         pres.AJwBeam = edp;
@@ -2404,7 +2404,7 @@ namespace JwShapeCommon
                         int t = i + 1;
                         nb.BeamCode = beam.BeamCode + "-" + t.ToString();
                         JwQiegeZu qiegeZu = new JwQiegeZu { Qiegezb = endy, RJwBeam = nb };
-                        var pre = beam.jwQiegeZus.Last();
+                        var pre = beam.jwQiegeZus.LastOrDefault();
                         if (pre != null)
                         {
                             pre.AJwBeam = nb;
@@ -2436,7 +2436,7 @@ namespace JwShapeCommon
                     var endtop=beam.TopLeft.Y;
                     var endbeam = new JwBeam(beam, starty, endtop, true, false);
                     endbeam.BeamCode = beam.BeamCode + "-" + (beam.QieGePoints.Count + 1).ToString();
-                    var pres = beam.jwQiegeZus.Last();
+                    var pres = beam.jwQiegeZus.LastOrDefault();
                     if (pres != null)
                     {
                         pres.AJwBeam = endbeam;

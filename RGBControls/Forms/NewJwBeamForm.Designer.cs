@@ -67,9 +67,8 @@
             panel1.Controls.Add(uiSymbolButton1);
             panel1.Dock = DockStyle.Top;
             panel1.Location = new Point(0, 0);
-            panel1.Margin = new Padding(4);
             panel1.Name = "panel1";
-            panel1.Size = new Size(1561, 110);
+            panel1.Size = new Size(1280, 92);
             panel1.TabIndex = 1;
             // 
             // panel7
@@ -77,9 +76,10 @@
             panel7.BackColor = SystemColors.Control;
             panel7.Controls.Add(input19);
             panel7.Controls.Add(button3);
-            panel7.Location = new Point(739, 60);
+            panel7.Location = new Point(605, 50);
+            panel7.Margin = new Padding(2);
             panel7.Name = "panel7";
-            panel7.Size = new Size(220, 50);
+            panel7.Size = new Size(180, 42);
             panel7.TabIndex = 34;
             panel7.Text = "panel7";
             // 
@@ -89,9 +89,10 @@
             input19.JoinMode = AntdUI.TJoinMode.Left;
             input19.LocalizationPlaceholderText = "Input.{id}";
             input19.Location = new Point(0, 0);
+            input19.Margin = new Padding(2);
             input19.Name = "input19";
             input19.PlaceholderText = "梁記号を再設定する";
-            input19.Size = new Size(168, 50);
+            input19.Size = new Size(136, 42);
             input19.TabIndex = 0;
             // 
             // button3
@@ -101,20 +102,23 @@
             button3.IconSvg = "CheckOutlined";
             button3.JoinMode = AntdUI.TJoinMode.Right;
             button3.LocalizationText = "Input.Search";
-            button3.Location = new Point(168, 0);
+            button3.Location = new Point(136, 0);
+            button3.Margin = new Padding(2);
             button3.Name = "button3";
-            button3.Size = new Size(52, 50);
+            button3.Size = new Size(44, 42);
             button3.TabIndex = 1;
             button3.Type = AntdUI.TTypeMini.Primary;
             button3.Click += button3_Click;
             // 
             // switch1
             // 
+            switch1.Active = false;
+            switch1.ActiveText = "CSV出力する";
             switch1.CheckedText = "CSV出力する";
-            switch1.Location = new Point(1314, 66);
-            switch1.Margin = new Padding(4);
+            switch1.InActiveText = "出力なし";
+            switch1.Location = new Point(1075, 55);
             switch1.Name = "switch1";
-            switch1.Size = new Size(174, 38);
+            switch1.Size = new Size(142, 32);
             switch1.TabIndex = 33;
             switch1.Text = "switch1";
             switch1.UnCheckedText = "出力なし";
@@ -122,23 +126,26 @@
             // uiComboBox1
             // 
             uiComboBox1.DataSource = null;
+            uiComboBox1.DisplayMember = null;
             uiComboBox1.Font = new Font("宋体", 12F, FontStyle.Regular, GraphicsUnit.Point);
-            uiComboBox1.Location = new Point(1034, 70);
-            uiComboBox1.Margin = new Padding(4, 5, 4, 5);
-            uiComboBox1.MinimumSize = new Size(64, 0);
+            uiComboBox1.Location = new Point(846, 49);
+            uiComboBox1.Margin = new Padding(3, 4, 3, 4);
+            uiComboBox1.MinimumSize = new Size(52, 0);
             uiComboBox1.Name = "uiComboBox1";
-            uiComboBox1.Padding = new Padding(0, 0, 37, 2);
-            uiComboBox1.Size = new Size(203, 30);
+            uiComboBox1.Padding = new Padding(0, 0, 30, 2);
+            uiComboBox1.SelectedItem = null;
+            uiComboBox1.Size = new Size(166, 39);
             uiComboBox1.TabIndex = 2;
             uiComboBox1.Text = "uiComboBox1";
+            uiComboBox1.ValueMember = null;
             // 
             // panel4
             // 
             panel4.Controls.Add(button1);
-            panel4.Location = new Point(1034, 64);
+            panel4.Location = new Point(846, 53);
             panel4.Margin = new Padding(2);
             panel4.Name = "panel4";
-            panel4.Size = new Size(249, 40);
+            panel4.Size = new Size(204, 33);
             panel4.TabIndex = 31;
             panel4.Text = "panel4";
             // 
@@ -147,10 +154,10 @@
             button1.Dock = DockStyle.Right;
             button1.IconSvg = "CheckOutlined";
             button1.JoinMode = AntdUI.TJoinMode.Right;
-            button1.Location = new Point(199, 0);
+            button1.Location = new Point(163, 0);
             button1.Margin = new Padding(2);
             button1.Name = "button1";
-            button1.Size = new Size(50, 40);
+            button1.Size = new Size(41, 33);
             button1.TabIndex = 1;
             button1.Type = AntdUI.TTypeMini.Primary;
             button1.Click += button1_Click;
@@ -158,11 +165,11 @@
             // uiSymbolButton2
             // 
             uiSymbolButton2.Font = new Font("宋体", 12F, FontStyle.Regular, GraphicsUnit.Point);
-            uiSymbolButton2.Location = new Point(512, 68);
+            uiSymbolButton2.Location = new Point(419, 50);
             uiSymbolButton2.Margin = new Padding(2);
             uiSymbolButton2.MinimumSize = new Size(1, 1);
             uiSymbolButton2.Name = "uiSymbolButton2";
-            uiSymbolButton2.Size = new Size(198, 36);
+            uiSymbolButton2.Size = new Size(162, 37);
             uiSymbolButton2.TabIndex = 32;
             uiSymbolButton2.Text = "梁レシピCSV";
             uiSymbolButton2.Click += uiSymbolButton2_Click;
@@ -174,7 +181,7 @@
             pageHeader1.Margin = new Padding(2);
             pageHeader1.Name = "pageHeader1";
             pageHeader1.ShowButton = true;
-            pageHeader1.Size = new Size(1561, 53);
+            pageHeader1.Size = new Size(1280, 44);
             pageHeader1.TabIndex = 31;
             pageHeader1.Text = "梁プレビュー";
             // 
@@ -182,36 +189,39 @@
             // 
             panel5.Controls.Add(select7);
             panel5.Controls.Add(button2);
-            panel5.Location = new Point(238, 68);
+            panel5.Location = new Point(195, 57);
             panel5.Margin = new Padding(2);
             panel5.Name = "panel5";
-            panel5.Size = new Size(249, 40);
+            panel5.Size = new Size(204, 33);
             panel5.TabIndex = 30;
             panel5.Text = "panel4";
             // 
             // select7
             // 
             select7.AllowClear = true;
+            select7.DataSource = null;
+            select7.DisplayMember = null;
             select7.Dock = DockStyle.Fill;
-            select7.Items.AddRange(new object[] { "A", "B", "C", "D", "E", "F", "G", "H", "I", "J", "K", "L", "M", "N", "O", "P", "Q", "R", "S", "T", "U", "V", "W", "X", "Y", "Z" });
             select7.JoinMode = AntdUI.TJoinMode.Left;
             select7.LocalizationPlaceholderText = "Select.{id}";
             select7.Location = new Point(0, 0);
             select7.Margin = new Padding(2);
             select7.Name = "select7";
             select7.PlaceholderText = "工区選択";
-            select7.Size = new Size(199, 40);
+            select7.SelectedItem = null;
+            select7.Size = new Size(163, 33);
             select7.TabIndex = 0;
+            select7.ValueMember = null;
             // 
             // button2
             // 
             button2.Dock = DockStyle.Right;
             button2.IconSvg = "CheckOutlined";
             button2.JoinMode = AntdUI.TJoinMode.Right;
-            button2.Location = new Point(199, 0);
+            button2.Location = new Point(163, 0);
             button2.Margin = new Padding(2);
             button2.Name = "button2";
-            button2.Size = new Size(50, 40);
+            button2.Size = new Size(41, 33);
             button2.TabIndex = 1;
             button2.Type = AntdUI.TTypeMini.Primary;
             button2.Click += button2_Click;
@@ -219,13 +229,15 @@
             // uiSymbolButton1
             // 
             uiSymbolButton1.Font = new Font("宋体", 12F, FontStyle.Regular, GraphicsUnit.Point);
-            uiSymbolButton1.Location = new Point(13, 68);
-            uiSymbolButton1.Margin = new Padding(4);
+            uiSymbolButton1.ForeColor = Color.White;
+            uiSymbolButton1.ForeHover = Color.White;
+            uiSymbolButton1.Location = new Point(11, 49);
             uiSymbolButton1.MinimumSize = new Size(1, 1);
             uiSymbolButton1.Name = "uiSymbolButton1";
-            uiSymbolButton1.Size = new Size(202, 36);
+            uiSymbolButton1.Size = new Size(165, 38);
             uiSymbolButton1.TabIndex = 0;
             uiSymbolButton1.Text = "梁図JW";
+            uiSymbolButton1.Type = AntdUI.TTypeMini.Primary;
             uiSymbolButton1.Click += uiSymbolButton1_Click;
             // 
             // panel2
@@ -233,10 +245,10 @@
             panel2.Controls.Add(panel6);
             panel2.Controls.Add(panel3);
             panel2.Dock = DockStyle.Fill;
-            panel2.Location = new Point(0, 110);
+            panel2.Location = new Point(0, 92);
             panel2.Margin = new Padding(2);
             panel2.Name = "panel2";
-            panel2.Size = new Size(1561, 796);
+            panel2.Size = new Size(1280, 669);
             panel2.TabIndex = 2;
             // 
             // panel6
@@ -245,7 +257,7 @@
             panel6.Location = new Point(0, 0);
             panel6.Margin = new Padding(2);
             panel6.Name = "panel6";
-            panel6.Size = new Size(1561, 518);
+            panel6.Size = new Size(1280, 437);
             panel6.TabIndex = 2;
             // 
             // panel3
@@ -253,23 +265,23 @@
             panel3.Controls.Add(uiTextBox1);
             panel3.Controls.Add(divider1);
             panel3.Dock = DockStyle.Bottom;
-            panel3.Location = new Point(0, 518);
+            panel3.Location = new Point(0, 437);
             panel3.Margin = new Padding(2);
             panel3.Name = "panel3";
-            panel3.Size = new Size(1561, 278);
+            panel3.Size = new Size(1280, 232);
             panel3.TabIndex = 1;
             // 
             // uiTextBox1
             // 
             uiTextBox1.Dock = DockStyle.Fill;
             uiTextBox1.Font = new Font("宋体", 12F, FontStyle.Regular, GraphicsUnit.Point);
-            uiTextBox1.Location = new Point(0, 34);
-            uiTextBox1.Margin = new Padding(4, 5, 4, 5);
-            uiTextBox1.MinimumSize = new Size(1, 16);
+            uiTextBox1.Location = new Point(0, 28);
+            uiTextBox1.Margin = new Padding(3, 4, 3, 4);
+            uiTextBox1.MinimumSize = new Size(1, 13);
             uiTextBox1.Multiline = true;
             uiTextBox1.Name = "uiTextBox1";
-            uiTextBox1.Padding = new Padding(5);
-            uiTextBox1.Size = new Size(1561, 244);
+            uiTextBox1.Padding = new Padding(4);
+            uiTextBox1.Size = new Size(1280, 204);
             uiTextBox1.TabIndex = 1;
             uiTextBox1.Text = "uiTextBox1";
             // 
@@ -280,15 +292,15 @@
             divider1.Margin = new Padding(2);
             divider1.Name = "divider1";
             divider1.Orientation = AntdUI.TOrientation.Left;
-            divider1.Size = new Size(1561, 34);
+            divider1.Size = new Size(1280, 28);
             divider1.TabIndex = 0;
             divider1.Text = "プレビューCSV";
             // 
             // NewJwBeamForm
             // 
-            AutoScaleDimensions = new SizeF(11F, 24F);
+            AutoScaleDimensions = new SizeF(9F, 20F);
             AutoScaleMode = AutoScaleMode.Font;
-            ClientSize = new Size(1561, 906);
+            ClientSize = new Size(1280, 761);
             Controls.Add(panel2);
             Controls.Add(panel1);
             HelpButton = true;

@@ -25,13 +25,20 @@ namespace JwServices
             return (parsed, main?.FloorQuantity ?? 0);
         }
 
+        /// <summary>階数に対して、階数の他に余分に取り込める図面の数（例：階数 + 1 まで取り込める）。</summary>
+        public const int ExtraImportableDrawings = 1;
+
+        /// <summary>工事で取り込める図面（階）の上限。階数が 0 以下なら 0、それ以外は 階数 + <see cref="ExtraImportableDrawings"/>。</summary>
+        public static int MaxImportableFloors(int planned) => planned <= 0 ? 0 : planned + ExtraImportableDrawings;
+
         /// <summary>取り込めない理由（取り込めるなら null）。</summary>
         public static string? ImportBlockedReason(int parsed, int planned)
         {
             if (planned <= 0)
                 return "この工事の階数が 0 のため、図面を取り込めません。\n工事一覧の右クリック「階数を変更」で階数を設定してください。";
-            if (parsed >= planned)
-                return $"この工事は階数 {planned} 階分の図面がすべて取り込み済みです（取り込み済み {parsed} 階）。\n" +
+            int max = MaxImportableFloors(planned);
+            if (parsed >= max)
+                return $"この工事は取り込み上限（階数 {planned} 階 + {ExtraImportableDrawings} = {max} 枚）に達しています（取り込み済み {parsed} 枚）。\n" +
                        "取り込み直す場合は不要な階を削除してください。階数そのものが違う場合は、工事一覧の右クリック「階数を変更」で修正できます。";
             return null;
         }
