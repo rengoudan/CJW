@@ -262,8 +262,16 @@ namespace RGBJWMain.Forms
             }
         }
 
+        /// <summary>工区の候補（A〜Z）を入れる。Designer の Items は使わず、DataSource で入れて SelectedValue で扱えるようにする。</summary>
+        private void InitGongQuOptions()
+        {
+            select7.DataSource = Enumerable.Range('A', 26).Select(c => ((char)c).ToString()).ToList();
+            select7.SelectedIndex = -1; // 初期は未選択（DataSource を入れると先頭が選ばれるため戻す）
+        }
+
         private void NewJwBeamForm_Load(object sender, EventArgs e)
         {
+            InitGongQuOptions();
             if (this._jwbeam != null)
             {
                 if (this._jwbeam.HasBFG)

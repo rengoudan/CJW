@@ -138,7 +138,7 @@ namespace RGBJWMain.Forms
             beamData = _jwProjectMainService.FindBeamDataById(beam.Id);
             RefreshBeamViews();
             SyncGDistanceUi(); // G 端の 29/35（NewJwBeamForm.GDistance.cs）をこの梁に合わせる
-            if (!string.IsNullOrEmpty(_jwbeam.GongQu)) select7.SelectedValue = _jwbeam.GongQu;
+            select7.SelectedValue = string.IsNullOrEmpty(_jwbeam.GongQu) ? null : _jwbeam.GongQu; // 未設定の梁では前の梁の工区を残さない
             UpdateNavState();
         }
 

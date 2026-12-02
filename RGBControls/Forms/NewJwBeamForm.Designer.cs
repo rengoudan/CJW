@@ -127,7 +127,7 @@
             // 
             uiComboBox1.DataSource = null;
             uiComboBox1.DisplayMember = null;
-            uiComboBox1.Font = new Font("宋体", 12F, FontStyle.Regular, GraphicsUnit.Point);
+            uiComboBox1.Font = new Font("Meiryo UI", 12F, FontStyle.Regular, GraphicsUnit.Point);
             uiComboBox1.Location = new Point(846, 49);
             uiComboBox1.Margin = new Padding(3, 4, 3, 4);
             uiComboBox1.MinimumSize = new Size(52, 0);
@@ -164,14 +164,17 @@
             // 
             // uiSymbolButton2
             // 
-            uiSymbolButton2.Font = new Font("宋体", 12F, FontStyle.Regular, GraphicsUnit.Point);
-            uiSymbolButton2.Location = new Point(419, 50);
+            uiSymbolButton2.Font = new Font("Meiryo UI", 11F, FontStyle.Regular, GraphicsUnit.Point);
+            uiSymbolButton2.ForeColor = Color.White;
+            uiSymbolButton2.ForeHover = Color.White;
+            uiSymbolButton2.Location = new Point(419, 49);
             uiSymbolButton2.Margin = new Padding(2);
             uiSymbolButton2.MinimumSize = new Size(1, 1);
             uiSymbolButton2.Name = "uiSymbolButton2";
-            uiSymbolButton2.Size = new Size(162, 37);
+            uiSymbolButton2.Size = new Size(162, 40);
             uiSymbolButton2.TabIndex = 32;
             uiSymbolButton2.Text = "梁レシピCSV";
+            uiSymbolButton2.Type = AntdUI.TTypeMini.Primary;
             uiSymbolButton2.Click += uiSymbolButton2_Click;
             // 
             // pageHeader1
@@ -228,13 +231,13 @@
             // 
             // uiSymbolButton1
             // 
-            uiSymbolButton1.Font = new Font("宋体", 12F, FontStyle.Regular, GraphicsUnit.Point);
+            uiSymbolButton1.Font = new Font("Meiryo UI", 11F, FontStyle.Regular, GraphicsUnit.Point);
             uiSymbolButton1.ForeColor = Color.White;
             uiSymbolButton1.ForeHover = Color.White;
             uiSymbolButton1.Location = new Point(11, 49);
             uiSymbolButton1.MinimumSize = new Size(1, 1);
             uiSymbolButton1.Name = "uiSymbolButton1";
-            uiSymbolButton1.Size = new Size(165, 38);
+            uiSymbolButton1.Size = new Size(165, 40);
             uiSymbolButton1.TabIndex = 0;
             uiSymbolButton1.Text = "梁図JW";
             uiSymbolButton1.Type = AntdUI.TTypeMini.Primary;
@@ -274,7 +277,7 @@
             // uiTextBox1
             // 
             uiTextBox1.Dock = DockStyle.Fill;
-            uiTextBox1.Font = new Font("宋体", 12F, FontStyle.Regular, GraphicsUnit.Point);
+            uiTextBox1.Font = new Font("Meiryo UI", 12F, FontStyle.Regular, GraphicsUnit.Point);
             uiTextBox1.Location = new Point(0, 28);
             uiTextBox1.Margin = new Padding(3, 4, 3, 4);
             uiTextBox1.MinimumSize = new Size(1, 13);

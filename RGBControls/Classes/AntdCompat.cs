@@ -102,6 +102,11 @@ namespace RGBControls.Classes
             set
             {
                 var c = Candidates();
+                if (value == null)
+                {
+                    SelectedIndex = -1; // null は選択解除
+                    return;
+                }
                 for (int i = 0; i < c.Count; i++)
                 {
                     var v = ValueOf(c[i]);
