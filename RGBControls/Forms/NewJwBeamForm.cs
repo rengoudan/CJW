@@ -125,7 +125,15 @@ namespace RGBJWMain.Forms
                         //JwwHelper.dllと同じフォルダに"template.jww"が必要です。
                         //"template.jww"は適当なjwwファイルでそのファイルからjwwファイルのヘッダーをコピーします。
                         //Headerをプログラムから設定してもいいのですが、項目が多いので大変です。
-                        a.InitHeader("template.jww");
+                        try
+                        {
+                            a.InitHeader(JwwTemplate.GetValidTemplatePath());
+                        }
+                        catch (InvalidOperationException ex)
+                        {
+                            UiMsg.ShowError(ex.Message);
+                            return;
+                        }
                         //foreach (var s in _jwDrawShape.Datas)
                         //{
                         //    a.AddData(s);
