@@ -210,10 +210,22 @@ namespace RGBJWMain.Forms
             }
         }
 
+        /// <summary>
+        /// 階名：JwCanvas.ToProcessCsv と同じ JwProjectSubData.FloorName を優先、無ければ canvas / 梁データの階
+        /// </summary>
+        private string GetFloorName()
+        {
+            var name = _jwCanvas?.JwProjectSubData?.FloorName;
+            if (string.IsNullOrEmpty(name)) name = _jwCanvas?.FloorName;
+            if (string.IsNullOrEmpty(name)) name = beamData?.FloorName;
+            return name ?? "";
+        }
+
         private void ExportCsv(JwBeam data)
         {
 
-            var csvstr = data.ToProcessCsv();
+            // 2026年12月2日 楼层加工 CSV（JwCanvas.ToProcessCsv）と同じく階を渡す。符号は不要、連番は 1
+            var csvstr = data.ToProcessCsv(GetFloorName(), "", 1);
             if (!string.IsNullOrEmpty(csvstr))
             {
                 SaveFileDialog saveDataSend = new SaveFileDialog();
