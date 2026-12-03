@@ -1,4 +1,3 @@
-using System.Drawing;
 using JwCore;
 using RGBControls.Classes;
 

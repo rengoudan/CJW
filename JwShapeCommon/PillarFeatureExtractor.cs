@@ -1,27 +1,19 @@
-﻿using JwShapeCommon;
-using NetTopologySuite.Geometries;
+﻿using NetTopologySuite.Geometries;
 
-using NetTopologySuite.Noding.Snapround;
 using NetTopologySuite.Operation.Linemerge;
 
 using NetTopologySuite.Operation.Polygonize;
-using NetTopologySuite.LinearReferencing;
-using System;
-using System.Collections.Generic;
-using System.Linq;
 
 namespace JwShapeCommon
 {
     public class PillarFeatureExtractor
     {
         private readonly GeometryFactory _gf;
-        private readonly double _squareSideLength;
         private readonly int _nodeRoundDigits;
         private readonly double _minSegmentLength;
 
         public PillarFeatureExtractor(double squareSideLength, GeometryFactory geometryFactory = null, int nodeRoundDigits = 6, double minSegmentLength = 1e-6)
         {
-            _squareSideLength = squareSideLength;
             _gf = geometryFactory ?? new GeometryFactory();
             _nodeRoundDigits = nodeRoundDigits;
             _minSegmentLength = minSegmentLength;
@@ -479,8 +471,6 @@ namespace JwShapeCommon
 
             foreach (var s in squareInfos)
             {
-                bool hasConnection = false;
-
                 //foreach (var ls in mergedLines)
                 //{
                 //    if (ls == null) continue;

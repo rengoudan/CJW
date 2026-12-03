@@ -1,16 +1,5 @@
-﻿using JwCore;
-using JwShapeCommon;
-using RGBJWMain.Forms;
-using System;
-using System.Collections.Generic;
-using System.ComponentModel;
-using System.Data;
-using System.Drawing;
+﻿using JwShapeCommon;
 using System.Drawing.Imaging;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
-using System.Windows.Forms;
 
 namespace RGBJWMain.Controls
 {
@@ -35,22 +24,11 @@ namespace RGBJWMain.Controls
             jwShowBeams1.Invalidate(); // 触发重绘
         }
 
-        bool isleftdown = false;
-
         public bool IsNewCanvas = false;
 
 
         private void JwCanvasControl_MouseDown(object? sender, MouseEventArgs e)
         {
-            isleftdown = false;
-            if (e.Button == MouseButtons.Left)
-            {
-                isleftdown = true;
-            }
-            else
-            {
-                isleftdown = false;
-            }
         }
 
         private JwCanvasDraw _canvasDraw;

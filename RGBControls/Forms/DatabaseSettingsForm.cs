@@ -1,10 +1,6 @@
 using JwData;
 using JwSharedConfig.Config;
 using JwSharedConfig.Models;
-using System;
-using System.Drawing;
-using System.Threading.Tasks;
-using System.Windows.Forms;
 
 namespace RGBControls.Forms
 {

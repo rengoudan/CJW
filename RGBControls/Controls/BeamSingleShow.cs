@@ -1,17 +1,6 @@
 ﻿using JwCore;
 using JwShapeCommon;
-using Microsoft.VisualBasic;
-using System;
-using System.Collections.Generic;
-using System.ComponentModel;
-using System.Data;
-using System.Drawing;
 using System.Drawing.Drawing2D;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
-using System.Windows.Forms;
-using static System.Windows.Forms.LinkLabel;
 
 namespace RGBJWMain.Controls
 {
@@ -50,13 +39,9 @@ namespace RGBJWMain.Controls
 
         private List<ControlLine> _lines;
 
-        private bool _candraw = false;
-
         Pen pens = new Pen(new SolidBrush(Color.White), 1);//线条的粗细
 
         Pen penyl = new Pen(new SolidBrush(Color.Yellow), 1);//线条的粗细
-
-        Pen pensr = new Pen(new SolidBrush(Color.Red), 1);//线条的粗细
 
         Pen penx = new Pen(new SolidBrush(Color.Gray), 0.5f);//线条的粗细
 
@@ -64,16 +49,11 @@ namespace RGBJWMain.Controls
 
         int fontSize = 8;
         Font biaozhuFont;
-        Font subdataFont;
-        Font labelFont;
         Brush bushred = new SolidBrush(Color.Red);
-        Brush bushwhite = new SolidBrush(Color.White);
 
         private void initdraw()
         {
             biaozhuFont = new Font(Control.DefaultFont.SystemFontName, fontSize, FontStyle.Regular);
-            subdataFont = new Font(Control.DefaultFont.SystemFontName, 10, FontStyle.Regular);
-            labelFont = new Font(Control.DefaultFont.SystemFontName, 13, FontStyle.Bold | FontStyle.Underline);
             pens.DashStyle = DashStyle.Solid;//线条的线型
             penx.DashStyle = DashStyle.Dot;//线条的线型
             penjt.DashStyle = DashStyle.Dot;//线条的线型

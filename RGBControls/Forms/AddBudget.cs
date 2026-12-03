@@ -1,17 +1,6 @@
 ﻿using JwCore;
 using RGBControls.Classes;
-using JwData;
 using JwServices;
-using NPOI.HSSF.Record;
-using System;
-using System.Collections.Generic;
-using System.ComponentModel;
-using System.Data;
-using System.Drawing;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
-using System.Windows.Forms;
 
 namespace RGBJWMain.Forms
 {

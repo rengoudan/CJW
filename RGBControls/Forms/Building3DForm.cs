@@ -1,4 +1,3 @@
-using System.Drawing;
 using JwBeam3D.Building;
 using JwCore;
 using JwServices;

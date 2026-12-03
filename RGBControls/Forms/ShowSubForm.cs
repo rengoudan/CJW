@@ -1,19 +1,8 @@
-﻿using AntdUI;
-using JwCore;
+﻿using JwCore;
 using JwServices;
 using JwShapeCommon;
 using RGBControls.Classes;
 using RGBControls.Controls;
-using RGBJWMain.Controls;
-using System;
-using System.Collections.Generic;
-using System.ComponentModel;
-using System.Data;
-using System.Drawing;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
-using System.Windows.Forms;
 
 namespace RGBControls.Forms
 {

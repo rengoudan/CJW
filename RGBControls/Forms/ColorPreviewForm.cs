@@ -1,5 +1,3 @@
-using System.Drawing;
-using System.Drawing.Drawing2D;
 using RGBControls.Classes;
 
 namespace RGBControls.Forms
@@ -19,7 +17,6 @@ namespace RGBControls.Forms
         /// <summary>解析設定の線色コンボで選べる範囲（lc0〜lc14）。</summary>
         public const int MinAssignableColor = 0, MaxAssignableColor = 14;
 
-        private readonly JwwColorStats _stats;
         private readonly List<Assignment> _assignments;
         private readonly Dictionary<string, int> _original;
         private readonly Dictionary<int, JwwColorStats.ColorRow> _rows;
@@ -40,7 +37,6 @@ namespace RGBControls.Forms
         /// <param name="allowAssign">false なら参照のみ（割り当て・反映の操作を出さない。設定画面以外から開くとき）</param>
         public ColorPreviewForm(JwwColorStats stats, string fileName, IEnumerable<Assignment> assignments, bool allowAssign = true)
         {
-            _stats = stats;
             _assignments = assignments.ToList();
             _original = _assignments.ToDictionary(a => a.Setting, a => a.Color);
             var byColor = stats.ByColor();

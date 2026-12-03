@@ -1,5 +1,3 @@
-using System.Drawing;
-using JwServices;
 
 namespace RGBControls.Forms
 {

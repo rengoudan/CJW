@@ -4,9 +4,6 @@ using RGBControls.Classes;
 using RGBControls.Forms;
 using RGBControls.Pages;
 using RGBJWMain.Pages;
-using System;
-using System.Collections.Generic;
-using System.Windows.Forms;
 
 namespace RGBControls
 {

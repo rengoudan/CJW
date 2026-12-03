@@ -1,19 +1,6 @@
-﻿using JwCore;
-using JwShapeCommon;
+﻿using JwShapeCommon;
 using JwwHelper;
-using Microsoft.EntityFrameworkCore.SqlServer.Query.Internal;
-using NPOI.SS.Formula.Functions;
-using System;
-using System.Collections.Generic;
-using System.ComponentModel;
-using System.Data;
-using System.Drawing;
 using System.Drawing.Drawing2D;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
-using System.Windows.Forms;
-using static System.Net.Mime.MediaTypeNames;
 
 namespace RGBJWMain.Controls
 {
@@ -439,8 +426,6 @@ namespace RGBJWMain.Controls
 
         Dictionary<int, RectangleF> colorrectangles=new Dictionary<int, RectangleF>();
 
-        private bool HasMouseDownPoint = false;
-
         private Point MouseDownPoint;
         protected override void OnMouseDown(MouseEventArgs e)
         {
@@ -449,7 +434,6 @@ namespace RGBJWMain.Controls
                 return;
             }
             MouseDownPoint = new Point(e.X, e.Y);
-            HasMouseDownPoint = true;
         }
 
         bool isselectcolor = false;

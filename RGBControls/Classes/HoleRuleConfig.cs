@@ -2,9 +2,6 @@ using JwCore;
 using JwShapeCommon;
 using JwSharedConfig.Config;
 using JwSharedConfig.Models;
-using System;
-using System.Collections.Generic;
-using System.Linq;
 
 namespace RGBControls.Classes
 {

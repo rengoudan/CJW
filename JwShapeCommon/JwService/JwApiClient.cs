@@ -1,13 +1,6 @@
 ﻿using Flurl.Http;
 using JwShapeCommon.JwService.Dtos;
 using JwShapeCommon.JwService.Models;
-using System;
-using System.Collections.Generic;
-using System.Diagnostics.CodeAnalysis;
-using System.Linq;
-using System.Runtime.CompilerServices;
-using System.Text;
-using System.Threading.Tasks;
 
 namespace JwShapeCommon.JwService
 {
@@ -23,11 +16,6 @@ namespace JwShapeCommon.JwService
         /// get token
         /// </summary>
         private const string LoginUrlSegment = "api/TokenAuth/Authenticate";
-
-        /// <summary>
-        /// refresh token
-        /// </summary>
-        private const string RefreshTokenUrlSegment = "api/TokenAuth/RefreshToken";
 
         public AbpAuthenticateResultModel AuthenticateResult { get; set; }
 

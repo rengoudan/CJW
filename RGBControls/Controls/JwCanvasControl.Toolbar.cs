@@ -1,5 +1,3 @@
-using System.Drawing;
-using JwCore;
 using JwServices;
 using JwShapeCommon;
 using JwSharedConfig.Config;

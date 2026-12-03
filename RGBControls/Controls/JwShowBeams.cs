@@ -1,18 +1,8 @@
 ﻿using JwCore;
 using JwShapeCommon;
-using NPOI.SS.Formula.Functions;
 using RGBJWMain.Forms;
-using System;
-using System.Collections.Generic;
-using System.ComponentModel;
 using System.Data;
-using System.Diagnostics;
-using System.Drawing;
 using System.Drawing.Drawing2D;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
-using System.Windows.Forms;
 
 namespace RGBJWMain.Controls
 {
@@ -20,7 +10,6 @@ namespace RGBJWMain.Controls
     {
         public JwShowBeams()
         {
-            _startpoint = new Point(10, 10);
             this.BackColor = Color.Black;
             InitializeComponent();
             GlobalEvent.GetGlobalEvent().ControlSelectedSquareEvent += controlSelectedEvent;
@@ -305,18 +294,6 @@ namespace RGBJWMain.Controls
 
         public bool HasItems { get; set; }
 
-        private Point _centerpoint;
-
-        private double _minbeilv;
-        private bool HasMinBeilv = false;   
-
-        private string _changejwitemerror = "";
-
-        private Point _startpoint;
-
-        private double axisX = 0;
-        private double axisY = 0;
-
         private bool _canCreatebeams = false;
 
         public JwBeam SelectedBeam { get; set; }
@@ -336,8 +313,6 @@ namespace RGBJWMain.Controls
         /// </summary>
         Pen penselected = new Pen(new SolidBrush(Color.OrangeRed), 2);//线条的粗细
 
-        Pen pensr = new Pen(new SolidBrush(Color.Red), 1);//线条的粗细
-
         Pen penx = new Pen(new SolidBrush(Color.Gray), 0.5f);//线条的粗细
 
         Pen penlj = new Pen(new SolidBrush(Color.Purple), 0.5f);//线条的粗细
@@ -346,11 +321,6 @@ namespace RGBJWMain.Controls
 
         Pen penjt = new Pen(new SolidBrush(Color.Green), 0.5f);//线条的粗细
 
-        int fontSize = 8;
-        Font biaozhuFont;
-        Font subdataFont;
-        Font labelFont;
-        Brush bushred = new SolidBrush(Color.Red);
         Brush bushwhite = new SolidBrush(Color.White);
 
         public void CreateBeams()
@@ -491,7 +461,6 @@ namespace RGBJWMain.Controls
                 {
                     if (CanvasDraw.links.Count > 0)
                     {
-                        int iindex = 1;
                         int bindex = 1;
                         int bgindex = 1;
                         foreach (var link in CanvasDraw.links)
@@ -713,42 +682,6 @@ namespace RGBJWMain.Controls
             DrawScreenOverlays(pe.Graphics);
         }
 
-        private void DrawLetterColorLegend(Graphics g, Rectangle bounds)
-        {
-            int boxSize = 18;          // 色块大小
-            int spacing = 6;           // 色块与文字间距
-            int margin = 10;           // 图例距离右下角的边距
-            int colCount = 6;          // 每行显示几个字母
-
-            Font font = this.Font;
-            int startX = bounds.Right - margin - (colCount * (boxSize + 30));
-            int startY = bounds.Bottom - margin - (5 * (boxSize + spacing));
-
-            for (int i = 0; i < 26; i++)
-            {
-                char letter = (char)('A' + i);
-                //Color color = JwShapeHelper.GetHighContrastColor(letter);
-                Color color = JwShapeHelper.GetLetterColor(letter);
-
-                int row = i / colCount;
-                int col = i % colCount;
-
-                int x = startX + col * (boxSize + 30);
-                int y = startY + row * (boxSize + spacing);
-
-                // 绘制颜色方块
-                using (Brush b = new SolidBrush(color))
-                {
-                    g.FillRectangle(b, x, y, boxSize, boxSize);
-                }
-
-                // 绘制字母
-                g.DrawString(letter.ToString(), font, Brushes.White, x + boxSize + spacing, y);
-            }
-        }
-
-        private bool HasMouseDownPoint =false;
-
         private Point MouseDownPoint;
 
         public bool IsBeamSelected = false; 
@@ -770,7 +703,6 @@ namespace RGBJWMain.Controls
                 nowisleftdown = true;
             }
                 MouseDownPoint = new Point(e.X, e.Y);
-            HasMouseDownPoint = true;
         }
 
         public bool IsSelectedOneBeam = false;
@@ -846,7 +778,6 @@ namespace RGBJWMain.Controls
         List<AntdUI.IContextMenuStripItem> menulist = new List<AntdUI.IContextMenuStripItem>();
         ControlDraw _selectcontroldraw;
         LinkDrawModel _selectedlinkpart;
-        bool candeletelinkpart = false;
         private void JwShowBeams_MouseClick(object? sender, MouseEventArgs e)
         {
             if (e.Button == MouseButtons.Right)
@@ -855,7 +786,6 @@ namespace RGBJWMain.Controls
                 float logicX = (e.X - origin.X) / scale;
                 float logicY = (e.Y - origin.Y) / scale;
                 PointF logicPoint = new PointF(logicX, logicY);
-                bool re = false;
                 IsSelectedOneBeam = false;
                 var beamsbs = _bounds.Where(t => t.ShapeType == DrawShapeType.Beam).ToList();
                 var bj= beamsbs.FirstOrDefault(t => t.DrawRectangleF.Contains(logicPoint));
@@ -901,7 +831,6 @@ namespace RGBJWMain.Controls
                         //    RightKey(it);
                         //}, menulist);
                         _selectedlinkpart= lp;
-                        candeletelinkpart = true;
                         menulist.Add(new AntdUI.ContextMenuStripItem("削除-B/BG"));
                     }
                 }

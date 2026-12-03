@@ -278,9 +278,6 @@ namespace RGBJWMain.Pages
             public string LastText => Last.ToString("yyyy/MM/dd");
         }
 
-        private List<long> NeedCheckMainIds() =>
-            _summary?.Checks.Where(c => c.NeedsCheck).Select(c => c.MainId).Distinct().ToList() ?? new List<long>();
-
         /// <summary>集計を読み直して表示を更新する。表示中・操作の後に呼ぶ。</summary>
         public async Task ReloadHomeAsync()
         {

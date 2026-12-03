@@ -1,7 +1,5 @@
 using RGBControls.Classes;
 using RGBControls.Forms;
-using System;
-using System.Windows.Forms;
 
 namespace RGBControls
 {

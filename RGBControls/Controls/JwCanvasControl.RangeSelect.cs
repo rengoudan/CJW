@@ -1,5 +1,3 @@
-using System.Drawing;
-using JwCore;
 using JwShapeCommon;
 
 namespace RGBJWMain.Controls

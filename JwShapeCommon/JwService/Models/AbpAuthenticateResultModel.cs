@@ -1,6 +1,4 @@
-﻿using System;
-using System.Collections.Generic;
-
+﻿
 namespace JwShapeCommon.JwService.Models
 {
     public class AbpAuthenticateResultModel

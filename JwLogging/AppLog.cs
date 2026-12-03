@@ -1,7 +1,6 @@
 using System.Reflection;
 using System.Runtime.InteropServices;
 using Serilog;
-using Serilog.Events;
 
 namespace JwLogging
 {

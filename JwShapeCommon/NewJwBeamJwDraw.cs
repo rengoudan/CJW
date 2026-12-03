@@ -1,16 +1,7 @@
-﻿using Flurl.Http.Testing;
-using JwCore;
+﻿using JwCore;
 using JwShapeCommon.Model;
 using JwwHelper;
-using Microsoft.EntityFrameworkCore;
-using RGB.Jw.JW;
-using System;
-using System.Collections.Generic;
 using System.Drawing;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
-using System.Windows.Forms;
 
 namespace JwShapeCommon
 {
@@ -674,12 +665,6 @@ namespace JwShapeCommon
         public List<JwwSunpou> Biaozhu = new List<JwwSunpou>();
 
         private double offsetX = 0;
-        private double offsetY = 0;
-        private double offsetMsg = 0;
-
-        private double centerHeight = 0;
-
-        private double jianju = 0;
 
         /// <summary>
         /// 头心的x坐标
@@ -892,42 +877,6 @@ namespace JwShapeCommon
         }
 
 
-        private void CreateMsgAndHole(double offsetx, double offsety, double msgy, KongzuSuoshuMian mian)
-        {
-            List<JwHole> hole = new List<JwHole>();
-            if (mian == KongzuSuoshuMian.Top)
-            {
-                hole = _beam.Holes.Where(t => t.HasTop).OrderBy(t => t.Location.X).ToList();
-            }
-            if (mian == KongzuSuoshuMian.Center)
-            {
-                hole = _beam.Holes.Where(t => t.HasCenter).OrderBy(t => t.Location.X).ToList();
-            }
-            if (mian == KongzuSuoshuMian.Bottom)
-            {
-                hole = _beam.Holes.Where(t => t.HasBottom).OrderBy(t => t.Location.X).ToList();
-            }
-            var xs = hole.Select(t => t.Location.X + offsetx).ToList();
-            var thisbeamcentery = (_beam.TopLeft.Y + _beam.BottomLeft.Y) / 2 + offsety;
-            createMsgs(xs, thisbeamcentery, msgy, startx, endx, xstartx, xendx);
-            createHoles(hole, offsetx, offsety);
-        }
-
-        private void createHoles(List<JwHole> holes, double offsetx, double offsety)
-        {
-            foreach (var hole in holes)
-            {
-                hole.createTBLF();
-                createhole(hole.TopLeft.X + offsetx, hole.TopLeft.Y + offsety);
-                createhole(hole.BottomLeft.X + offsetx, hole.BottomLeft.Y + offsety);
-                if (hole.KongNum == 4)
-                {
-                    createhole(hole.TopRight.X + offsetx, hole.TopRight.Y + offsety);
-                    createhole(hole.BottomRight.X + offsetx, hole.BottomRight.Y + offsety);
-                }
-            }
-        }
-
         private void createhole(double x, double y)
         {
             JwwEnko enko = new JwwEnko();
@@ -940,43 +889,6 @@ namespace JwShapeCommon
             enko.m_start_x = x;
             enko.m_start_y = y;
             Enkos.Add(enko);
-        }
-
-        /// <summary>
-        /// 
-        /// </summary>
-        /// <param name="xs"></param>
-        /// <param name="sy">center y</param>
-        /// <param name="msgy">标注高点</param>
-        /// <param name="beamleftx"></param>
-        /// <param name="beamrightx"></param>
-        /// <param name="beamxleftx"></param>
-        /// <param name="beamxrightx"></param>
-        private void createMsgs(List<double> xs, double sy, double msgy, double beamleftx, double beamrightx, double beamxleftx, double beamxrightx)
-        {
-            if (xs.Count > 0)
-            {
-                var blsx = beamleftx;
-
-                var blsxx = beamxleftx;
-
-                createsingleTen(blsxx, msgy);
-                foreach (var x in xs)
-                {
-                    if (blsxx != x)
-                    {
-                        createsingleTen(x, msgy);//创建点
-                        createsinglemsg(blsxx, x, msgy, sy);//创建寸法 标注
-                        blsxx = x;
-                    }
-
-                }
-                if (blsxx != beamxrightx)
-                {
-                    createsingleTen(beamxrightx, msgy);
-                    createsinglemsg(blsxx, beamxrightx, msgy, sy);
-                }
-            }
         }
 
         private void showxx()
@@ -1095,32 +1007,6 @@ namespace JwShapeCommon
             Tens.Add(ten1);
         }
 
-        private void cretaeFuzhu(double num1,double num2,double fznum1,double fznum2,bool showx=true)
-        {
-            if (showx)
-            {
-                JwwSen sen1 = new JwwSen();
-                sen1.m_nPenStyle = 2;
-                sen1.m_nPenColor = 4;
-                sen1.m_start_x = num1;
-                sen1.m_start_y = fznum1;
-                sen1.m_end_x = num1;
-                sen1.m_end_y = fznum2;
-                Sens.Add(sen1);
-
-                JwwSen sen2 = new JwwSen();
-                sen1.m_nPenStyle = 2;
-                sen1.m_nPenColor = 4;
-                sen1.m_start_x = num1;
-                sen1.m_start_y = fznum1;
-                sen1.m_end_x = num1;
-                sen1.m_end_y = fznum2;
-                Sens.Add(sen1);
-
-            }
-            
-        }
-
         private void createsinglemsg(double x1, double x2, double y, double sy, bool showx = true)
         {
             JwwSen sen1 = new JwwSen();
@@ -1171,14 +1057,6 @@ namespace JwShapeCommon
             sunpou.m_Moji.m_dSizeY = 0.5;
             //sunpou.m_Moji.
             Biaozhu.Add(sunpou);
-        }
-
-        private void createsingleTen(double x, double y)
-        {
-            JwwTen ten = new JwwTen();
-            ten.m_start_x = x;
-            ten.m_start_y = y;
-            Tens.Add(ten);
         }
 
         private JwwSen CreateSen(double x1, double y1, double x2, double y2, bool isfuzhu = false)

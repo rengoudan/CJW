@@ -1,9 +1,4 @@
 ﻿using JwCore;
-using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
 
 namespace JwShapeCommon.Model
 {
@@ -325,11 +320,6 @@ namespace JwShapeCommon.Model
 
         public JwHoleData ToData()
         {
-            if (HasBhLinkHole)
-            {
-                int z = 1;
-            }
-
             JwHoleData holeData = new JwHoleData
             {
                 Id = Id,

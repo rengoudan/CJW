@@ -1,19 +1,10 @@
-﻿using Flurl.Util;
-using JwCore;
-using JwShapeCommon.Jwbase;
+﻿using JwCore;
 using JwShapeCommon.Model;
 using JwwHelper;
 using NetTopologySuite.Geometries;
 using Point = NetTopologySuite.Geometries.Point;
-using Newtonsoft.Json.Converters;
-using System;
-using System.Collections.Generic;
 using System.ComponentModel;
 //using System.Drawing;
-using System.Linq;
-using System.Runtime.CompilerServices;
-using System.Text;
-using System.Threading.Tasks;
 
 namespace JwShapeCommon
 {
@@ -191,10 +182,6 @@ namespace JwShapeCommon
                 Location = new JWPoint(data.Location.X, data.Location.Y),
                 IsMachining = data.IsMachining,
             };
-            if (data.HasBhLinkHole)
-            {
-                int i = 0;
-            }
             return hole;
         }
 

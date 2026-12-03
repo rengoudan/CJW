@@ -2,11 +2,6 @@
 using JwShapeCommon.Event;
 using JwShapeCommon.JwService.Models;
 using RGB.Jw.JW.Dtos;
-using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
 
 namespace JwShapeCommon
 {

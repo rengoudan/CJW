@@ -1,4 +1,3 @@
-using System.Drawing;
 using JwwHelper;
 
 namespace RGBControls.Classes

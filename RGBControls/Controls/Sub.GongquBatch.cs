@@ -1,4 +1,3 @@
-using JwCore;
 using JwShapeCommon;
 using RGBControls.Classes;
 

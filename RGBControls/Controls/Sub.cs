@@ -6,15 +6,7 @@ using NPOI.SS.UserModel;
 using NPOI.XSSF.UserModel;
 using RGBControls.Classes;
 using RGBControls.Forms;
-using System;
-using System.Collections.Generic;
-using System.ComponentModel;
-using System.Data;
-using System.Drawing;
-using System.Linq;
 using System.Text;
-using System.Threading.Tasks;
-using System.Windows.Forms;
 
 namespace RGBControls.Controls
 {
@@ -276,8 +268,6 @@ namespace RGBControls.Controls
 
         // 2026年11月21日 改为真正等待任务完成（见 SpinRunner）。async lambda 会优先匹配 Func<Task> 重载。
         private Task Progress(Func<Task> work) => SpinRunner.RunAsync(this.ParentForm, work);
-
-        private Task Progress(Action action) => SpinRunner.RunAsync(this.ParentForm, action);
 
         #region 各类jww及施工图导出
 

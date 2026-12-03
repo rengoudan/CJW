@@ -1,6 +1,4 @@
-﻿using JwShapeCommon;
-using System;
-
+﻿
 namespace RGB.Jw.JW.Dtos
 {
     public class JwCustomerDesignTagClientDto 

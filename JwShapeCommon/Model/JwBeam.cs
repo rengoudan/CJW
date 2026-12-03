@@ -1,21 +1,8 @@
 ﻿using JwCore;
 using JwShapeCommon.Model;
 using JwwHelper;
-using Microsoft.Extensions.Logging.Abstractions;
-using Microsoft.Extensions.Primitives;
-using NetTopologySuite.Algorithm;
-using NetTopologySuite.Geometries;
-using System;
-using System.Collections.Generic;
 using System.Drawing;
-using System.Linq;
-using System.Runtime.CompilerServices;
-using System.Runtime.Intrinsics.Arm;
 using System.Text;
-using System.Threading.Tasks;
-using System.Windows.Forms;
-using System.Windows.Forms.VisualStyles;
-using static System.Windows.Forms.AxHost;
 
 namespace JwShapeCommon
 {
@@ -183,8 +170,6 @@ namespace JwShapeCommon
             CopyWidthFrom(parenbeam);
             List<JWPoint> qglst = new List<JWPoint>();
 
-            bool isdengyustart = false;
-            bool isdengyuend = false;
             List<JwHole> yhs;
             if (parenbeam.DirectionType == BeamDirectionType.Horizontal)
             {
@@ -193,7 +178,6 @@ namespace JwShapeCommon
                 this.Holes.AddRange(yhs);
                 if (qiegestart)
                 {
-                    isdengyuend=true;
                     TopLeft = new JWPoint(start.X+3/JwFileConsts.JwScale,start.Y);
                     
                     BottomLeft = new JWPoint(TopLeft.X, parenbeam.BottomLeft.Y);
@@ -234,7 +218,6 @@ namespace JwShapeCommon
                 }
                 if(qiegeend)
                 {
-                    isdengyuend = true;
                     TopRight = new JWPoint(end.X - 3d / JwFileConsts.JwScale, end.Y);
                     BottomRight = new JWPoint(TopRight.X, BottomLeft.Y);
                     qglst.Add(new JWPoint(end.X, parenbeam.CenterPoint.Y));
@@ -468,8 +451,6 @@ namespace JwShapeCommon
             CopyWidthFrom(parenbeam);
             double wc = 30 / JwFileConsts.JwScale;
             List<JWPoint> qglst = new List<JWPoint>();
-            bool isdengyustart = false;
-            bool isdengyuend = false;
             List<JwHole> yhs;
             if (parenbeam.DirectionType == BeamDirectionType.Horizontal)
             {
@@ -480,7 +461,6 @@ namespace JwShapeCommon
                 double bottomy = parenbeam.BottomLeft.Y;
                 if (qiegestart)
                 {
-                    isdengyuend = true;
                     var left=start+3d/ JwFileConsts.JwScale;
                     TopLeft = new JWPoint(left, topy);
 
@@ -521,7 +501,6 @@ namespace JwShapeCommon
                 }
                 if (qiegeend)
                 {
-                    isdengyuend = true;
                     var right=end-3d/ JwFileConsts.JwScale;
                     TopRight = new JWPoint(right, topy);
                     BottomRight = new JWPoint(right, bottomy);
@@ -702,73 +681,6 @@ namespace JwShapeCommon
                 StartCenter = BottomLeft.Y + (50 / JwFileConsts.JwScale);
                 EndCenter = TopLeft.Y - (50 / JwFileConsts.JwScale);
             }
-        }
-
-        /// <summary>
-        /// jwmian里的point是经过极角排序后的
-        /// 2026年10月23日 在此处 处理默认B端的结束中心点位置
-        /// 2026年10月21日 梁符号不对的情况因为在处理垂直的结束中心点 应该减 不应该加
-        /// </summary>
-        /// <param name="mian"></param>
-        /// <param name="frompoints"></param>
-        private void parseBymian(JWMian mian,bool frompoints)
-        {
-            points = new List<JWPoint>();
-            points = mian.Points;
-            points = points.Distinct(new JwPointComparint()).ToList();
-
-            TopLeft = points[0].Jiangjingdu();
-            TopRight=points[1].Jiangjingdu();
-            BottomRight=points[2].Jiangjingdu();
-            BottomLeft = points[3].Jiangjingdu();
-            CenterPoint = new JWPoint();
-            CenterPoint.X = points.Average(t => t.X);
-            //CenterPoint.X=Math.Round(CenterPoint.X,2);
-            CenterPoint.Y = points.Average(t => t.Y);
-            Jiaodu = mian.Jiaodu;
-            SetSectionWidth(mian.Height); // 2026年12月1日 短辺 = 梁の幅
-            //JisuanWidthHeight();
-            if (mian.Jiaodu == 0 || mian.Jiaodu == 180)
-            {
-                Width = Math.Round(mian.Width * JwFileConsts.JwScale, JwFileConsts.SizeRoundDigits) / JwFileConsts.JwScale;
-                Height = Math.Round(mian.Height * JwFileConsts.JwScale, JwFileConsts.SizeRoundDigits) / JwFileConsts.JwScale;
-                DirectionType = BeamDirectionType.Horizontal;
-                TopLeft = points.OrderBy(t => t.X).ThenByDescending(t => t.Y).ToList().First().Jiangjingdu();
-                TopRight = points.OrderByDescending(t => t.X).ThenByDescending(t => t.Y).ToList().First().Jiangjingdu();
-                BottomLeft = points.OrderBy(t => t.X).ThenBy(t => t.Y).ToList().First().Jiangjingdu();
-                BottomRight = points.OrderByDescending(t => t.X).ThenBy(t => t.Y).First().Jiangjingdu();
-                StartCenter = Math.Round((TopLeft.X + (50 / JwFileConsts.JwScale)) * JwFileConsts.JwScale, JwFileConsts.SizeRoundDigits) / JwFileConsts.JwScale;
-                EndCenter = Math.Round((TopRight.X - (50 / JwFileConsts.JwScale)) * JwFileConsts.JwScale, JwFileConsts.SizeRoundDigits) / JwFileConsts.JwScale;
-                Center = CenterPoint.Y;
-            }
-            //默认起始 梁起 +50 终-50 /除去scale
-            else if (mian.Jiaodu == -90||mian.Jiaodu==90)
-            {
-                Height = Math.Round(mian.Width * JwFileConsts.JwScale, JwFileConsts.SizeRoundDigits) / JwFileConsts.JwScale;
-                Width = Math.Round(mian.Height * JwFileConsts.JwScale, JwFileConsts.SizeRoundDigits) / JwFileConsts.JwScale;
-                DirectionType = BeamDirectionType.Vertical;
-                TopLeft = points.OrderBy(t => t.X).ThenByDescending(t => t.Y).ToList().First().Jiangjingdu();
-                TopRight = points.OrderByDescending(t => t.X).ThenByDescending(t => t.Y).ToList().First().Jiangjingdu();
-                BottomLeft = points.OrderBy(t => t.X).ThenBy(t => t.Y).ToList().First().Jiangjingdu();
-                BottomRight = points.OrderByDescending(t => t.X).ThenBy(t => t.Y).First().Jiangjingdu();
-                StartCenter = Math.Round((BottomLeft.Y + (50 / JwFileConsts.JwScale)) * JwFileConsts.JwScale, JwFileConsts.SizeRoundDigits) / JwFileConsts.JwScale;
-                EndCenter = Math.Round((TopLeft.Y - (50 / JwFileConsts.JwScale)) * JwFileConsts.JwScale, JwFileConsts.SizeRoundDigits) / JwFileConsts.JwScale;
-                Center = CenterPoint.X;
-            }
-            else
-            {
-                Width = Math.Round(mian.Width * JwFileConsts.JwScale, JwFileConsts.SizeRoundDigits) / JwFileConsts.JwScale;
-                Height = Math.Round(mian.Height * JwFileConsts.JwScale, JwFileConsts.SizeRoundDigits) / JwFileConsts.JwScale;
-                if (mian.Jiaodu < 0)
-                {
-                    DirectionType = BeamDirectionType.Youshang;
-                }
-                else
-                {
-                    DirectionType = BeamDirectionType.YouXia;
-                }
-            }
-            
         }
 
         private void createBeamBaseData(JWMian main)
@@ -1077,11 +989,6 @@ namespace JwShapeCommon
         public List<JwBeamMarkPoint> jwBeamMarks = new List<JwBeamMarkPoint>();
 
         public List<JwHoleMachining> JwHoleMachinings = new List<JwHoleMachining>();
-
-        /// <summary>
-        /// 用来避免重复对absolutepd 赋值导致的 list重复
-        /// </summary>
-        private bool _hasOrdered = false;
 
         /// <summary>
         /// 方法在对absolutepd赋值的时候调用，目前仅在加载渲染显示后调用

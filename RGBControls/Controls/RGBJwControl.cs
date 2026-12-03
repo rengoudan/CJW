@@ -1,14 +1,5 @@
 ﻿using JwShapeCommon;
 using JwwHelper;
-using System;
-using System.Collections.Generic;
-using System.ComponentModel;
-using System.Data;
-using System.Drawing;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
-using System.Windows.Forms;
 
 namespace RGBJWMain.Controls
 {
@@ -77,7 +68,6 @@ namespace RGBJWMain.Controls
             get => _colors;
             set => _colors = value;
         }
-        Dictionary<int, Color> _colors2 = new Dictionary<int, Color>();
         List<JwBlock> _blocks;
         public List<JwBlock> Blocks
         {

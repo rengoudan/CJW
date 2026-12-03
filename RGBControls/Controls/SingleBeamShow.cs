@@ -1,20 +1,6 @@
-﻿using AntdUI.Svg;
-using JwCore;
-using JwShapeCommon;
+﻿using JwShapeCommon;
 using JwwHelper;
-using Microsoft.EntityFrameworkCore.SqlServer.Query.Internal;
-using NPOI.SS.Formula.Functions;
-using System;
-using System.Collections.Generic;
-using System.ComponentModel;
-using System.Data;
-using System.Drawing;
 using System.Drawing.Drawing2D;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
-using System.Windows.Forms;
-using static System.Net.Mime.MediaTypeNames;
 
 namespace RGBJWMain.Controls
 {
@@ -380,15 +366,6 @@ namespace RGBJWMain.Controls
 
         }
 
-        Dictionary<int, RectangleF> colorrectangles=new Dictionary<int, RectangleF>();
-
-        private bool HasMouseDownPoint = false;
-
-        private Point MouseDownPoint;
-        
-        bool isselectcolor = false;
-        int selectedcolorint = -1;
-        
         protected override void OnPaint(PaintEventArgs pe)
         {
             base.OnPaint(pe);

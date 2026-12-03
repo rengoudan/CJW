@@ -4,12 +4,6 @@ using JwServices;
 using JwShapeCommon;
 using RGBControls.Classes;
 using RGBJWMain.Pages;
-using System;
-using System.Collections.Generic;
-using System.Drawing;
-using System.Linq;
-using System.Threading.Tasks;
-using System.Windows.Forms;
 using WLabel = System.Windows.Forms.Label;
 
 namespace RGBControls.Pages

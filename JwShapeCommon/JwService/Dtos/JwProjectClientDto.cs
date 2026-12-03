@@ -1,5 +1,4 @@
-﻿using System;
-
+﻿
 namespace RGB.Jw.JW.Dtos
 {
     public class JwProjectClientDto 

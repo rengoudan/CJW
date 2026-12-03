@@ -2,7 +2,6 @@ using JwCore;
 using JwServices;
 using RGBControls.Classes;
 using RGBControls.Forms;
-using RGBJWMain.Forms;
 
 namespace RGBControls.Pages
 {

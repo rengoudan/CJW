@@ -1,24 +1,12 @@
-﻿using JwShapeCommon;
-using JwSharedConfig.Config;
-using System;
-using System.Collections.Generic;
-using System.ComponentModel;
-using System.Data;
-using System.Drawing;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
-using System.Windows.Forms;
+﻿using JwSharedConfig.Config;
 
 namespace RGBControls.Forms
 {
     public partial class CsvSettings : UserControl
     {
-        Form form;
         public CsvSettings(Form form)
         {
             InitializeComponent();
-            this.form = form;
             var config = AppConfigManager.Current;
             this.Hxnum = config.Csv.Hxnum;
             this.Hxjianju= config.Csv.Hxjianju;

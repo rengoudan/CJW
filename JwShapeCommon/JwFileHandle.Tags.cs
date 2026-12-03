@@ -1,5 +1,4 @@
 using JwCore;
-using JwShapeCommon.Model;
 using JwwHelper;
 
 namespace JwShapeCommon

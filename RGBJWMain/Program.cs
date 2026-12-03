@@ -1,15 +1,9 @@
 using AutoUpdaterDotNET;
 using JwShapeCommon;
-using JwShapeCommon.JwService;
-using JwShapeCommon.JwService.Dtos;
-using JwShapeCommon.JwService.Models;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using RGBControls;
-using System.ComponentModel.Design;
-using System.Diagnostics;
 using System.Reflection;
-using System.Runtime.CompilerServices;
 using System.Text;
 
 namespace RGBJWMain
@@ -129,45 +123,6 @@ namespace RGBJWMain
             
             IConfiguration  configuration = cfgBuilder.Build();
             services.AddSingleton<IConfiguration>(configuration);   
-        }
-
-        private static void CheckDllUpdate()
-        {
-            //AutoUpdater.CheckForUpdateEvent += OnDllUpdateCheck;
-            AutoUpdater.CheckForUpdateEvent += (args) =>
-            {
-
-                // 获取 DLL 的版本号
-                string dllPath = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "RGBControls.dll");
-                Version localDllVersion = Assembly.LoadFrom(dllPath).GetName().Version;
-                Version serverVersion = new Version(args.CurrentVersion);
-
-                if (serverVersion > localDllVersion)
-                {
-                    DialogResult result = MessageBox.Show(
-                        $"新しいバージョンのDLLが見つかりました {serverVersion}，アップデート？\n\n",
-                        "アップデートのヒント", MessageBoxButtons.YesNo);
-                    if (result == DialogResult.Yes)
-                    {
-                        // 手动调用 ZipExtractor.exe
-                        //string zipExtractorPath = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "ZipExtractor.exe");
-                        //Process.Start(zipExtractorPath, $"\"{Application.ExecutablePath}\" \"{args.DownloadURL}\"");
-                        AutoUpdater.DownloadUpdate(args);
-                        Application.Exit();
-                        //Application.Exit();
-                    }
-                    else
-                    {
-                        Application.Run(new MainForm());
-                    }
-                }
-                else
-                {
-                    Application.Run(new MainForm());
-                }
-            };
-
-            AutoUpdater.Start("https://www.rgballwin.com/zupdate.xml");
         }
 
 

@@ -1,8 +1,6 @@
 using System.Text;
 using JwCore;
 using JwServices;
-using JwShapeCommon.ColorInference;
-using RGBControls.Forms;
 using RGBJWMain.Forms;
 
 namespace RGBControls.Classes

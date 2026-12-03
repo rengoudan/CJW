@@ -1,5 +1,3 @@
-using System.Drawing;
-using System.Windows.Forms;
 using WLabel = System.Windows.Forms.Label;
 
 namespace RGBControls.Classes

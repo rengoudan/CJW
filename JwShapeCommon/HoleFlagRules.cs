@@ -1,6 +1,4 @@
 using JwCore;
-using System;
-using System.Collections.Generic;
 
 namespace JwShapeCommon
 {

@@ -55,33 +55,6 @@ namespace RGBControls.Pages
             table1.SelectIndexChanged += (s, e) => OnFloorSelected();
         }
 
-        /// <summary>
-        /// 2026年12月3日 上部の「工事を追加」「アップロード」の帯。設計器の固定位置・固定サイズ（96 DPI 基準）だと
-        /// 表示スケール 150% で文字がボタンからはみ出すため、横並びの自動配置・文字幅に合わせた幅・DPI に合わせた高さにする。
-        /// </summary>
-        private void LayoutTopBar()
-        {
-            float k = DeviceDpi / 96f;
-            int Px(float v) => (int)Math.Round(v * k);
-            var flow = new FlowLayoutPanel
-            {
-                Dock = DockStyle.Fill,
-                WrapContents = false,
-                Padding = new Padding(Px(12), Px(8), Px(12), 0),
-                BackColor = Color.Transparent,
-            };
-            foreach (var b in new[] { button1, button2 })
-            {
-                panel1.Controls.Remove(b);
-                b.AutoSizeMode = TAutoSize.Width;
-                b.Height = Px(36);
-                b.Margin = new Padding(0, 0, Px(12), 0);
-                flow.Controls.Add(b);
-            }
-            panel1.Height = Px(52);
-            panel1.Controls.Add(flow);
-        }
-
         /// <summary>左クリックで選んだ階も、右クリックと同じく「選択中の階」にする。</summary>
         private void OnFloorSelected()
         {

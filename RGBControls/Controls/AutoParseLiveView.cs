@@ -1,5 +1,4 @@
 using System.Diagnostics;
-using System.Drawing;
 using JwShapeCommon.ColorInference;
 using RGBControls.Classes;
 
