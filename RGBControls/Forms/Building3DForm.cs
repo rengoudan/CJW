@@ -115,6 +115,20 @@ namespace RGBControls.Forms
             autoBtn.Click += (s, e) => ResetSelectedOffset();
             left.Controls.Add(autoBtn);
 
+            left.Controls.Add(Caption("構築：梁 1 本ごとの間隔"));
+            var intervalText = new Label { AutoSize = true, Text = "" };
+            var interval = new TrackBar { Minimum = 1, Maximum = 100, Value = 5, TickFrequency = 10, Width = S(250) };
+            void ApplyInterval()
+            {
+                double sec = interval.Value / 10.0;
+                intervalText.Text = $"{sec:0.0} 秒";
+                _view.BuildInterval = sec;
+            }
+            interval.ValueChanged += (s, e) => ApplyInterval();
+            ApplyInterval();
+            left.Controls.Add(interval);
+            left.Controls.Add(intervalText);
+
             var buildBtn = new Button { Text = "查看构建过程", AutoSize = true, Margin = new Padding(0, S(14), 0, 0) };
             buildBtn.Click += (s, e) => { if (_view.IsBuilding) _view.StopBuild(); else _view.PlayBuild(); };
             _view.BuildStateChanged += (s, e) => buildBtn.Text = _view.IsBuilding ? "停止して全部表示" : "查看构建过程";

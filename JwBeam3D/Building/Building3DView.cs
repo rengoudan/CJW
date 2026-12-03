@@ -44,8 +44,11 @@ namespace JwBeam3D.Building
         private Model3DGroup? _fullGroup;          // 完成形（Show で作る）
         private Model3DGroup? _shownGroup;         // 構築途中の表示
         private readonly List<(int Index, Visual3D Label)> _labelAt = new(); // 階名ラベル（完成形の子の何番目から出すか）
-        private int _buildNext, _labelNext;
+        private int _buildNext, _labelNext, _stepNext;
         private string _summary = "";
+        // 構築の 1 手順：梁（穴込み）1 本、または同じ階の柱・連接線・叉線の塊。範囲は完成形の子の添字。
+        private readonly List<(int Start, int End, bool IsBeam)> _steps = new();
+        private double _buildIntervalSec = 0.5;
 
         public Building3DView()
         {
@@ -113,6 +116,7 @@ namespace JwBeam3D.Building
             StopBuildTimer();
             _tips.Clear();
             _labelAt.Clear();
+            _steps.Clear();
             _root.Children.Clear();
             var group = new Model3DGroup();
             double step = opt.FloorHeight + Math.Max(0, opt.Explode);
@@ -137,6 +141,7 @@ namespace JwBeam3D.Building
                 var steelMat = Freeze(MaterialHelper.CreateMaterial(i % 2 == 0 ? SteelA : SteelB));
                 foreach (var b in f.Beams)
                 {
+                    int stepStart = group.Children.Count;
                     var gm = BeamModel(b, o, zt, steelMat);
                     if (gm == null) continue;
                     group.Children.Add(gm);
@@ -156,7 +161,10 @@ namespace JwBeam3D.Building
                             _tips[hm] = tip;
                         }
                     }
+                    _steps.Add((stepStart, group.Children.Count, true));
                 }
+
+                int restStart = group.Children.Count;
 
                 // 2026年11月27日 連接線：始点・終点ともこの階の梁の左面（下フランジ下面）の高さ。棒が下フランジに接するよう半径分下げる
                 if (opt.ShowLinks && f.Links.Count > 0)
@@ -241,6 +249,7 @@ namespace JwBeam3D.Building
                         _tips[gm] = $"{up.Name}　叉線（下の階 {f.Name} に対応する柱がありません）";
                     }
                 }
+                if (group.Children.Count > restStart) _steps.Add((restStart, group.Children.Count, false));
             }
 
             _fullGroup = group;
@@ -281,9 +290,20 @@ namespace JwBeam3D.Building
         /// <summary>構築過程の開始・終了時に発火する（ボタン表示の更新用）。</summary>
         public event EventHandler? BuildStateChanged;
 
+        /// <summary>構築過程で、梁 1 本を置いてから次の梁を置くまでの間隔（秒）。再生中に変えると次の間隔から反映。</summary>
+        public double BuildInterval
+        {
+            get => _buildIntervalSec;
+            set
+            {
+                _buildIntervalSec = Math.Clamp(value, 0.1, 10);
+                if (_buildTimer.IsEnabled) _buildTimer.Interval = TimeSpan.FromSeconds(_buildIntervalSec);
+            }
+        }
+
         /// <summary>
-        /// 構築過程：空の状態から、部材（梁・穴・連接線・柱）を下の階から順に 1 本ずつ組み上げる。
-        /// 部材が多いほど 1 回で進める本数を増やし、全体で約 14 秒になるようにする。
+        /// 構築過程：空の状態から、梁（穴込み）を下の階から 1 本ずつ置く。梁 1 本ごとに設定の秒数だけ待つ。
+        /// 同じ階の柱・連接線は、その階の最後の梁の直後にまとめて出る（待たない）。
         /// </summary>
         public void PlayBuild()
         {
@@ -297,7 +317,9 @@ namespace JwBeam3D.Building
             _root.Content = _shownGroup;
             _buildNext = 0;
             _labelNext = 0;
-            _info.Text = $"構築中　0 / {_fullGroup.Children.Count}";
+            _stepNext = 0;
+            _buildTimer.Interval = TimeSpan.FromSeconds(_buildIntervalSec);
+            _info.Text = $"構築中　梁 0 / {_steps.Count(s => s.IsBeam)}";
             _buildTimer.Start();
             BuildStateChanged?.Invoke(this, EventArgs.Empty);
         }
@@ -309,14 +331,19 @@ namespace JwBeam3D.Building
         {
             if (_fullGroup == null || _shownGroup == null) { FinishBuild(); return; }
             var items = _fullGroup.Children;
-            int total = items.Count;
-            int perTick = Math.Max(1, total / 350); // 40 ms × 350 回 ≒ 14 秒
-            for (int k = 0; k < perTick && _buildNext < total; k++)
-                _shownGroup.Children.Add(items[_buildNext++]);
-            while (_labelNext < _labelAt.Count && _labelAt[_labelNext].Index <= _buildNext)
-                _root.Children.Add(_labelAt[_labelNext++].Label);
-            _info.Text = $"構築中　{_buildNext} / {total}";
-            if (_buildNext >= total) FinishBuild();
+            // 1 回の tick で、梁 1 本（と、その後ろに続く同じ階の柱などの塊）を置く
+            bool beamDone = false;
+            while (_stepNext < _steps.Count && !(beamDone && _steps[_stepNext].IsBeam))
+            {
+                var s = _steps[_stepNext++];
+                for (int k = s.Start; k < s.End; k++) _shownGroup.Children.Add(items[k]);
+                _buildNext = s.End;
+                while (_labelNext < _labelAt.Count && _labelAt[_labelNext].Index <= _buildNext)
+                    _root.Children.Add(_labelAt[_labelNext++].Label);
+                if (s.IsBeam) beamDone = true;
+            }
+            if (_stepNext >= _steps.Count) { FinishBuild(); return; }
+            _info.Text = $"構築中　梁 {_steps.Take(_stepNext).Count(s => s.IsBeam)} / {_steps.Count(s => s.IsBeam)}　（間隔 {_buildIntervalSec:0.0} 秒）";
         }
 
         private void FinishBuild()

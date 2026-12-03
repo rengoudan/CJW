@@ -29,6 +29,9 @@ namespace JwBeam3D.Building
         /// <summary>構築過程を止めて、完成形をすべて表示する。</summary>
         public void StopBuild() => _view.StopBuild();
 
+        /// <summary>梁 1 本ごとの構築間隔（秒）。</summary>
+        public double BuildInterval { get => _view.BuildInterval; set => _view.BuildInterval = value; }
+
         /// <summary>表示する。最初の 1 回だけ視点を全体が見える位置にする。</summary>
         public void ShowBuilding(IReadOnlyList<BuildingFloor> floors, IReadOnlyList<FloorOffset> offsets, BuildingViewOptions options)
         {
