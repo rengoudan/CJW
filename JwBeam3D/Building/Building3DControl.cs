@@ -14,7 +14,23 @@ namespace JwBeam3D.Building
         public Building3DControl()
         {
             Controls.Add(new ElementHost { Dock = DockStyle.Fill, Child = _view });
+            _view.BuildStateChanged += (s, e) => BuildStateChanged?.Invoke(this, e);
         }
+
+        /// <summary>構築過程が再生中か。</summary>
+        public bool IsBuilding => _view.IsBuilding;
+
+        /// <summary>構築過程の開始・終了（ボタン表示の更新用）。</summary>
+        public event EventHandler? BuildStateChanged;
+
+        /// <summary>構築過程を最初から再生する（空の状態から部材を 1 本ずつ組み上げる）。</summary>
+        public void PlayBuild() => _view.PlayBuild();
+
+        /// <summary>構築過程を止めて、完成形をすべて表示する。</summary>
+        public void StopBuild() => _view.StopBuild();
+
+        /// <summary>梁 1 本ごとの構築間隔（秒）。</summary>
+        public double BuildInterval { get => _view.BuildInterval; set => _view.BuildInterval = value; }
 
         /// <summary>表示する。最初の 1 回だけ視点を全体が見える位置にする。</summary>
         public void ShowBuilding(IReadOnlyList<BuildingFloor> floors, IReadOnlyList<FloorOffset> offsets, BuildingViewOptions options)
