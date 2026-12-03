@@ -10,7 +10,15 @@
     <GenerateDocumentationFile>False</GenerateDocumentationFile>
     <ApplicationManifest>app.manifest</ApplicationManifest>
   </PropertyGroup>
-
+  <PropertyGroup>
+    <VcRedistDir>C:\Program Files\Microsoft Visual Studio\2022\Community\VC\Redist\MSVC\14.44.35112\x64\</VcRedistDir>
+  </PropertyGroup>
+  <Target Name="CopyVcRuntime" AfterTargets="Publish">
+    <ItemGroup>
+      <VcRt Include="$(VcRedistDir)Microsoft.VC143.CRT\vcruntime140.dll;&#xD;&#xA;                   $(VcRedistDir)Microsoft.VC143.CRT\vcruntime140_1.dll;&#xD;&#xA;                   $(VcRedistDir)Microsoft.VC143.CRT\msvcp140.dll;&#xD;&#xA;                   $(VcRedistDir)Microsoft.VC143.MFC\mfc140u.dll" />
+    </ItemGroup>
+    <Copy SourceFiles="@(VcRt)" DestinationFolder="$(PublishDir)" />
+  </Target>
   <ItemGroup>
   </ItemGroup>
 
@@ -71,7 +79,10 @@
 
   <ItemGroup>
     <None Update="jwdata.db">
-      <CopyToOutputDirectory>Never</CopyToOutputDirectory>
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </None>
+    <None Update="lianjietemplate.xlsx">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </None>
     <None Update="Properties\Settings.settings">
       <Generator>SettingsSingleFileGenerator</Generator>
@@ -84,6 +95,9 @@
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </None>
     <None Update="template150.jww">
+      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
+    </None>
+    <None Update="template200.jww">
       <CopyToOutputDirectory>Always</CopyToOutputDirectory>
     </None>
   </ItemGroup>

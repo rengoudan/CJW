@@ -32,6 +32,8 @@ Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "JwLogging", "JwLogging\JwLo
 EndProject
 Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "JwBeam3D", "JwBeam3D\JwBeam3D.csproj", "{5B0D6C2A-8E3F-4F7B-9C1D-3A2E4B6F8D10}"
 EndProject
+Project("{54435603-DBB4-11D2-8724-00A0C9A8B90C}") = "SetupAll", "SetupAll\SetupAll.vdproj", "{4B2EED92-3E3B-0879-D00E-DC58C1B0EF93}"
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU
@@ -198,6 +200,12 @@ Global
 		{5B0D6C2A-8E3F-4F7B-9C1D-3A2E4B6F8D10}.Release|x64.Build.0 = Release|Any CPU
 		{5B0D6C2A-8E3F-4F7B-9C1D-3A2E4B6F8D10}.Release|x86.ActiveCfg = Release|Any CPU
 		{5B0D6C2A-8E3F-4F7B-9C1D-3A2E4B6F8D10}.Release|x86.Build.0 = Release|Any CPU
+		{4B2EED92-3E3B-0879-D00E-DC58C1B0EF93}.Debug|Any CPU.ActiveCfg = Debug
+		{4B2EED92-3E3B-0879-D00E-DC58C1B0EF93}.Debug|x64.ActiveCfg = Debug
+		{4B2EED92-3E3B-0879-D00E-DC58C1B0EF93}.Debug|x86.ActiveCfg = Debug
+		{4B2EED92-3E3B-0879-D00E-DC58C1B0EF93}.Release|Any CPU.ActiveCfg = Release
+		{4B2EED92-3E3B-0879-D00E-DC58C1B0EF93}.Release|x64.ActiveCfg = Release
+		{4B2EED92-3E3B-0879-D00E-DC58C1B0EF93}.Release|x86.ActiveCfg = Release
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE
