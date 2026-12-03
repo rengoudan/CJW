@@ -47,6 +47,7 @@ namespace RGBJWMain.Forms
             ("下階柱記号", ColorRoles.DownPillar, uidownpillarcolor, null),
             ("ブレース", ColorRoles.Lianjie, uiComboBox4, null),
             ("梁符号の文字", ColorRoles.PillarText, uiCbTextColor, null),
+            (AutoParseSettings.AddedHoleSetting, ColorRoles.AddedHole, uiComboBox8, null), // 2026年12月4日 追加の穴（顧客設定には保存しない）
         };
 
         private async Task AutoInferColorsAsync()

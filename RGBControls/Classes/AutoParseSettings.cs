@@ -53,7 +53,12 @@ namespace RGBControls.Classes
             ("継手記号", "継手", ColorRoles.Cutting, true),
             ("下階柱記号", "下階柱", ColorRoles.DownPillar, false),
             ("ブレース", "ブレース", ColorRoles.Lianjie, false),
+            // 2026年12月4日 追加の穴（下階柱と同じ × の形。梁中心線上の × の色の組で区別する）。顧客設定には保存しない
+            (AddedHoleSetting, AddedHoleSetting, ColorRoles.AddedHole, false),
         };
+
+        /// <summary>解析設定画面で追加の穴の色を置くコンボの名前（CustomerDesignSetting.InferableSettings と同じ）。</summary>
+        public const string AddedHoleSetting = "追加の穴";
 
         private static (int Color, PillarDrawingMethod? Method) SavedValue(JwCustDesignConstData? c, string role) => role switch
         {
@@ -61,6 +66,7 @@ namespace RGBControls.Classes
             ColorRoles.Pillar => (c?.BeamPillarParseColor ?? -1, c?.PillarDrawingMethod ?? default),
             ColorRoles.Cutting => (c?.BeamSplitParseColor ?? -1, c?.SplitDrawingMethod ?? default),
             ColorRoles.DownPillar => (c?.DownPillarColorNumber ?? -1, null),
+            ColorRoles.AddedHole => (-1, null),
             _ => (c?.LianjieColorNumber ?? -1, null),
         };
 
@@ -105,7 +111,9 @@ namespace RGBControls.Classes
                 var (color, method) = chosen.ValueOf(role);
                 if (!hasMethod) method = null;
                 var inf = inference?[role];
-                Source src = saved != null && savedColor == color && (!hasMethod || savedMethod == method) ? Source.Saved
+                // 追加の穴は顧客設定に保存しないので、顧客設定との比較・「未設定 → 使用」の表示の対象にしない
+                bool hasSaved = saved != null && role != ColorRoles.AddedHole;
+                Source src = hasSaved && savedColor == color && (!hasMethod || savedMethod == method) ? Source.Saved
                            : color < 0 ? Source.NotFound
                            : SameAsInferred(inf, color, method) || trials == null ? Source.Inferred
                            : Source.Trial;
@@ -113,7 +121,7 @@ namespace RGBControls.Classes
                 var adopted = trials?.ResultsOf(role).Where(r => r.IsAdoptedIn(chosen))
                                     .OrderByDescending(r => r.Settings == chosen).ThenByDescending(r => r.Valid).FirstOrDefault();
                 rows.Add(new Row(setting, shortName, role, color, method, src, inf,
-                                 savedColor, hasMethod && saved != null ? savedMethod : null, IsMissing(inference, color), adopted, saved != null,
+                                 savedColor, hasMethod && saved != null ? savedMethod : null, IsMissing(inference, color), adopted, hasSaved,
                                  role == ColorRoles.Lianjie ? chosen.LianjieMethod : null,
                                  role == ColorRoles.Lianjie && saved != null ? saved.LianjieParsingMethod : null));
             }

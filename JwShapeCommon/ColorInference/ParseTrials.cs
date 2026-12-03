@@ -1,7 +1,6 @@
 using System.Diagnostics;
 using JwCore;
 using JwShapeCommon.Jwbase;
-using JwShapeCommon.Model;
 
 namespace JwShapeCommon.ColorInference;
 
@@ -10,8 +9,12 @@ namespace JwShapeCommon.ColorInference;
 /// 2026年11月29日 LianjieMethod（連結の解析方式）を追加：連結の端点を梁端部に描く図面と通り芯交点に描く図面があり、
 /// 同じ顧客でも図面によって違う（客户 E の 2伏図 は梁端部、図面データ\2階梁伏図 は通り芯交点。違う方式では連結 0 件）。
 /// </summary>
+/// <summary>
+/// 2026年12月4日 AddedHole（追加の穴の色。-1 ＝ なし）を追加：下階柱と同じ × の形で、梁中心線上の × の色の組で区別する（JwwColorInference.CenterCrossGroups）。
+/// 試行では切り替えず（TrialRoles に含めない）、開始設定の値を最後まで引き継ぐ。
+/// </summary>
 public sealed record TrialSettings(int Beam, int Pillar, PillarDrawingMethod PillarMethod, int Cutting, PillarDrawingMethod CuttingMethod,
-                                   int DownPillar, int Lianjie, LianjieParsingMethod LianjieMethod = LianjieParsingMethod.OnBeam)
+                                   int DownPillar, int Lianjie, LianjieParsingMethod LianjieMethod = LianjieParsingMethod.OnBeam, int AddedHole = -1)
 {
     public static string LianjieMethodName(LianjieParsingMethod m) => m == LianjieParsingMethod.CenterPoint ? "通り芯交点" : "梁端部";
 
@@ -23,6 +26,7 @@ public sealed record TrialSettings(int Beam, int Pillar, PillarDrawingMethod Pil
         ColorRoles.DownPillar => this with { DownPillar = color },
         ColorRoles.Lianjie => this with { Lianjie = color },
         ColorRoles.Beam => this with { Beam = color },
+        ColorRoles.AddedHole => this with { AddedHole = color },
         _ => this,
     };
 
@@ -32,6 +36,7 @@ public sealed record TrialSettings(int Beam, int Pillar, PillarDrawingMethod Pil
         ColorRoles.Cutting => (Cutting, CuttingMethod),
         ColorRoles.DownPillar => (DownPillar, null),
         ColorRoles.Lianjie => (Lianjie, null),
+        ColorRoles.AddedHole => (AddedHole, null),
         _ => (Beam, null),
     };
 }
@@ -168,6 +173,8 @@ public sealed class ParseTrials
     {
         if (inference == null) return saved ?? baseline;
         var s = saved ?? baseline;
+        // 2026年12月4日 追加の穴は図面の推定（梁中心線上の × の 2 組）に従う。顧客設定には保存していないので推定をそのまま使う
+        if (inference[ColorRoles.AddedHole] is { Color: >= 0 } added) s = s with { AddedHole = added.Color };
         foreach (var role in TrialRoles)
         {
             var top = inference[role];
@@ -180,6 +187,13 @@ public sealed class ParseTrials
                 continue;
             }
             if (!hasTop) continue;
+            // 顧客設定の下階柱が、図面では追加の穴の色（同じ × の形）なら、図面の下階柱に差し替える
+            if (role == ColorRoles.DownPillar && sc >= 0 && sc == s.AddedHole)
+            {
+                s = s.With(role, topValue.Item1, topValue.Item2);
+                notes?.Add($"{role}：{savedLabel} lc{sc} はこの図面では追加の穴の色のため、推定 {Name(topValue.Item1, topValue.Item2)}（{top!.Evidence}）を使用");
+                continue;
+            }
             if (sc >= 0)
             {
                 if (inference.SupportOf(role, sc) >= MinSupport(role)) continue;
@@ -443,6 +457,8 @@ public sealed class ParseTrials
                 foreach (var m in new[] { PillarDrawingMethod.Line, PillarDrawingMethod.Shape })
                     Add(color, m, "別の描き方");
         }
+        // 2026年12月4日 下階柱の候補から追加の穴の色を外す（同じ × の形なので、件数の多い方の色で誤って試さない）
+        if (role == ColorRoles.DownPillar && start.AddedHole >= 0) list.RemoveAll(x => x.Color == start.AddedHole);
         return list.Select(x => (x.Color, x.Method, string.Join("・", x.Sources), x.Evidence)).ToList();
     }
 
@@ -542,6 +558,22 @@ public sealed class ParseTrials
         JwFileConsts.BRParseColore = s.DownPillar;
         JwFileConsts.LianjieParseColor = Col(s.Lianjie);
         JwFileConsts.LianjieParsingMethod = s.LianjieMethod;
+        if (s.AddedHole >= 0) ApplyAddedHole(s.AddedHole); // -1（推定なし）は今の設定のまま（ApplyAddedHole は利用者が明示したときに呼ぶ）
+    }
+
+    /// <summary>
+    /// 2026年12月4日 追加の穴の色を JwFileConsts に反映する。-1 ＝ なし：画面のコンボに「なし」が無いため、
+    /// 色番号が一致しない色（-1）を入れて、追加の穴の図形を 1 つも拾わないようにする。
+    /// </summary>
+    public static void ApplyAddedHole(int color)
+    {
+        if (color < 0)
+        {
+            JwFileConsts.EWaiKongColor = new JwColor { JwColorName = "なし", ColorNumber = -1 };
+            return;
+        }
+        JwFileConsts.EWaiKongColor = JwFileConsts.GetJwColors().FirstOrDefault(x => x.ColorNumber == color)
+                                     ?? new JwColor { JwColorName = $"lc{color}", ColorNumber = color };
     }
 
     /// <summary>今の JwFileConsts の値（解析設定画面で確定した直後に呼ぶ）。</summary>
@@ -550,7 +582,8 @@ public sealed class ParseTrials
         JwFileConsts.BeamPillarParseColor?.ColorNumber ?? -1, JwFileConsts.PillarDrawingMethod,
         JwFileConsts.BeamSplitParseColor?.ColorNumber ?? -1, JwFileConsts.SpliteDrawingMethod,
         JwFileConsts.BRParseColore,
-        JwFileConsts.LianjieParseColor?.ColorNumber ?? -1, JwFileConsts.LianjieParsingMethod);
+        JwFileConsts.LianjieParseColor?.ColorNumber ?? -1, JwFileConsts.LianjieParsingMethod,
+        JwFileConsts.EWaiKongColor?.ColorNumber ?? -1);
 
     public static string Name(int color, PillarDrawingMethod? method) =>
         (color < 0 ? "未設定" : $"lc{color}") + (method is { } m ? "/" + (m == PillarDrawingMethod.Line ? "線" : "ソリッド") : "");

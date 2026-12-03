@@ -1,5 +1,6 @@
 using JwCore;
 using JwServices;
+using JwShapeCommon;
 using JwShapeCommon.ColorInference;
 using RGBControls.Classes;
 
@@ -256,6 +257,10 @@ namespace RGBJWMain.Forms
             };
             if (setting.ShowDialog(this) != DialogResult.OK || setting.PendingSettings == null) return false;
             _pendingSettings = setting.PendingSettings;
+            // 2026年12月4日 下階柱・追加の穴は「なし（-1）」を画面のコンボで表せないため、採用値をここで直接反映する
+            // （画面の確定は既定の色を入れるので、なしの組が既定の色の図形として解析されないように）
+            if (changes.FirstOrDefault(c => c.Setting == "下階柱記号") is { } dp) JwFileConsts.BRParseColore = dp.Color;
+            if (changes.FirstOrDefault(c => c.Setting == AutoParseSettings.AddedHoleSetting) is { } ah) ParseTrials.ApplyAddedHole(ah.Color);
             return true;
         }
 
@@ -301,6 +306,40 @@ namespace RGBJWMain.Forms
             await ParseAsync();
         }
 
+        /// <summary>
+        /// 2026年12月4日「×の色の割当」：梁の中心線上の × の色（組）を一覧し、組ごとに下階柱／追加の穴／使わないを選び直して解析し直す。
+        /// 選び直した組の値だけを差し替え、他の項目は採用済みの設定のまま。
+        /// </summary>
+        private async Task ShowCrossGroupsAsync()
+        {
+            if (_inference == null || _parsing) return;
+            var cur = _trials?.Chosen ?? ParseTrials.FromConsts();
+            var groups = _inference.CenterCrossGroups.Select(g => (g.Color, g.Count)).ToList();
+            // 今の設定の色が組に無いとき（顧客設定から来た色など）も一覧に出して、外せるようにする
+            foreach (var c in new[] { cur.DownPillar, cur.AddedHole })
+                if (c >= 0 && groups.All(g => g.Color != c)) groups.Add((c, 0));
+            TrialSettings next;
+            using (var form = new RGBControls.Forms.CrossGroupRoleForm(groups, cur.DownPillar, cur.AddedHole, Path.GetFileName(_path)))
+            {
+                if (form.ShowDialog(this) != DialogResult.OK) return;
+                next = cur with { DownPillar = form.DownPillar, AddedHole = form.AddedHole };
+            }
+            if (next == cur) return;
+            if (!ApplySettingsHidden(AutoParseSettings.ToChanges(next), _floorBox?.Text ?? jwProjectPathModel!.FloorName, next.LianjieMethod))
+                return;
+            if (_trials != null)
+            {
+                _trials.Chosen = next;
+                _usedSettings = AutoParseSettings.FromTrials(AutoImport?.SavedSettings, _inference, _trials);
+            }
+            else _usedSettings = AutoParseSettings.FromManual(_pendingSettings!, _inference);
+            ShowSettingsStrip();
+            JwLogging.AppLog.Info("自動解析：×の色の割当を変更 下階柱 lc{Down} 追加の穴 lc{Added} {File}", next.DownPillar, next.AddedHole, Path.GetFileName(_path));
+            ResetForReparse();
+            uiTextBox1.AppendText(Environment.NewLine + $"──────── 再解析（×の色の割当：下階柱 {RGBControls.Forms.ColorPreviewForm.ColorName(next.DownPillar)}・追加の穴 {RGBControls.Forms.ColorPreviewForm.ColorName(next.AddedHole)}）────────" + Environment.NewLine);
+            await ParseAsync();
+        }
+
         private void ShowSettingsStrip()
         {
             if (_usedSettings == null) return;
@@ -315,6 +354,13 @@ namespace RGBJWMain.Forms
                     _trialsButton.Click += async (s, e) => await ShowTrialsAsync();
                     _autoTip.SetToolTip(_trialsButton, "候補の設定ごとの解析結果を見比べ、別の候補で解析し直せます");
                     _settingsStrip.Controls.Add(_trialsButton);
+                }
+                if (_inference is { CenterCrossGroups.Count: > 0 })
+                {
+                    var crossButton = new Button { Text = "×の色の割当", Dock = DockStyle.Right, AutoSize = true, Padding = new Padding(8, 0, 8, 0), FlatStyle = FlatStyle.System };
+                    crossButton.Click += async (s, e) => await ShowCrossGroupsAsync();
+                    _autoTip.SetToolTip(crossButton, "梁の中心線上の × の色を一覧し、下階柱・追加の穴のどちらかを選び直して解析し直せます");
+                    _settingsStrip.Controls.Add(crossButton);
                 }
                 panel1.Controls.Add(_settingsStrip);
                 panel1.Controls.SetChildIndex(_settingsStrip, 1); // ツールバー（panel2）の下、キャンバスの上
