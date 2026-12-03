@@ -115,7 +115,12 @@ namespace RGBControls.Forms
             autoBtn.Click += (s, e) => ResetSelectedOffset();
             left.Controls.Add(autoBtn);
 
-            var viewBtn = new Button { Text = "視点を戻す", AutoSize = true, Margin = new Padding(0, S(14), 0, 0) };
+            var buildBtn = new Button { Text = "查看构建过程", AutoSize = true, Margin = new Padding(0, S(14), 0, 0) };
+            buildBtn.Click += (s, e) => { if (_view.IsBuilding) _view.StopBuild(); else _view.PlayBuild(); };
+            _view.BuildStateChanged += (s, e) => buildBtn.Text = _view.IsBuilding ? "停止して全部表示" : "查看构建过程";
+            left.Controls.Add(buildBtn);
+
+            var viewBtn = new Button { Text = "視点を戻す", AutoSize = true, Margin = new Padding(0, S(6), 0, 0) };
             viewBtn.Click += (s, e) => _view.ResetCamera();
             left.Controls.Add(viewBtn);
 

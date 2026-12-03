@@ -39,9 +39,18 @@ namespace JwBeam3D.Building
         private readonly Dictionary<GeometryModel3D, string> _tips = new();
         private bool _hasContent;
 
+        // 2026年12月3日 構築過程：完成形の部材を下の階から 1 本ずつ組み上げて見せる（表示のみ）
+        private readonly System.Windows.Threading.DispatcherTimer _buildTimer = new() { Interval = TimeSpan.FromMilliseconds(40) };
+        private Model3DGroup? _fullGroup;          // 完成形（Show で作る）
+        private Model3DGroup? _shownGroup;         // 構築途中の表示
+        private readonly List<(int Index, Visual3D Label)> _labelAt = new(); // 階名ラベル（完成形の子の何番目から出すか）
+        private int _buildNext, _labelNext;
+        private string _summary = "";
+
         public Building3DView()
         {
             Background = Brushes.White;
+            _buildTimer.Tick += OnBuildTick;
             _viewport = new HelixViewport3D
             {
                 ShowViewCube = true,
@@ -85,6 +94,9 @@ namespace JwBeam3D.Building
 
         public void ShowMessage(string message)
         {
+            StopBuildTimer();
+            _fullGroup = null;
+            _labelAt.Clear();
             _root.Content = null;
             _root.Children.Clear();
             _tips.Clear();
@@ -98,7 +110,9 @@ namespace JwBeam3D.Building
         /// <param name="resetCamera">視点を初期位置に戻すか（階高などの変更では視点を保つ）。</param>
         public void Show(IReadOnlyList<BuildingFloor> floors, IReadOnlyList<FloorOffset> offsets, BuildingViewOptions opt, bool resetCamera)
         {
+            StopBuildTimer();
             _tips.Clear();
+            _labelAt.Clear();
             _root.Children.Clear();
             var group = new Model3DGroup();
             double step = opt.FloorHeight + Math.Max(0, opt.Explode);
@@ -109,7 +123,6 @@ namespace JwBeam3D.Building
             var holeBadMat = Freeze(MaterialHelper.CreateMaterial(HoleProblemColor));
             var linkMat = Freeze(MaterialHelper.CreateMaterial(LinkColor));
             int linkTotal = 0;
-            var labels = new List<Visual3D>();
 
             for (int i = 0; i < floors.Count; i++)
             {
@@ -118,6 +131,7 @@ namespace JwBeam3D.Building
                 bool visible = opt.VisibleFloors == null || opt.VisibleFloors.Contains(f.Id);
                 if (!visible) continue;
                 double zt = Ztop(i);
+                int floorStart = group.Children.Count;
 
                 // 梁
                 var steelMat = Freeze(MaterialHelper.CreateMaterial(i % 2 == 0 ? SteelA : SteelB));
@@ -169,7 +183,7 @@ namespace JwBeam3D.Building
 
                 var bb = FloorAligner.Bbox(f);
                 if (bb != null)
-                    labels.Add(Label(f.Name, new Point3D(bb.Value.MinX + o.Dx - 600, bb.Value.MinY + o.Dy - 600, zt), Color.FromRgb(0x21, 0x21, 0x21)));
+                    _labelAt.Add((floorStart, Label(f.Name, new Point3D(bb.Value.MinX + o.Dx - 600, bb.Value.MinY + o.Dy - 600, zt), Color.FromRgb(0x21, 0x21, 0x21))));
 
                 // 柱（この階の梁天端 → 上の階の梁の左面）
                 BuildingFloor? up = i + 1 < floors.Count ? floors[i + 1] : null;
@@ -229,8 +243,9 @@ namespace JwBeam3D.Building
                 }
             }
 
+            _fullGroup = group;
             _root.Content = group;
-            foreach (var l in labels) _root.Children.Add(l);
+            foreach (var l in _labelAt) _root.Children.Add(l.Label);
             _hasContent = group.Children.Count > 0;
 
             var sb = new StringBuilder();
@@ -240,7 +255,8 @@ namespace JwBeam3D.Building
             if (pillarMiss > 0) sb.AppendLine($"⚠ 上の階の叉線と一致しない柱 {pillarMiss} 本（橙）");
             if (markMiss > 0) sb.AppendLine($"⚠ 下の階に柱が無い叉線 {markMiss} 箇所（赤）");
             sb.Append("操作：左ドラッグ＝回転　右ドラッグ＝移動　ホイール＝拡大縮小");
-            _info.Text = sb.ToString();
+            _summary = sb.ToString();
+            _info.Text = _summary;
 
             if (resetCamera) ResetCamera();
         }
@@ -257,6 +273,68 @@ namespace JwBeam3D.Building
                 FieldOfView = 45,
             };
             _viewport.ZoomExtents(0);
+        }
+
+        /// <summary>構築過程を再生中か。</summary>
+        public bool IsBuilding => _buildTimer.IsEnabled;
+
+        /// <summary>構築過程の開始・終了時に発火する（ボタン表示の更新用）。</summary>
+        public event EventHandler? BuildStateChanged;
+
+        /// <summary>
+        /// 構築過程：空の状態から、部材（梁・穴・連接線・柱）を下の階から順に 1 本ずつ組み上げる。
+        /// 部材が多いほど 1 回で進める本数を増やし、全体で約 14 秒になるようにする。
+        /// </summary>
+        public void PlayBuild()
+        {
+            if (_fullGroup == null || _fullGroup.Children.Count == 0) return;
+            StopBuildTimer();
+            // 視点は完成形が全部入る位置に決めてから、空の状態で始める
+            _root.Children.Clear();
+            _root.Content = _fullGroup;
+            ResetCamera();
+            _shownGroup = new Model3DGroup();
+            _root.Content = _shownGroup;
+            _buildNext = 0;
+            _labelNext = 0;
+            _info.Text = $"構築中　0 / {_fullGroup.Children.Count}";
+            _buildTimer.Start();
+            BuildStateChanged?.Invoke(this, EventArgs.Empty);
+        }
+
+        /// <summary>構築過程を止めて、完成形をすべて表示する。</summary>
+        public void StopBuild() => FinishBuild();
+
+        private void OnBuildTick(object? sender, EventArgs e)
+        {
+            if (_fullGroup == null || _shownGroup == null) { FinishBuild(); return; }
+            var items = _fullGroup.Children;
+            int total = items.Count;
+            int perTick = Math.Max(1, total / 350); // 40 ms × 350 回 ≒ 14 秒
+            for (int k = 0; k < perTick && _buildNext < total; k++)
+                _shownGroup.Children.Add(items[_buildNext++]);
+            while (_labelNext < _labelAt.Count && _labelAt[_labelNext].Index <= _buildNext)
+                _root.Children.Add(_labelAt[_labelNext++].Label);
+            _info.Text = $"構築中　{_buildNext} / {total}";
+            if (_buildNext >= total) FinishBuild();
+        }
+
+        private void FinishBuild()
+        {
+            StopBuildTimer();
+            _shownGroup = null;
+            if (_fullGroup == null) return;
+            _root.Children.Clear();
+            _root.Content = _fullGroup;
+            foreach (var l in _labelAt) _root.Children.Add(l.Label);
+            _info.Text = _summary;
+        }
+
+        private void StopBuildTimer()
+        {
+            if (!_buildTimer.IsEnabled) return;
+            _buildTimer.Stop();
+            BuildStateChanged?.Invoke(this, EventArgs.Empty);
         }
 
         /// <summary>H 形鋼（ウェブ鉛直、上フランジ上面＝zTop）。</summary>
