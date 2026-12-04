@@ -12,7 +12,9 @@ namespace RGBControls.Pages
     {
         /// <summary>
         /// 階の画面（梁・柱・連結の一覧と図）を開く。needCheck なら要確認の梁だけを表示し、最初の 1 本を図上で強調する。
-        /// 原来的双击处理：先加载楼层的梁和孔，再用 Sub + ShowSubForm 最大化显示（不变）。
+        /// 原来的双击处理：先加载楼层的梁和孔，再用 Sub + ShowSubForm 最大化显示。
+        /// 2026年12月4日 模态（ShowDialog）→ 普通窗口（Show）：可同时打开多个楼层、并继续操作主画面。
+        /// 非模态窗口关闭时由 WinForms 自动 Dispose，因此不再用 using。
         /// </summary>
         private async Task OpenFloorViewAsync(JwProjectSubData sub, bool needCheck)
         {
@@ -21,8 +23,8 @@ namespace RGBControls.Pages
                 await JwProjectMainService.LoadBeamCollectionAsync(bd);
 
             var view = new Sub(sub) { StartWithNeedCheck = needCheck };
-            using var form = new ShowSubForm(sub, view) { WindowState = FormWindowState.Maximized };
-            form.ShowDialog();
+            var form = new ShowSubForm(sub, view) { WindowState = FormWindowState.Maximized };
+            form.Show();
         }
 
         /// <summary>状態列の「要確認」をクリック → その階の要確認の梁を表示。</summary>

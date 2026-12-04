@@ -33,6 +33,12 @@ namespace RGBControls.Forms
             _sub = sub;
             GlobalEvent.GetGlobalEvent().WarningEvent += GlobalEvent_WarningEvent;
             GlobalEvent.GetGlobalEvent().DeleteSelectedSquareEvent += DeleteSelectedSquare;
+            // 非模态显示后可能同时开多个窗口：关闭时解除全局事件，避免已关闭的窗口继续响应（泄漏・重复删除）
+            FormClosed += (_, _) =>
+            {
+                GlobalEvent.GetGlobalEvent().WarningEvent -= GlobalEvent_WarningEvent;
+                GlobalEvent.GetGlobalEvent().DeleteSelectedSquareEvent -= DeleteSelectedSquare;
+            };
         }
 
         private void ShowSubForm_Load(object sender, EventArgs e)
@@ -68,6 +74,8 @@ namespace RGBControls.Forms
         private async void DeleteSelectedSquare(object? sender, ControlSelectedSquareArgs e)
         {
             //throw new NotImplementedException();
+            // 多个楼层窗口同时打开时，只处理本窗口楼层的删除
+            if (_subdata != null && !string.IsNullOrEmpty(e.SubId) && e.SubId != _subdata.Id) return;
             if (!string.IsNullOrEmpty(e.Id))
             {
                 var z = await JwProjectMainService.DeleteSquare(e.Id, e.SubId, e.DrawShapeType);
