@@ -33,6 +33,7 @@ namespace RGBJWMain.Forms
             strip.Controls.Add(_radio3D);
             panel6.Controls.Add(strip);
             strip.SendToBack(); // Dock=Top を先に確定させ、残りを図に使う
+            InitAddHole(strip); // 2026年12月4日 穴追加（NewJwBeamForm.AddHole.cs）
 
             uiTextBox1.TextChanged += (s, e) => { if (_radio3D.Checked) _beam3D?.ShowCsv(uiTextBox1.Text); };
         }

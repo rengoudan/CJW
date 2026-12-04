@@ -1,3 +1,4 @@
+using JwCore;
 using Microsoft.EntityFrameworkCore;
 
 namespace JwServices
@@ -60,6 +61,16 @@ namespace JwServices
                          .GroupBy(h => h.JwBeamDataId).Select(g => new { g.Key, Count = g.Count() }).ToList())
                 if (result.ContainsKey(g.Key)) result[g.Key] = g.Count;
             return result;
+        }
+
+        /// <summary>2026年12月4日 梁画面で手動追加した穴（HoleCreateFrom.Manual）を持つ保存済みの梁の Id。</summary>
+        public HashSet<string> GetBeamIdsWithManualHoles(IEnumerable<string> beamIds)
+        {
+            var ids = beamIds.Where(i => !string.IsNullOrEmpty(i)).Distinct().ToList();
+            return context.JwHoleDatas.AsNoTracking()
+                .Where(h => ids.Contains(h.JwBeamDataId) && h.FirstCreateFrom == HoleCreateFrom.Manual)
+                .Select(h => h.JwBeamDataId).Distinct().ToList()
+                .ToHashSet();
         }
 
         /// <summary>CSV 導出に成功したときに呼ぶ。更新後の回数を返す（階が見つからなければ -1）。</summary>

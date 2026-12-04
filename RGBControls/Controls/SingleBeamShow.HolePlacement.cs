@@ -1,0 +1,393 @@
+using System.Drawing.Drawing2D;
+
+namespace RGBJWMain.Controls
+{
+    /// <summary>
+    /// 2026年12月4日 梁プレビュー上で追加する穴の位置を決める。
+    /// マウスがプレビューに入ると、中（ウェブ）の中心線にカーソルを固定し（Cursor.Clip）、X 方向にだけ動かせる。
+    /// 始芯（StartCenter）・終芯（EndCenter）からの距離を mm で表示し、クリックで確定、右クリック／Esc で取消。
+    /// 座標はすべて図（DrawToJwwwSingle）の座標。表示は 1mm 単位に丸める。
+    /// 1 画素が数 mm に当たるため、マウスでは 1mm に合わせられない。←→・ホイールで 1mm ずつ、数字入力で距離を直接指定できる。
+    /// </summary>
+    public partial class SingleBeamShow
+    {
+        public sealed class HolePlacementSpec
+        {
+            /// <summary>穴（4 穴なら中心）を置ける範囲</summary>
+            public double MinX, MaxX;
+            public double StartCenterX, EndCenterX;
+            /// <summary>カーソルを固定する中心線（中＝ウェブ）の Y</summary>
+            public double LineY;
+            /// <summary>穴を描く面の中心線の Y（上・中・下のうち選んだ面）</summary>
+            public double[] FaceYs = Array.Empty<double>();
+            /// <summary>中心からの列の位置（2 穴：0、4 穴：±28mm）</summary>
+            public double[] ColumnOffsets = { 0 };
+            /// <summary>上下の穴の半間距（28mm）</summary>
+            public double HalfSpacing;
+            public double Radius;
+            /// <summary>図の 1 単位あたりの mm（JwScale）</summary>
+            public double MmPerUnit = 100;
+        }
+
+        private HolePlacementSpec? _placement;
+        private double? _hoverX;
+        private bool _clipped;
+        private Form? _hookedForm;
+
+        /// <summary>配置を確定した（図の X）。</summary>
+        public event EventHandler<double>? HolePlaced;
+        public event EventHandler? HolePlacementCanceled;
+
+        public bool IsPlacingHole => _placement != null;
+
+        public void BeginHolePlacement(HolePlacementSpec spec)
+        {
+            _placement = spec;
+            _hoverX = null;
+            _lastMouseX = null;
+            _typed = "";
+            _notice = null;
+            DoubleBuffered = true;
+            SetStyle(ControlStyles.Selectable, true); // キー・ホイールを受けるため
+            Cursor = Cursors.Cross;
+            HookForm();
+            Focus();
+            Invalidate();
+        }
+
+        public void CancelHolePlacement()
+        {
+            if (_placement == null) return;
+            EndPlacement();
+            HolePlacementCanceled?.Invoke(this, EventArgs.Empty);
+        }
+
+        private void EndPlacement()
+        {
+            _placement = null;
+            _hoverX = null;
+            _lastMouseX = null;
+            _typed = "";
+            _notice = null;
+            ReleaseClip();
+            Cursor = Cursors.Default;
+            Invalidate();
+        }
+
+        private void HookForm()
+        {
+            var f = FindForm();
+            if (f == null || ReferenceEquals(f, _hookedForm)) return;
+            if (_hookedForm != null) _hookedForm.Deactivate -= OnFormDeactivate;
+            _hookedForm = f;
+            f.Deactivate += OnFormDeactivate;
+        }
+
+        // 他のウィンドウへ移ったらカーソルの固定は外す（配置モードは続ける）
+        private void OnFormDeactivate(object? sender, EventArgs e) => ReleaseClip();
+
+        private bool TryGetTransform(out float scale)
+        {
+            scale = 0;
+            double w = _maxx - _minx, h = _maxy - _miny;
+            if (w <= 0 || h <= 0 || Width <= 0 || Height <= 0) return false;
+            scale = (float)Math.Min(Width / w, Height / h);
+            return scale > 0;
+        }
+
+        private float ToScreenX(double x, float scale) => (float)((x - _minx) * scale);
+        private float ToScreenY(double y, float scale) => (float)((_maxy - y) * scale);
+
+        private double SnapX(double x)
+        {
+            var p = _placement!;
+            double mm = Math.Round((x - p.StartCenterX) * p.MmPerUnit);
+            x = p.StartCenterX + mm / p.MmPerUnit;
+            return Math.Min(p.MaxX, Math.Max(p.MinX, x));
+        }
+
+        private void ApplyClip(float scale)
+        {
+            var p = _placement!;
+            int left = (int)Math.Ceiling(ToScreenX(p.MinX, scale));
+            int right = (int)Math.Floor(ToScreenX(p.MaxX, scale));
+            int y = (int)Math.Round(ToScreenY(p.LineY, scale));
+            left = Math.Max(0, left); right = Math.Min(Width - 1, right);
+            if (right < left) right = left;
+            var r = RectangleToScreen(new Rectangle(left, y, right - left + 1, 1));
+            System.Windows.Forms.Cursor.Clip = r;
+            _clipped = true;
+        }
+
+        private void ReleaseClip()
+        {
+            if (!_clipped) return;
+            System.Windows.Forms.Cursor.Clip = Rectangle.Empty;
+            _clipped = false;
+        }
+
+        // 2026年12月4日 1 画素が数 mm になるので、マウスは大まかな位置だけ。微調整はキー・ホイール・数値入力で行う。
+        // マウスが実際に動いた（画素が変わった）ときだけマウス位置で上書きする（キーで調整した値をクリック時のぶれで失わない）。
+        private int? _lastMouseX;
+        private string _typed = "";
+        private string? _notice;
+
+        protected override bool IsInputKey(Keys keyData)
+        {
+            if (_placement != null)
+            {
+                switch (keyData & Keys.KeyCode)
+                {
+                    case Keys.Left: case Keys.Right: case Keys.Up: case Keys.Down: case Keys.Enter: case Keys.Escape:
+                        return true;
+                }
+            }
+            return base.IsInputKey(keyData);
+        }
+
+        protected override void OnMouseMove(MouseEventArgs e)
+        {
+            base.OnMouseMove(e);
+            if (_placement == null || !TryGetTransform(out var scale)) return;
+            if (!_clipped && (_hookedForm == null || _hookedForm.ContainsFocus)) ApplyClip(scale);
+            if (_lastMouseX == e.X && _hoverX != null) return;
+            _lastMouseX = e.X;
+            _hoverX = SnapX(e.X / scale + _minx);
+            Invalidate();
+        }
+
+        protected override void OnMouseWheel(MouseEventArgs e)
+        {
+            base.OnMouseWheel(e);
+            if (_placement == null) return;
+            int step = (ModifierKeys & Keys.Control) != 0 ? 10 : 1;
+            NudgeMm(e.Delta > 0 ? step : -step);
+        }
+
+        /// <summary>今の位置から mm 単位で動かす（範囲外は端で止める）。</summary>
+        private void NudgeMm(double mm)
+        {
+            var p = _placement!;
+            double cur = _hoverX ?? (p.MinX + p.MaxX) / 2;
+            double fromStart = Math.Round((cur - p.StartCenterX) * p.MmPerUnit) + mm;
+            MoveToMm(fromStart);
+        }
+
+        /// <summary>始芯からの距離（mm）の位置へ動かす。</summary>
+        private void MoveToMm(double fromStartMm)
+        {
+            var p = _placement!;
+            double x = p.StartCenterX + fromStartMm / p.MmPerUnit;
+            double clamped = Math.Min(p.MaxX, Math.Max(p.MinX, x));
+            _notice = clamped != x
+                ? $"範囲外のため端に合わせました（始芯から {Math.Ceiling((p.MinX - p.StartCenterX) * p.MmPerUnit):0}～{Math.Floor((p.MaxX - p.StartCenterX) * p.MmPerUnit):0} mm）"
+                : null;
+            _hoverX = SnapX(clamped);
+            // カーソルも印の位置へ（このとき来るマウス移動で値を上書きしないよう、画素を記録しておく）
+            if (_clipped && TryGetTransform(out var scale))
+            {
+                int px = (int)Math.Round(ToScreenX(_hoverX.Value, scale));
+                _lastMouseX = px;
+                System.Windows.Forms.Cursor.Position = PointToScreen(new Point(px, (int)Math.Round(ToScreenY(p.LineY, scale))));
+            }
+            Invalidate();
+        }
+
+        private void ConfirmPlacement()
+        {
+            if (_hoverX is not double x) return;
+            EndPlacement();
+            HolePlaced?.Invoke(this, x);
+        }
+
+        protected override void OnMouseLeave(EventArgs e)
+        {
+            base.OnMouseLeave(e);
+            if (_placement == null || _clipped) return;
+            _hoverX = null;
+            Invalidate();
+        }
+
+        protected override void OnMouseDown(MouseEventArgs e)
+        {
+            base.OnMouseDown(e);
+            if (_placement == null) return;
+            if (e.Button == MouseButtons.Right) { CancelHolePlacement(); return; }
+            if (e.Button != MouseButtons.Left || !TryGetTransform(out var scale)) return;
+            Focus();
+            _hoverX ??= SnapX(e.X / scale + _minx);
+            ConfirmPlacement();
+        }
+
+        /// <summary>
+        /// ←→：1mm（Shift で 10mm）、↑↓：10mm（Shift で 100mm）、数字＋Enter：始芯からの距離を指定、
+        /// Enter：確定、Esc：入力中の数字を消す／取消。
+        /// </summary>
+        protected override void OnKeyDown(KeyEventArgs e)
+        {
+            base.OnKeyDown(e);
+            if (_placement == null) return;
+            bool shift = e.Shift;
+            switch (e.KeyCode)
+            {
+                case Keys.Left: NudgeMm(shift ? -10 : -1); break;
+                case Keys.Right: NudgeMm(shift ? 10 : 1); break;
+                case Keys.Down: NudgeMm(shift ? -100 : -10); break;
+                case Keys.Up: NudgeMm(shift ? 100 : 10); break;
+                case Keys.Enter:
+                    if (_typed.Length > 0)
+                    {
+                        if (double.TryParse(_typed, out var mm)) MoveToMm(Math.Round(mm));
+                        _typed = "";
+                        Invalidate();
+                    }
+                    else ConfirmPlacement();
+                    break;
+                case Keys.Escape:
+                    if (_typed.Length > 0) { _typed = ""; Invalidate(); }
+                    else CancelHolePlacement();
+                    break;
+                case Keys.Back:
+                    if (_typed.Length > 0) { _typed = _typed[..^1]; Invalidate(); }
+                    break;
+                default:
+                    char? c = e.KeyCode switch
+                    {
+                        >= Keys.D0 and <= Keys.D9 when !shift => (char)('0' + (e.KeyCode - Keys.D0)),
+                        >= Keys.NumPad0 and <= Keys.NumPad9 => (char)('0' + (e.KeyCode - Keys.NumPad0)),
+                        _ => null,
+                    };
+                    if (c == null || _typed.Length >= 6) return;
+                    _typed += c;
+                    Invalidate();
+                    break;
+            }
+            e.Handled = true;
+            e.SuppressKeyPress = true;
+        }
+
+        protected override void OnResize(EventArgs e)
+        {
+            base.OnResize(e);
+            if (_clipped && TryGetTransform(out var scale)) ApplyClip(scale); // 中心線の画面位置が変わる
+        }
+
+        protected override void OnVisibleChanged(EventArgs e)
+        {
+            base.OnVisibleChanged(e);
+            if (!Visible) ReleaseClip();
+        }
+
+        protected override void OnHandleDestroyed(EventArgs e)
+        {
+            ReleaseClip();
+            if (_hookedForm != null) { _hookedForm.Deactivate -= OnFormDeactivate; _hookedForm = null; }
+            base.OnHandleDestroyed(e);
+        }
+
+        /// <summary>drawBeams の最後（変換をリセットした後）に呼ぶ。画面座標で描く。</summary>
+        private void DrawHolePlacementOverlay(Graphics g)
+        {
+            var p = _placement;
+            if (p == null || !TryGetTransform(out var scale)) return;
+            g.SmoothingMode = SmoothingMode.AntiAlias;
+            float lineY = ToScreenY(p.LineY, scale);
+
+            // 置ける範囲（中心線）
+            using (var rangePen = new Pen(Color.FromArgb(120, Color.Orange), 3))
+                g.DrawLine(rangePen, ToScreenX(p.MinX, scale), lineY, ToScreenX(p.MaxX, scale), lineY);
+
+            using var font = new Font("Meiryo UI", 9F, FontStyle.Bold);
+            DrawPlacementHelp(g, font);
+            if (_hoverX is not double hx)
+            {
+                g.DrawString("プレビューにマウスを移動して穴の位置を決めてください（右クリック／Esc で取消）",
+                    font, Brushes.Orange, 8, 4);
+                return;
+            }
+
+            float sx = ToScreenX(hx, scale);
+            float topY = ToScreenY(_maxy, scale), bottomY = ToScreenY(_miny, scale);
+            using (var guide = new Pen(Color.OrangeRed, 1) { DashStyle = DashStyle.Dash })
+                g.DrawLine(guide, sx, topY, sx, bottomY);
+
+            // 追加される穴
+            float r = Math.Max(3f, (float)(p.Radius * scale));
+            using (var holePen = new Pen(Color.Magenta, 2))
+            {
+                foreach (var fy in p.FaceYs)
+                    foreach (var off in p.ColumnOffsets)
+                        foreach (var dy in new[] { p.HalfSpacing, -p.HalfSpacing })
+                        {
+                            float cx = ToScreenX(hx + off, scale), cy = ToScreenY(fy + dy, scale);
+                            g.DrawEllipse(holePen, cx - r, cy - r, r * 2, r * 2);
+                        }
+            }
+
+            // 始芯・終芯からの距離
+            double toStart = Math.Round((hx - p.StartCenterX) * p.MmPerUnit);
+            double toEnd = Math.Round((p.EndCenterX - hx) * p.MmPerUnit);
+            float ssx = ToScreenX(p.StartCenterX, scale), esx = ToScreenX(p.EndCenterX, scale);
+            float dimY = lineY + 14;
+            using (var dimPen = new Pen(Color.Orange, 1))
+            {
+                dimPen.StartCap = dimPen.EndCap = LineCap.ArrowAnchor;
+                if (Math.Abs(sx - ssx) > 2) g.DrawLine(dimPen, ssx, dimY, sx, dimY);
+                if (Math.Abs(esx - sx) > 2) g.DrawLine(dimPen, sx, dimY, esx, dimY);
+            }
+            using (var tick = new Pen(Color.Orange, 1) { DashStyle = DashStyle.Dot })
+            {
+                g.DrawLine(tick, ssx, lineY, ssx, dimY + 4);
+                g.DrawLine(tick, esx, lineY, esx, dimY + 4);
+            }
+            DrawLabel(g, font, $"始芯 {toStart:0}", (ssx + sx) / 2, dimY + 2);
+            DrawLabel(g, font, $"終芯 {toEnd:0}", (sx + esx) / 2, dimY + 2);
+            DrawLabel(g, font, $"始芯から {toStart:0} mm ／ 終芯まで {toEnd:0} mm", sx, Math.Max(2, topY + 2));
+        }
+
+        /// <summary>手動追加の穴（マゼンタ）が図にあれば右上に凡例を出す。</summary>
+        private void DrawManualHoleLegend(Graphics g)
+        {
+            if (_enkolst == null || !_enkolst.Any(e => e.m_nPenColor == JwShapeCommon.Model.JwHoleMachining.ManualPenColor)) return;
+            using var font = new Font("Meiryo UI", 9F, FontStyle.Bold);
+            const string text = "● 手動追加の穴";
+            var size = g.MeasureString(text, font);
+            float x = Width - size.Width - 8, y = 4;
+            using var back = new SolidBrush(Color.FromArgb(200, 30, 30, 30));
+            g.FillRectangle(back, x - 2, y, size.Width + 4, size.Height);
+            g.DrawString(text, font, Brushes.Magenta, x, y);
+        }
+
+        /// <summary>左下に操作方法・入力中の数字・注意を出す。</summary>
+        private void DrawPlacementHelp(Graphics g, Font font)
+        {
+            var lines = new List<(string text, Brush brush)>
+            {
+                ("マウス：おおよその位置　←→：1mm（Shift 10mm）　↑↓：10mm（Shift 100mm）　ホイール：1mm（Ctrl 10mm）", Brushes.Orange),
+                ("数字を入力＋Enter：始芯からの距離（mm）を指定　クリック／Enter：確定　右クリック／Esc：取消", Brushes.Orange),
+            };
+            if (_typed.Length > 0) lines.Add(($"始芯からの距離：{_typed}_ mm（Enter で移動、Esc で消去）", Brushes.Yellow));
+            if (_notice != null) lines.Add((_notice, Brushes.OrangeRed));
+
+            float lh = font.GetHeight(g) + 2;
+            float y = Height - lines.Count * lh - 4;
+            using var back = new SolidBrush(Color.FromArgb(200, 30, 30, 30));
+            foreach (var (text, brush) in lines)
+            {
+                var size = g.MeasureString(text, font);
+                g.FillRectangle(back, 4, y, size.Width + 4, lh);
+                g.DrawString(text, font, brush, 6, y);
+                y += lh;
+            }
+        }
+
+        private void DrawLabel(Graphics g, Font font, string text, float centerX, float top)
+        {
+            var size = g.MeasureString(text, font);
+            float x = Math.Max(2, Math.Min(Width - size.Width - 2, centerX - size.Width / 2));
+            using var back = new SolidBrush(Color.FromArgb(200, 30, 30, 30));
+            g.FillRectangle(back, x - 2, top, size.Width + 4, size.Height);
+            g.DrawString(text, font, Brushes.Orange, x, top);
+        }
+    }
+}

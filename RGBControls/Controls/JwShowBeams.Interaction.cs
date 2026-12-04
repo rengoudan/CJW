@@ -34,6 +34,17 @@ namespace RGBJWMain.Controls
         /// <summary>要確認の梁か（JwCanvasControl が DB の穴の数などから設定）。</summary>
         public Func<JwBeam, bool>? IsNeedCheck { get; set; }
 
+        /// <summary>2026年12月4日 梁画面で手動追加した穴を持つ梁か（JwCanvasControl が DB と図のデータから設定）。</summary>
+        public Func<JwBeam, bool>? HasManualHole { get; set; }
+
+        private bool _showManualHole = true;
+        /// <summary>手動追加穴のある梁の印（マゼンタの枠）を表示するか。</summary>
+        public bool ShowManualHole
+        {
+            get => _showManualHole;
+            set { _showManualHole = value; Invalidate(); }
+        }
+
         /// <summary>梁の穴の数（保存済みは DB の値）。null なら図のデータの穴の数。</summary>
         public Func<JwBeam, int>? HoleCount { get; set; }
 
@@ -355,6 +366,17 @@ namespace RGBJWMain.Controls
                         g.DrawRectangle(pen, r.X, r.Y, r.Width, r.Height);
                     }
             }
+            // 2026年12月4日 手動追加穴のある梁：マゼンタの一点鎖線の枠（要確認の枠より外側）
+            if (_showManualHole && HasManualHole != null)
+            {
+                using var pen = new Pen(Color.Magenta, 1.6f * px) { DashStyle = DashStyle.DashDot };
+                foreach (var d in _bounds)
+                    if (d.ShapeType == DrawShapeType.Beam && d.JwSquareBase is JwBeam b && HasManualHole(b))
+                    {
+                        var r = RectangleF.Inflate(Box(d), 10 * px, 10 * px);
+                        g.DrawRectangle(pen, r.X, r.Y, r.Width, r.Height);
+                    }
+            }
             DrawRangeSelectedBeams(g); // 2026年12月2日 範囲選択で選んだ梁
             if (_hover?.DrawPoints?.Count > 2)
             {
@@ -423,6 +445,7 @@ namespace RGBJWMain.Controls
                 ($"穴 {holes}　工区 {(string.IsNullOrEmpty(b.GongQu) ? "未設定" : b.GongQu)}　CSV {(b.HasCsv ? "○" : "対象外")}", Color.Gainsboro),
             };
             if (IsNeedCheck?.Invoke(b) == true) lines.Add(("要確認（穴なし）", Color.FromArgb(255, 110, 110)));
+            if (HasManualHole?.Invoke(b) == true) lines.Add(("手動追加の穴あり", Color.Magenta));
             lines.Add((_rangeMode ? "範囲選択中（クリックでは開かない）" : "クリックで梁画面", Color.Gray));
 
             using var font = new Font(Font.FontFamily, 10f, FontStyle.Regular);

@@ -217,6 +217,7 @@ namespace RGBControls.Forms
             grid.Rows.Clear();
             foreach (HoleCreateFrom from in Enum.GetValues(typeof(HoleCreateFrom)))
             {
+                if (from == HoleCreateFrom.Manual) continue; // 2026年12月4日 手動追加は面をその場で選ぶので、解析ルールの対象外
                 var cur = HoleFlagRules.Get(minimal, from);
                 var def = HoleFlagRules.GetDefault(minimal, from);
                 int i = grid.Rows.Add(DisplayName(from), cur.top, cur.center, cur.bottom, FlagsText(def));

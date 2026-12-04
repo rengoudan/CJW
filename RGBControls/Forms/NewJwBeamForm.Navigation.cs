@@ -99,6 +99,8 @@ namespace RGBJWMain.Forms
         {
             // 文字入力中（工区の入力など）は矢印キーを奪わない
             if (ActiveControl is TextBoxBase || ActiveControl is AntdUI.Input || ActiveControl is ComboBox) return;
+            // 2026年12月4日 穴追加の位置決め中は ←→ で穴を 1mm ずつ動かすので、梁を切り替えない
+            if (_singleBeamShow?.IsPlacingHole == true) return;
             if (e.KeyCode == Keys.Left) { MoveBeam(-1); e.Handled = true; }
             else if (e.KeyCode == Keys.Right) { MoveBeam(+1); e.Handled = true; }
         }

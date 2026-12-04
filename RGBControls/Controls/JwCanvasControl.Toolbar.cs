@@ -342,7 +342,15 @@ namespace RGBJWMain.Controls
             }
             // 2026年12月1日 G 端の追加穴を削除した梁（柱の穴に近すぎる）も要確認（保存済みかどうかに関係なく、穴の計算結果で判定）
             jwShowBeams1.IsNeedCheck = b => (_savedHoles.TryGetValue(b.Id ?? "", out var n) ? n == 0 : b.MissingEndHole) || b.HasDroppedGExtraHole;
-            jwShowBeams1.HoleCount = b => _savedHoles.TryGetValue(b.Id ?? "", out var n) ? n : b.Holes.Count;
+            // 2026年12月4日 手動追加穴のある梁（保存済みは DB、解析直後・追加直後は図のデータの穴で判定）
+            var manualSaved = new HashSet<string>();
+            if (canvas?.Beams != null)
+            {
+                try { manualSaved = ServiceFactory.GetInstance().CreateJwProjectMainService().GetBeamIdsWithManualHoles(canvas.Beams.Select(b => b.Id)); }
+                catch (Exception ex) { JwLogging.AppLog.Warn(ex, "手動追加の穴を読み込めませんでした"); }
+            }
+            jwShowBeams1.HasManualHole = b => manualSaved.Contains(b.Id ?? "") || b.HasManualHole();
+            jwShowBeams1.HoleCount = b =>_savedHoles.TryGetValue(b.Id ?? "", out var n) ? n : b.Holes.Count;
             _needCheckBeams = canvas?.Beams?.Where(b => jwShowBeams1.IsNeedCheck(b)).OrderBy(b => b.BeamCode, StringComparer.Ordinal).ToList() ?? new();
             _needIndex = -1;
             _searchHits.Clear(); _searchIndex = -1; _lastSearch = "";

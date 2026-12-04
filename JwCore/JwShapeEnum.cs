@@ -228,6 +228,7 @@ namespace JwCore
         AddedHole = 4,//指标识额外需要增加的孔
         Lianjie=5,//2026年7月17日 连接线打的孔
         DownPillar = 6,
+        Manual = 7,//2026年12月4日 梁画面（NewJwBeamForm）で手動追加した孔。预览中用其他颜色显示，含此孔的梁在图上标记
     }
 
     /// <summary>

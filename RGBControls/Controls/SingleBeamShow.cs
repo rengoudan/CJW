@@ -261,7 +261,7 @@ namespace RGBJWMain.Controls
         {
 
             var z = pe.Graphics;
-            using (z)
+            // 2026年12月4日 pe.Graphics は WinForms 側で破棄する。穴配置の表示（OnPaint）を後から重ねるので using しない
             {
                 var wth = _maxx - _minx;
                 var hth = _maxy - _miny;
@@ -311,7 +311,9 @@ namespace RGBJWMain.Controls
                 {
                     foreach(var enko in _enkolst)
                     {
-                        var pen = new Pen(System.Drawing.Color.Yellow, 1 / scale);
+                        // 2026年12月4日 手動追加の穴（線色 ManualPenColor）はマゼンタで区別する
+                        bool manual = enko.m_nPenColor == JwShapeCommon.Model.JwHoleMachining.ManualPenColor;
+                        var pen = new Pen(manual ? Color.Magenta : System.Drawing.Color.Yellow, (manual ? 2 : 1) / scale);
                         z.DrawEllipse(pen, Convert.ToSingle(enko.m_start_x - enko.m_dHankei), Convert.ToSingle(enko.m_start_y - enko.m_dHankei), Convert.ToSingle(enko.m_dHankei * 2), Convert.ToSingle(enko.m_dHankei * 2));
                     }
                 }
@@ -372,6 +374,9 @@ namespace RGBJWMain.Controls
             if (isdraw)
             {
                 drawBeams(pe);
+                pe.Graphics.ResetTransform();
+                DrawManualHoleLegend(pe.Graphics); // 2026年12月4日 手動追加の穴がある時だけ凡例
+                DrawHolePlacementOverlay(pe.Graphics); // 穴追加の位置決め中のみ（SingleBeamShow.HolePlacement.cs）
             }
         }
     }

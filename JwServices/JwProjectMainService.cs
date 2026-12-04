@@ -259,6 +259,9 @@ namespace JwServices
             await context.SaveChangesAsync();
         });
 
+        /// <summary>2026年12月4日 梁画面で手動追加した穴を保存する（data.JwBeamDataId を設定して渡す）。</summary>
+        public Task AddBeamHoleAsync(JwHoleData data) => AddAsync<JwHoleData>(data);
+
         /// <param name="droppedGExtraHole">2026年12月1日 29/35 を変えて穴を再計算した結果の「G 端追加穴の削除」（null なら変更しない）</param>
         public async Task UpdateBeamBFDistance(string beamId, BaiFangGTBDistanceType baiFangGTB, bool? droppedGExtraHole = null)
         {

@@ -66,6 +66,7 @@ namespace RGBJWMain.Forms
             {
                 this.pageHeader1.Text = string.Format("梁閲覧-{0}", this._jwbeam.BeamCode);
             }
+            this.pageHeader1.Text += ManualHoleSuffix(); // 2026年12月4日 手動追加穴のある梁（NewJwBeamForm.AddHole.cs）
 
             this.panel6.Controls.Remove(_singleBeamShow);
             var lst = this._jwbeam.DrawToJwwwSingle();
