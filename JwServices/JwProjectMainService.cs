@@ -262,6 +262,24 @@ namespace JwServices
         /// <summary>2026年12月4日 梁画面で手動追加した穴を保存する（data.JwBeamDataId を設定して渡す）。</summary>
         public Task AddBeamHoleAsync(JwHoleData data) => AddAsync<JwHoleData>(data);
 
+        /// <summary>2026年12月5日 梁画面で調整した手動追加の穴（位置・種類）を保存する。data.Id の行を更新する。</summary>
+        public Task UpdateBeamHoleAsync(JwHoleData data) => WriteAsync(async () =>
+        {
+            var row = await context.JwHoleDatas.FindAsync(data.Id);
+            if (row == null) return;
+            row.Location = data.Location;
+            row.KongNum = data.KongNum;
+            row.HoleType = data.HoleType;
+            row.HasTop = data.HasTop;
+            row.HasCenter = data.HasCenter;
+            row.HasBottom = data.HasBottom;
+            row.IsMachining = data.IsMachining;
+            await context.SaveChangesAsync();
+        }, "UpdateBeamHole");
+
+        /// <summary>2026年12月5日 梁画面で削除した手動追加の穴を DB から消す。</summary>
+        public Task<bool> DeleteBeamHoleAsync(string holeId) => DeleteAsync<JwHoleData>(holeId);
+
         /// <param name="droppedGExtraHole">2026年12月1日 29/35 を変えて穴を再計算した結果の「G 端追加穴の削除」（null なら変更しない）</param>
         public async Task UpdateBeamBFDistance(string beamId, BaiFangGTBDistanceType baiFangGTB, bool? droppedGExtraHole = null)
         {

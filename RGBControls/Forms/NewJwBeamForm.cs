@@ -71,6 +71,7 @@ namespace RGBJWMain.Forms
             this.panel6.Controls.Remove(_singleBeamShow);
             var lst = this._jwbeam.DrawToJwwwSingle();
             _singleBeamShow = new SingleBeamShow(lst);
+            AttachManualHolePicking(_singleBeamShow); // 手動追加の穴をクリックして調整（NewJwBeamForm.AddHole.cs）
             _singleBeamShow.Dock = DockStyle.Fill;
             this.panel6.Controls.Add(_singleBeamShow);
             panel6.ResumeLayout(false);

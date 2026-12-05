@@ -21,9 +21,10 @@ namespace RGBJWMain.Forms
         public bool OnBottom => _bottom.Checked;
         public Rule Result => new(KongNum, OnTop, OnCenter, OnBottom);
 
-        public AddHoleRuleForm()
+        /// <param name="preset">種類の変更のとき、現在の穴の種類（初期値にする）。新規追加のときは null。</param>
+        public AddHoleRuleForm(Rule? preset = null)
         {
-            Text = "穴追加ルール";
+            Text = preset == null ? "穴追加ルール" : "穴の種類を変更";
             FormBorderStyle = FormBorderStyle.FixedDialog;
             StartPosition = FormStartPosition.CenterParent;
             MaximizeBox = MinimizeBox = false;
@@ -63,6 +64,14 @@ namespace RGBJWMain.Forms
             layout.Controls.Add(buttons);
             Controls.Add(layout);
 
+            if (preset != null)
+            {
+                _four.Checked = preset.KongNum == 4;
+                _two.Checked = preset.KongNum != 4;
+                _top.Checked = preset.Top;
+                _center.Checked = preset.Center;
+                _bottom.Checked = preset.Bottom;
+            }
             AcceptButton = ok;
             CancelButton = cancel;
             ok.Click += (s, e) =>

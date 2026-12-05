@@ -42,13 +42,10 @@ namespace JwShapeCommon
         /// <param name="kongNum">4：中心から梁方向 ±28（間距 56）の 2 列 × 上下 56 の 4 穴。2：上下 56 の 2 穴（1 列）</param>
         public static JwHole AddManualHole(this JwBeam beam, double coordinate, int kongNum, bool top, bool center, bool bottom)
         {
-            var location = beam.DirectionType == BeamDirectionType.Horizontal
-                ? new JWPoint(coordinate, beam.Center)
-                : new JWPoint(beam.Center, coordinate);
             var hole = new JwHole
             {
                 Id = Guid.NewGuid().ToString(),
-                Location = location,
+                Location = ManualHoleLocation(beam, coordinate),
                 FirstCreateFrom = HoleCreateFrom.Manual,
                 ChangeFrom = HoleCreateFrom.Manual,
                 // addMachining：Center は ±Kongjing/2 の 2 列、AddedHole は 1 列
@@ -65,5 +62,33 @@ namespace JwShapeCommon
             beam.holeorder();
             return hole;
         }
+
+        /// <summary>
+        /// 手動追加の穴の位置・種類（4／2穴・上中下）を変更して加工点を再計算する。
+        /// 2026年12月5日：追加した穴の調整。
+        /// </summary>
+        public static void UpdateManualHole(this JwBeam beam, JwHole hole, double coordinate, int kongNum, bool top, bool center, bool bottom)
+        {
+            hole.Location = ManualHoleLocation(beam, coordinate);
+            hole.KongNum = kongNum == 4 ? 4 : 2;
+            hole.HoleType = kongNum == 4 ? KongzuType.Center : KongzuType.AddedHole;
+            hole.HasTop = top;
+            hole.HasCenter = center;
+            hole.HasBottom = bottom;
+            hole.createTBLF();
+            beam.holeorder();
+        }
+
+        /// <summary>手動追加の穴を削除して加工点を再計算する（2026年12月5日）。</summary>
+        public static void RemoveManualHole(this JwBeam beam, JwHole hole)
+        {
+            beam.Holes.Remove(hole);
+            beam.holeorder();
+        }
+
+        private static JWPoint ManualHoleLocation(JwBeam beam, double coordinate) =>
+            beam.DirectionType == BeamDirectionType.Horizontal
+                ? new JWPoint(coordinate, beam.Center)
+                : new JWPoint(beam.Center, coordinate);
     }
 }

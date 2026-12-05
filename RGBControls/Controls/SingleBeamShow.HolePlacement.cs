@@ -27,7 +27,26 @@ namespace RGBJWMain.Controls
             public double Radius;
             /// <summary>図の 1 単位あたりの mm（JwScale）</summary>
             public double MmPerUnit = 100;
+            /// <summary>既存の加工穴の中心の X（図の座標）。手前（始芯側）で一番近い穴との間距を表示する。</summary>
+            public double[] ExistingXs = Array.Empty<double>();
+            /// <summary>調整中の穴の元の中心 X（図の座標）。新規追加のときは null。</summary>
+            public double? OriginalX;
         }
+
+        /// <summary>調整できる穴（手動追加の穴）の当たり判定。座標は図の座標、MinX～MaxY は円の外接範囲。</summary>
+        public sealed class ManualHoleTarget
+        {
+            public string HoleId = "";
+            public double CenterX;
+            public double MinX, MaxX, MinY, MaxY;
+        }
+
+        /// <summary>配置モードでないとき、クリックされた手動追加の穴を調整対象として通知する。</summary>
+        public List<ManualHoleTarget> ManualHoleTargets { get; set; } = new();
+        /// <summary>左クリック：位置を調整（穴の Id）。</summary>
+        public event EventHandler<string>? ManualHolePicked;
+        /// <summary>右クリック：種類の変更・削除などのメニュー（穴の Id）。</summary>
+        public event EventHandler<string>? ManualHoleMenuRequested;
 
         private HolePlacementSpec? _placement;
         private double? _hoverX;
@@ -208,10 +227,25 @@ namespace RGBJWMain.Controls
             Invalidate();
         }
 
+        /// <summary>配置モードでないとき、手動追加の穴の上で左クリック（位置調整）／右クリック（メニュー）を通知する。</summary>
+        private void PickManualHole(MouseEventArgs e)
+        {
+            if ((e.Button != MouseButtons.Left && e.Button != MouseButtons.Right) || ManualHoleTargets.Count == 0 || !TryGetTransform(out var scale)) return;
+            double x = e.X / scale + _minx;
+            double y = _maxy - e.Y / scale;   // ToScreenY の逆変換
+            var hit = ManualHoleTargets
+                .Where(t => x >= t.MinX && x <= t.MaxX && y >= t.MinY && y <= t.MaxY)
+                .OrderBy(t => Math.Abs(t.CenterX - x))
+                .FirstOrDefault();
+            if (hit == null) return;
+            if (e.Button == MouseButtons.Left) ManualHolePicked?.Invoke(this, hit.HoleId);
+            else ManualHoleMenuRequested?.Invoke(this, hit.HoleId);
+        }
+
         protected override void OnMouseDown(MouseEventArgs e)
         {
             base.OnMouseDown(e);
-            if (_placement == null) return;
+            if (_placement == null) { PickManualHole(e); return; }
             if (e.Button == MouseButtons.Right) { CancelHolePlacement(); return; }
             if (e.Button != MouseButtons.Left || !TryGetTransform(out var scale)) return;
             Focus();
@@ -342,7 +376,47 @@ namespace RGBJWMain.Controls
             }
             DrawLabel(g, font, $"始芯 {toStart:0}", (ssx + sx) / 2, dimY + 2);
             DrawLabel(g, font, $"終芯 {toEnd:0}", (sx + esx) / 2, dimY + 2);
-            DrawLabel(g, font, $"始芯から {toStart:0} mm ／ 終芯まで {toEnd:0} mm", sx, Math.Max(2, topY + 2));
+
+            // 調整中：元の位置（点線）と、そこからの移動量
+            string originText = "";
+            if (p.OriginalX is double ox)
+            {
+                float osx = ToScreenX(ox, scale);
+                using var origPen = new Pen(Color.Gray, 1) { DashStyle = DashStyle.Dot };
+                g.DrawLine(origPen, osx, topY, osx, bottomY);
+                double moved = Math.Round((hx - ox) * p.MmPerUnit);
+                originText = $"　元の位置から {(moved >= 0 ? "+" : "")}{moved:0} mm";
+            }
+
+            // 手前（始芯側）で一番近い既存の穴（中心）との間距
+            double? prevX = null;
+            foreach (var ex in p.ExistingXs)
+                if (ex < hx - 1e-6 && (prevX == null || ex > prevX.Value)) prevX = ex;
+            string prevText;
+            if (prevX is double pv)
+            {
+                double gap = Math.Round((hx - pv) * p.MmPerUnit);
+                prevText = $"前の穴から {gap:0} mm（中心間）";
+
+                float psx = ToScreenX(pv, scale);
+                float rowY = dimY + 20;
+                using (var gapPen = new Pen(Color.LightGreen, 1))
+                {
+                    gapPen.StartCap = gapPen.EndCap = LineCap.ArrowAnchor;
+                    if (Math.Abs(sx - psx) > 2) g.DrawLine(gapPen, psx, rowY, sx, rowY);
+                }
+                using (var tick = new Pen(Color.LightGreen, 1) { DashStyle = DashStyle.Dot })
+                {
+                    g.DrawLine(tick, psx, lineY, psx, rowY + 4);
+                    g.DrawLine(tick, sx, dimY + 4, sx, rowY + 4);
+                }
+                DrawLabel(g, font, $"前の穴 {gap:0}", (psx + sx) / 2, rowY + 2, Brushes.LightGreen);
+            }
+            else
+            {
+                prevText = "前の穴：なし（始芯側）";
+            }
+            DrawLabel(g, font, $"始芯から {toStart:0} mm ／ 終芯まで {toEnd:0} mm ／ {prevText}{originText}", sx, Math.Max(2, topY + 2));
         }
 
         /// <summary>手動追加の穴（マゼンタ）が図にあれば右上に凡例を出す。</summary>
@@ -381,13 +455,13 @@ namespace RGBJWMain.Controls
             }
         }
 
-        private void DrawLabel(Graphics g, Font font, string text, float centerX, float top)
+        private void DrawLabel(Graphics g, Font font, string text, float centerX, float top, Brush? brush = null)
         {
             var size = g.MeasureString(text, font);
             float x = Math.Max(2, Math.Min(Width - size.Width - 2, centerX - size.Width / 2));
             using var back = new SolidBrush(Color.FromArgb(200, 30, 30, 30));
             g.FillRectangle(back, x - 2, top, size.Width + 4, size.Height);
-            g.DrawString(text, font, Brushes.Orange, x, top);
+            g.DrawString(text, font, brush ?? Brushes.Orange, x, top);
         }
     }
 }
