@@ -30,8 +30,17 @@ namespace RGBControls.Forms
         public List<JwProjectSubData> SelectedFloors => _floors.CheckedIndices.Cast<int>().Select(i => _subs[i]).ToList();
         public string Folder => _folder.Text;
 
-        public BatchExportForm(JwProjectMainData main, IEnumerable<JwProjectSubData> floors)
+        /// <summary>2026年12月5日 出力する工事フォルダ（作業フォルダのときはそのもの、従来の選択なら「選んだフォルダ\工事名」）。</summary>
+        public string ProjectFolder => _workFolderMode ? Folder : Path.Combine(Folder, _projectName);
+
+        private readonly bool _workFolderMode;
+        private readonly string _projectName;
+
+        /// <param name="workFolder">2026年12月5日 工事の作業フォルダ（null なら従来どおり出力先を選ぶ）。</param>
+        public BatchExportForm(JwProjectMainData main, IEnumerable<JwProjectSubData> floors, string? workFolder = null)
         {
+            _workFolderMode = workFolder != null;
+            _projectName = main.ProjectName;
             float k = DeviceDpi / 96f;
             _subs = floors.OrderBy(s => s.FloorName, StringComparer.Ordinal).ToList();
             Text = $"一括出力　{main.ProjectName}";
@@ -64,12 +73,18 @@ namespace RGBControls.Forms
             lists.Controls.Add(new Panel { Dock = DockStyle.Left, Width = 8 });
             lists.Controls.Add(kindBox);
 
-            _folder = new TextBox { ReadOnly = true, Width = (int)(450 * k), Text = ExportFolders.Get(FolderKey) ?? "" };
+            _folder = new TextBox { ReadOnly = true, Width = (int)(450 * k), Text = workFolder ?? ExportFolders.Get(FolderKey) ?? "" };
             var browse = new Button { Text = "参照…", AutoSize = true };
             browse.Click += (s, e) =>
             {
                 using var d = new FolderBrowserDialog();
-                if (ExportFolders.Show(d, FolderKey) == DialogResult.OK) _folder.Text = d.SelectedPath;
+                if (_workFolderMode)
+                {
+                    // 今回だけ別の工事フォルダへ（作業フォルダの設定は変えない）
+                    if (Directory.Exists(_folder.Text)) d.SelectedPath = _folder.Text;
+                    if (d.ShowDialog(this) == DialogResult.OK) _folder.Text = d.SelectedPath;
+                }
+                else if (ExportFolders.Show(d, FolderKey) == DialogResult.OK) _folder.Text = d.SelectedPath;
             };
             var folderRow = new FlowLayoutPanel { Dock = DockStyle.Top, Height = (int)(34 * k), WrapContents = false };
             folderRow.Controls.AddRange(new Control[] { new Label { Text = "出力先", AutoSize = true, Margin = new Padding(3, 7, 6, 0) }, _folder, browse });
@@ -78,7 +93,8 @@ namespace RGBControls.Forms
                 Dock = DockStyle.Top,
                 Height = (int)(44 * k),
                 ForeColor = Color.DimGray,
-                Text = $"出力先の下に「{main.ProjectName}」フォルダを作り、階ごとに出力します（同名のファイルは上書き、それ以外のファイルは消しません）。",
+                Text = (_workFolderMode ? "工事の作業フォルダへ" : $"出力先の下に「{main.ProjectName}」フォルダを作り、")
+                     + "階ごとに jww／csv フォルダへ出力します（同名のファイルがあれば開始前に確認します。それ以外のファイルは消しません）。",
             };
             var folderPanel = new Panel { Dock = DockStyle.Bottom, Height = (int)(84 * k), Padding = new Padding(10, 6, 10, 0) };
             folderPanel.Controls.Add(note);
@@ -90,7 +106,7 @@ namespace RGBControls.Forms
             {
                 string? err = SelectedKinds.Count == 0 ? "出力する種類を選んでください。"
                             : SelectedFloors.Count == 0 ? "出力する階を選んでください。"
-                            : string.IsNullOrEmpty(Folder) || !Directory.Exists(Folder) ? "出力先のフォルダを選んでください。"
+                            : string.IsNullOrEmpty(Folder) || (!_workFolderMode && !Directory.Exists(Folder)) ? "出力先のフォルダを選んでください。"
                             : null;
                 if (err != null) { MessageBox.Show(this, err, "一括出力", MessageBoxButtons.OK, MessageBoxIcon.Information); return; }
                 DialogResult = DialogResult.OK;

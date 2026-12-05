@@ -8,6 +8,12 @@ namespace JwSharedConfig.Models
         /// <summary>出力の種類ごとに最後に選んだ保存先フォルダ（キー：出力の種類）。</summary>
         public Dictionary<string, string> ExportFolders { get; set; } = new();
 
+        /// <summary>2026年12月5日 ソフト全体の出力フォルダ。工事の作業フォルダの既定は「ここ\工事名」。</summary>
+        public string? ExportRoot { get; set; }
+
+        /// <summary>2026年12月5日 工事ごとの作業フォルダ（キー：工事 Id）。一度決まったら固定（工事名・出力フォルダを変えても動かさない）。</summary>
+        public Dictionary<string, string> ProjectFolders { get; set; } = new();
+
         /// <summary>2026年11月23日 図の表示モード・レイヤー（キー：画面の種類 parse／floor／canvas）。</summary>
         public Dictionary<string, string> CanvasViews { get; set; } = new();
 

@@ -11,6 +11,8 @@ namespace RGBControls.Pages
     /// 2026年11月22日 工事の「一括出力」：選んだ種類・階を、1 回選んだフォルダへまとめて出力する。
     /// 各ファイルは単階の出力と同じ処理（SaveSubBeamsTo などに分けた原来的处理）で書くので、内容は同じ。
     /// 違いは：出力先を 1 回だけ選ぶ・フォルダを消さない（同名ファイルのみ上書き）・最後に結果をまとめて表示。
+    /// 2026年12月5日 出力先は工事の作業フォルダ（未設定なら従来どおり選んだフォルダ\工事名）。
+    /// 中は単階の出力と同じ「階\jww｜csv」。同名ファイルがあれば開始前にまとめて確認（上書き／スキップ／中止）。
     /// </summary>
     public partial class NewProjectMainPage
     {
@@ -27,15 +29,31 @@ namespace RGBControls.Pages
 
             List<Kind> kinds;
             List<JwProjectSubData> floors;
-            string root;
-            using (var dlg = new BatchExportForm(main, main.JwProjectSubDatas))
+            string projectFolder;
+            var work = ProjectWorkFolder.Resolve(FindForm(), main);
+            using (var dlg = new BatchExportForm(main, main.JwProjectSubDatas, work))
             {
                 if (dlg.ShowDialog(this) != DialogResult.OK) return;
                 kinds = dlg.SelectedKinds;
                 floors = dlg.SelectedFloors;
-                root = dlg.Folder;
+                projectFolder = dlg.ProjectFolder;
             }
-            string projectFolder = Path.Combine(root, main.ProjectName);
+
+            // 同名ファイル（梁図はフォルダ）の確認
+            var conflicts = (from sub in floors from kind in kinds
+                             let target = TargetOf(kind, sub, projectFolder)
+                             where kind == Kind.BeamJw ? ProjectWorkFolder.HasFiles(target) : File.Exists(target)
+                             select (sub, kind)).ToHashSet();
+            bool skipExisting = false;
+            if (conflicts.Count > 0)
+            {
+                var list = string.Join("\n", conflicts.Take(15).Select(c => $"・{c.sub.FloorName}　{KindName(c.kind)}"))
+                         + (conflicts.Count > 15 ? $"\n…ほか {conflicts.Count - 15} 件" : "");
+                var r = MessageBox.Show(this, $"出力済みのファイルが {conflicts.Count} 件あります。\n{list}\n\n「はい」：上書きする　「いいえ」：既存はスキップ　「キャンセル」：中止",
+                    "上書きの確認", MessageBoxButtons.YesNoCancel, MessageBoxIcon.Warning);
+                if (r == DialogResult.Cancel) return;
+                skipExisting = r == DialogResult.No;
+            }
 
             var log = new StringBuilder();
             int ok = 0, skipped = 0, failed = 0;
@@ -52,10 +70,15 @@ namespace RGBControls.Pages
 
                     foreach (var kind in kinds)
                     {
-                        string name = BatchExportForm.Kinds.First(x => x.Kind == kind).Name;
+                        string name = KindName(kind);
+                        if (skipExisting && conflicts.Contains((sub, kind)))
+                        {
+                            skipped++; log.AppendLine($"－ {sub.FloorName}　{name}：既存のためスキップ");
+                            continue;
+                        }
                         try
                         {
-                            string? skip = await ExportOneAsync(kind, sub, root, projectFolder, csvDone);
+                            string? skip = await ExportOneAsync(kind, sub, projectFolder, csvDone);
                             if (skip == null) { ok++; log.AppendLine($"○ {sub.FloorName}　{name}"); }
                             else { skipped++; log.AppendLine($"－ {sub.FloorName}　{name}：{skip}"); }
                         }
@@ -70,35 +93,48 @@ namespace RGBControls.Pages
             });
 
             foreach (var sub in csvDone) await CsvExportRecorder.RecordAsync(sub); // 状態列「CSV出力済」
+            RefreshFloorLinks();
 
             JwLogging.AppLog.Info("一括出力 {Project}: 成功 {Ok}・スキップ {Skip}・失敗 {Fail} → {Folder}", main.ProjectName, ok, skipped, failed, projectFolder);
             string summary = $"出力先：{projectFolder}\n成功 {ok} 件・スキップ {skipped} 件・失敗 {failed} 件\n\n{log}";
             var icon = failed > 0 ? MessageBoxIcon.Warning : MessageBoxIcon.Information;
             if (MessageBox.Show(this, summary + "\n出力先のフォルダを開きますか？", "一括出力の結果", MessageBoxButtons.YesNo, icon) == DialogResult.Yes)
-            {
-                try { System.Diagnostics.Process.Start("explorer.exe", $"\"{projectFolder}\""); }
-                catch (Exception ex) { JwLogging.AppLog.Warn(ex, "フォルダを開けませんでした {Folder}", projectFolder); }
-            }
+                ProjectWorkFolder.OpenFolder(projectFolder);
         }
 
-        /// <summary>1 階・1 種類を出力する。スキップしたときはその理由、出力したら null。</summary>
-        private async Task<string?> ExportOneAsync(Kind kind, JwProjectSubData sub, string root, string projectFolder, List<JwProjectSubData> csvDone)
+        private static string KindName(Kind kind) => BatchExportForm.Kinds.First(x => x.Kind == kind).Name;
+
+        /// <summary>出力先（梁図はフォルダ、それ以外はファイル）。</summary>
+        private static string TargetOf(Kind kind, JwProjectSubData sub, string projectFolder) => kind switch
         {
+            Kind.BeamJw => ProjectWorkFolder.BeamDir(projectFolder, sub.FloorName),
+            Kind.BanzukeTop => Path.Combine(ProjectWorkFolder.FloorDir(projectFolder, sub.FloorName, ProjectWorkFolder.Kind.Jww), ProjectWorkFolder.TopFileName(sub)),
+            Kind.BanzukeBottom => Path.Combine(ProjectWorkFolder.FloorDir(projectFolder, sub.FloorName, ProjectWorkFolder.Kind.Jww), ProjectWorkFolder.BottomFileName(sub)),
+            Kind.Brace => Path.Combine(ProjectWorkFolder.FloorDir(projectFolder, sub.FloorName, ProjectWorkFolder.Kind.Jww), ProjectWorkFolder.BraceFileName(sub)),
+            _ => Path.Combine(ProjectWorkFolder.FloorDir(projectFolder, sub.FloorName, ProjectWorkFolder.Kind.Csv), ProjectWorkFolder.CsvFileName(sub)),
+        };
+
+        /// <summary>1 階・1 種類を出力する。スキップしたときはその理由、出力したら null。</summary>
+        private async Task<string?> ExportOneAsync(Kind kind, JwProjectSubData sub, string projectFolder, List<JwProjectSubData> csvDone)
+        {
+            string target = TargetOf(kind, sub, projectFolder);
+            string dir = kind == Kind.BeamJw ? target : Path.GetDirectoryName(target)!;
             switch (kind)
             {
                 case Kind.BeamJw:
-                    // SaveSubBeamsTo は「選んだフォルダ\工事名\階\」へ出力する。一括では工事名フォルダを消さない
-                    await SaveSubBeamsTo(sub, root, clearProjectFolder: false);
+                    // 上書きは開始前に確認済み。古い梁図が残らないよう梁図フォルダを入れ替える
+                    if (Directory.Exists(dir)) Directory.Delete(dir, true);
+                    await WriteBeamJwwsAsync(sub, dir);
                     return null;
                 case Kind.BanzukeTop:
-                    await SaveSubTopCanvasTo(sub, projectFolder);
+                    await SaveSubTopCanvasTo(sub, dir);
                     return null;
                 case Kind.BanzukeBottom:
-                    await SaveSubBottomCanvasTo(sub, projectFolder);
+                    await SaveSubBottomCanvasTo(sub, dir);
                     return null;
                 case Kind.Brace:
                     if (sub.JwLianjieDatas.Count == 0) return "ブレースデータがありません"; // 単階の出力と同じ判定
-                    await SaveSubCanvasLinesTo(sub, projectFolder);
+                    await SaveSubCanvasLinesTo(sub, dir);
                     return null;
                 case Kind.Csv:
                     if (sub.JwBeamDatas.Count == 0) return "梁がありません";
@@ -106,7 +142,8 @@ namespace RGBControls.Pages
                     if (canvas == null || canvas.Beams.Count == 0) return "梁がありません";
                     var csv = canvas.ToProcessCsv();
                     if (string.IsNullOrEmpty(csv)) return "CSV の内容がありません";
-                    WriteCsvFile(Path.Combine(projectFolder, string.Format("{0}-3015-2.csv", sub.FloorName)), csv);
+                    Directory.CreateDirectory(dir);
+                    WriteCsvFile(target, csv);
                     csvDone.Add(sub);
                     return null;
                 default:

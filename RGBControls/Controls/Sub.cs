@@ -231,6 +231,7 @@ namespace RGBControls.Controls
                 {
                     this.ParentForm.SuccessModal("梁図を出力しました：" + _nowsavefold);
                     //UiMsg.ShowSuccess("梁図を出力しました：" + _nowsavefold);
+                    GlobalEvent.GetGlobalEvent().RefreshDataEvent?.Invoke(this, EventArgs.Empty); // 2026年12月5日 階の「出力先」リンク
                 }
             }
         }
@@ -272,16 +273,46 @@ namespace RGBControls.Controls
         #region 各类jww及施工图导出
 
         private string _nowsavefold = "";
+
+        /// <summary>
+        /// 2026年12月5日 工事の作業フォルダ「作業フォルダ\階\種類」（作成済み）。
+        /// null：作業フォルダなし（従来どおり選ぶ）、""：同名ファイルの上書きを断った。
+        /// </summary>
+        private string? ResolveFloorDir(ProjectWorkFolder.Kind kind, string fileName)
+        {
+            var work = ProjectWorkFolder.Resolve(this.ParentForm, _subdata?.JwProjectMainData);
+            if (work == null) return null;
+            var dir = ProjectWorkFolder.FloorDir(work, _subdata!.FloorName, kind);
+            if (!ProjectWorkFolder.ConfirmOverwrite(this.ParentForm, Path.Combine(dir, fileName))) return "";
+            Directory.CreateDirectory(dir);
+            return dir;
+        }
+
+        /// <summary>2026年12月5日 作業フォルダへ出力した後：完了表示と、工事一覧（階の「出力先」リンク）の更新。</summary>
+        private void AfterWorkFolderExport(string path)
+        {
+            this.ParentForm.SuccessModal("出力しました：" + path);
+            GlobalEvent.GetGlobalEvent().RefreshDataEvent?.Invoke(this, EventArgs.Empty);
+        }
+
         private async Task SaveSubBeams(JwProjectSubData data)
         {
-
+            _nowsavefold = "";
             var maindata = _subdata.JwProjectMainData;
-
-            System.Windows.Forms.FolderBrowserDialog dialog = new System.Windows.Forms.FolderBrowserDialog();
-            dialog.Description = "";
-
-            if (RGBControls.Classes.ExportFolders.Show(dialog, RGBControls.Classes.ExportFolders.BeamJw) == DialogResult.OK)
+            string subpath;
+            // 2026年12月5日 作業フォルダがあれば「作業フォルダ\階\jww\梁図」へ（既存なら上書き確認）。無ければ従来どおり選ぶ
+            var work = ProjectWorkFolder.Resolve(this.ParentForm, maindata);
+            if (work != null)
             {
+                subpath = ProjectWorkFolder.BeamDir(work, data.FloorName);
+                if (!ProjectWorkFolder.PrepareBeamDir(this.ParentForm, subpath)) return;
+                _nowsavefold = subpath;
+            }
+            else
+            {
+                System.Windows.Forms.FolderBrowserDialog dialog = new System.Windows.Forms.FolderBrowserDialog();
+                dialog.Description = "";
+                if (RGBControls.Classes.ExportFolders.Show(dialog, RGBControls.Classes.ExportFolders.BeamJw) != DialogResult.OK) return;
                 //this.ShowProcessForm(200);
                 string foldPath = dialog.SelectedPath + "\\" + maindata.ProjectName;
                 if (!Directory.Exists(foldPath))
@@ -295,12 +326,13 @@ namespace RGBControls.Controls
                 }
                 _nowsavefold = foldPath;
 
-
-                string subpath = foldPath + "\\" + data.FloorName;
+                subpath = foldPath + "\\" + data.FloorName;
                 if (!Directory.Exists(subpath))
                 {
                     Directory.CreateDirectory(subpath);
                 }
+            }
+            {
                 //this.dbContext.Entry(sub).Collection(e => e.jwho).Load();
                 JwCanvas jwCanvas = data.DataToCanvas();
                 if (jwCanvas.Beams.Count > 0)
@@ -345,11 +377,18 @@ namespace RGBControls.Controls
 
         private async Task SaveSubTopCanvas(JwProjectSubData data)
         {
-            System.Windows.Forms.FolderBrowserDialog dialog = new System.Windows.Forms.FolderBrowserDialog();
-            dialog.Description = "";
-            if (RGBControls.Classes.ExportFolders.Show(dialog, RGBControls.Classes.ExportFolders.BanzukeTop) == DialogResult.OK)
+            var dir = ResolveFloorDir(ProjectWorkFolder.Kind.Jww, ProjectWorkFolder.TopFileName(data)); // 2026年12月5日
+            if (dir == "") return;
+            string foldPath;
+            if (dir != null) foldPath = dir;
+            else
             {
-                string foldPath = dialog.SelectedPath;// + "\\" + data.FloorName;
+                System.Windows.Forms.FolderBrowserDialog dialog = new System.Windows.Forms.FolderBrowserDialog();
+                dialog.Description = "";
+                if (RGBControls.Classes.ExportFolders.Show(dialog, RGBControls.Classes.ExportFolders.BanzukeTop) != DialogResult.OK) return;
+                foldPath = dialog.SelectedPath;// + "\\" + data.FloorName;
+            }
+            {
                 if (!Directory.Exists(foldPath))
                 {
                     Directory.CreateDirectory(foldPath);
@@ -385,16 +424,24 @@ namespace RGBControls.Controls
                 //}
                 var filename= string.Format("{0} 上F孔伏図", data.FloorName);
                 a.Write(foldPath + "\\" + filename + ".jww");
+                if (dir != null) AfterWorkFolderExport(foldPath + "\\" + filename + ".jww");
             }
         }
 
         private async Task SaveSubBottomCanvas(JwProjectSubData data)
         {
-            System.Windows.Forms.FolderBrowserDialog dialog = new System.Windows.Forms.FolderBrowserDialog();
-            dialog.Description = "";
-            if (RGBControls.Classes.ExportFolders.Show(dialog, RGBControls.Classes.ExportFolders.BanzukeBottom) == DialogResult.OK)
+            var dir = ResolveFloorDir(ProjectWorkFolder.Kind.Jww, ProjectWorkFolder.BottomFileName(data)); // 2026年12月5日
+            if (dir == "") return;
+            string foldPath;
+            if (dir != null) foldPath = dir;
+            else
             {
-                string foldPath = dialog.SelectedPath;// + "\\" + data.FloorName;
+                System.Windows.Forms.FolderBrowserDialog dialog = new System.Windows.Forms.FolderBrowserDialog();
+                dialog.Description = "";
+                if (RGBControls.Classes.ExportFolders.Show(dialog, RGBControls.Classes.ExportFolders.BanzukeBottom) != DialogResult.OK) return;
+                foldPath = dialog.SelectedPath;// + "\\" + data.FloorName;
+            }
+            {
                 if (!Directory.Exists(foldPath))
                 {
                     Directory.CreateDirectory(foldPath);
@@ -429,16 +476,24 @@ namespace RGBControls.Controls
                 //}
                 var filename = string.Format("{0} 下F孔伏図", data.FloorName);
                 a.Write(foldPath + "\\" + filename + ".jww");
+                if (dir != null) AfterWorkFolderExport(foldPath + "\\" + filename + ".jww");
             }
         }
         private async Task SaveSubCanvasLines(JwProjectSubData data)
         {
-            System.Windows.Forms.FolderBrowserDialog dialog = new System.Windows.Forms.FolderBrowserDialog();
-            dialog.Description = "";
-            string flname = string.Format("{0}_ブレース施工図.jww", data.FloorName);
-            if (RGBControls.Classes.ExportFolders.Show(dialog, RGBControls.Classes.ExportFolders.Brace) == DialogResult.OK)
+            string flname = ProjectWorkFolder.BraceFileName(data);
+            var dir = ResolveFloorDir(ProjectWorkFolder.Kind.Jww, flname); // 2026年12月5日
+            if (dir == "") return;
+            string foldPath;
+            if (dir != null) foldPath = dir;
+            else
             {
-                string foldPath = dialog.SelectedPath + "\\" + data.FloorName;
+                System.Windows.Forms.FolderBrowserDialog dialog = new System.Windows.Forms.FolderBrowserDialog();
+                dialog.Description = "";
+                if (RGBControls.Classes.ExportFolders.Show(dialog, RGBControls.Classes.ExportFolders.Brace) != DialogResult.OK) return;
+                foldPath = dialog.SelectedPath + "\\" + data.FloorName;
+            }
+            {
                 if (!Directory.Exists(foldPath))
                 {
                     Directory.CreateDirectory(foldPath);
@@ -470,6 +525,7 @@ namespace RGBControls.Controls
                 //    a.AddData(b);
                 //}
                 a.Write(foldPath + "\\" + flname);
+                if (dir != null) AfterWorkFolderExport(foldPath + "\\" + flname);
             }
         }
 
@@ -603,9 +659,23 @@ namespace RGBControls.Controls
                     XSSFSheet.AddMergedRegion(new NPOI.SS.Util.CellRangeAddress(9, 8 + i - 1, 0, 0));
 
 
+                    var excelName = string.Format("ブレース寸法{0}-{1}.xlsx", _subdata.JwProjectMainData.ProjectName, _subdata.FloorName);
+                    // 2026年12月5日 作業フォルダがあれば「作業フォルダ\階\excel」へ（同名は上書き確認）
+                    var excelDir = ResolveFloorDir(ProjectWorkFolder.Kind.Excel, excelName);
+                    if (excelDir == "") return;
+                    if (excelDir != null)
+                    {
+                        var excelPath = Path.Combine(excelDir, excelName);
+                        using (var stream = new FileStream(excelPath, FileMode.Create))
+                        {
+                            hssfworkbook.Write(stream);
+                        }
+                        AfterWorkFolderExport(excelPath);
+                        return;
+                    }
                     SaveFileDialog saveFileDialog = new SaveFileDialog();
                     saveFileDialog.Filter = "Excel ファイル(*.xls)|*.xls|Excel ファイル(*.xlsx)|*.xlsx";
-                    saveFileDialog.FileName = string.Format("ブレース寸法{0}-{1}.xlsx", _subdata.JwProjectMainData.ProjectName, _subdata.FloorName);
+                    saveFileDialog.FileName = excelName;
                     if (RGBControls.Classes.ExportFolders.Show(saveFileDialog, RGBControls.Classes.ExportFolders.BraceExcel) == DialogResult.OK)
                     {
                         using (var stream = new FileStream(saveFileDialog.FileName, FileMode.Create))
@@ -613,8 +683,8 @@ namespace RGBControls.Controls
                             hssfworkbook.Write(stream);
                             //_tempFileCacheManager.SetFile(files.FileToken, stream.ToArray());
                         }
+                        UiMsg.ShowSuccess("ブレース寸法を出力しました"); // 2026年12月5日 キャンセル時は出さない
                     }
-                    UiMsg.ShowSuccess("ブレース寸法を出力しました");
                 }
                 else
                 {
@@ -676,6 +746,16 @@ namespace RGBControls.Controls
                 {
                     // 2026年11月22日 出力前に内容を確認（CSV の内容は変えない）
                     if (!RGBControls.Forms.CsvExportConfirmForm.Confirm(this.FindForm(), data, csvstr)) return false;
+                    // 2026年12月5日 作業フォルダがあれば「作業フォルダ\階\csv」へ（同名は上書き確認）
+                    var csvDir = ResolveFloorDir(ProjectWorkFolder.Kind.Csv, ProjectWorkFolder.CsvFileName(data));
+                    if (csvDir == "") return false;
+                    if (csvDir != null)
+                    {
+                        var csvPath = Path.Combine(csvDir, ProjectWorkFolder.CsvFileName(data));
+                        System.IO.File.WriteAllText(csvPath, csvstr, Encoding.GetEncoding(932));
+                        this.ParentForm.SuccessModal("CSVへのエクスポートが完了しました：" + csvPath);
+                        return true; // 一覧の更新は CsvExportRecorder が行う
+                    }
                     SaveFileDialog saveDataSend = new SaveFileDialog();
                     // Environment.SpecialFolder.MyDocuments 表示在我的文档中
                     saveDataSend.InitialDirectory = Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments);   // 获取文件路径

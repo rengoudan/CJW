@@ -96,7 +96,7 @@ namespace RGBJWMain.Forms
             }
         }
 
-        private void uiSymbolButton1_Click(object sender, EventArgs e)
+        private async void uiSymbolButton1_Click(object sender, EventArgs e)
         {
             if (_jwbeam != null)
             {
@@ -106,11 +106,23 @@ namespace RGBJWMain.Forms
                 var lst = _jwbeam.DrawToJwwwSingle();
                 if (lst.Count > 0)
                 {
-                    FolderBrowserDialog dialog = new FolderBrowserDialog();
-                    dialog.Description = "";
-                    if (RGBControls.Classes.ExportFolders.Show(dialog, RGBControls.Classes.ExportFolders.BeamJw) == DialogResult.OK)
+                    // 2026年12月5日 作業フォルダがあれば「作業フォルダ\階\jww\梁図」へ（同名は上書き確認）。無ければ従来どおり選ぶ
+                    string? foldPath = null;
+                    var wf = await ProjectWorkFolder.ResolveForBeamAsync(this, _jwCanvas?.JwProjectSubData, _jwbeam.Id);
+                    if (wf != null)
                     {
-                        string foldPath = dialog.SelectedPath;
+                        foldPath = ProjectWorkFolder.BeamDir(wf.Value.Work, wf.Value.Floor);
+                        if (!ProjectWorkFolder.ConfirmOverwrite(this, Path.Combine(foldPath, string.Format("{0}.jww", _jwbeam.BeamCode)))) return;
+                    }
+                    else
+                    {
+                        FolderBrowserDialog dialog = new FolderBrowserDialog();
+                        dialog.Description = "";
+                        if (RGBControls.Classes.ExportFolders.Show(dialog, RGBControls.Classes.ExportFolders.BeamJw) == DialogResult.OK)
+                            foldPath = dialog.SelectedPath;
+                    }
+                    if (foldPath != null)
+                    {
                         if (!Directory.Exists(foldPath))
                         {
                             Directory.CreateDirectory(foldPath);
@@ -142,7 +154,7 @@ namespace RGBJWMain.Forms
                         //    a.AddData(b);
                         //}
                         a.Write(foldPath + "\\" + wjm);
-                        var msgshow = string.Format("{0}は正常に保存されました", _jwbeam.BeamCode);
+                        var msgshow = string.Format("{0}は正常に保存されました", _jwbeam.BeamCode) + (wf != null ? "：" + foldPath : "");
                         UiMsg.ShowSuccess(msgshow);
                     }
                 }
@@ -197,11 +209,11 @@ namespace RGBJWMain.Forms
             }
         }
 
-        private void uiSymbolButton2_Click(object sender, EventArgs e)
+        private async void uiSymbolButton2_Click(object sender, EventArgs e)
         {
             if (this._jwbeam != null)
             {
-                ExportCsv(this._jwbeam);
+                await ExportCsv(this._jwbeam);
             }
         }
 
@@ -216,13 +228,25 @@ namespace RGBJWMain.Forms
             return name ?? "";
         }
 
-        private void ExportCsv(JwBeam data)
+        private async Task ExportCsv(JwBeam data)
         {
 
             // 2026年12月2日 楼层加工 CSV（JwCanvas.ToProcessCsv）と同じく階を渡す。符号は不要、連番は 1
             var csvstr = data.ToProcessCsv(GetFloorName(), "", 1);
             if (!string.IsNullOrEmpty(csvstr))
             {
+                // 2026年12月5日 作業フォルダがあれば「作業フォルダ\階\csv」へ（同名は上書き確認）
+                var wf = await ProjectWorkFolder.ResolveForBeamAsync(this, _jwCanvas?.JwProjectSubData, data.Id);
+                if (wf != null)
+                {
+                    var dir = ProjectWorkFolder.FloorDir(wf.Value.Work, wf.Value.Floor, ProjectWorkFolder.Kind.Csv);
+                    var file = Path.Combine(dir, string.Format("{0}-3015-2.csv", data.BeamCode));
+                    if (!ProjectWorkFolder.ConfirmOverwrite(this, file)) return;
+                    Directory.CreateDirectory(dir);
+                    System.IO.File.WriteAllText(file, csvstr, Encoding.GetEncoding("Shift-JIS"));
+                    this.SuccessModal("CSVへのエクスポートが完了しました：" + file);
+                    return;
+                }
                 SaveFileDialog saveDataSend = new SaveFileDialog();
                 // Environment.SpecialFolder.MyDocuments 表示在我的文档中
                 saveDataSend.InitialDirectory = Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments);   // 获取文件路径

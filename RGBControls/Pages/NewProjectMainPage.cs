@@ -57,6 +57,7 @@ namespace RGBControls.Pages
             {
                 new AntdUI.Column("FloorName", "階"),
                                 new AntdUI.Column("ExportCount", "状態") { Render = RenderFloorStatus }, // 2026年11月22日
+                                new AntdUI.Column("JwProjectMainDataId", "出力先") { Render = RenderFloorLinks }, // 2026年12月5日 NewProjectMainPage.WorkFolder.cs
                                 new AntdUI.Column("Biaochi", "縮尺"),
                                 new AntdUI.Column("MarkBeam", "符号"),
                                 new AntdUI.Column("LianjieCompentType", "BR8/VPL"),
@@ -99,6 +100,11 @@ namespace RGBControls.Pages
                 //new ContextMenuStripItem("3D 表示（建物全体）",""), // 2026年11月27日
                 new ContextMenuStripItem("一括出力",""), // 2026年11月22日
                 new ContextMenuStripItem("階数を変更",""), // 2026年11月22日
+                new ContextMenuStripItemDivider(),
+                new ContextMenuStripItem(WorkFolderOpenMenu,""), // 2026年12月5日 NewProjectMainPage.WorkFolder.cs
+                new ContextMenuStripItem(WorkFolderSetMenu,""),
+                new ContextMenuStripItem(WorkFolderResetMenu,""),
+                new ContextMenuStripItemDivider(),
                 new ContextMenuStripItem("削除","")
             };
 
@@ -284,10 +290,12 @@ namespace RGBControls.Pages
                             await JwProjectMainService.LoadBeamCollectionAsync(b);
                         }
                         bool exported = false;
+                        var work = await ResolveWorkFolderAsync(selectedsubData); // 2026年12月5日 作業フォルダ（無ければ従来どおり選ぶ）
                         await Progress(() =>
                         {
-                            exported = ExportCsv(selectedsubData);
+                            exported = ExportCsv(selectedsubData, work);
                         });
+                        if (exported) RefreshFloorLinks();
                         if (exported) await CsvExportRecorder.RecordAsync(selectedsubData); // 2026年11月22日 状態列「CSV出力済」用
                     }
 
@@ -311,6 +319,7 @@ namespace RGBControls.Pages
                 await ChangeFloorQuantityAsync(); // NewProjectMainPage.Floors.cs
                 return;
             }
+            if (HandleWorkFolderMenu(e.Text)) return; // 2026年12月5日 NewProjectMainPage.WorkFolder.cs
             if (e.Text.Equals("削除"))
             {
                 if (_selectedMainData!=null)
@@ -462,6 +471,18 @@ namespace RGBControls.Pages
 
         private async Task SaveSubBeams(JwProjectSubData data)
         {
+            _nowsavefold = "";
+            // 2026年12月5日 作業フォルダがあれば「作業フォルダ\階\jww\梁図」へ（既存なら上書き確認）。無ければ従来どおり選ぶ
+            var work = await ResolveWorkFolderAsync(data);
+            if (work != null)
+            {
+                var dir = ProjectWorkFolder.BeamDir(work, data.FloorName);
+                if (!ProjectWorkFolder.PrepareBeamDir(FindForm(), dir)) return;
+                await WriteBeamJwwsAsync(data, dir);
+                _nowsavefold = dir;
+                RefreshFloorLinks();
+                return;
+            }
             System.Windows.Forms.FolderBrowserDialog dialog = new System.Windows.Forms.FolderBrowserDialog();
             dialog.Description = "";
 
@@ -491,7 +512,14 @@ namespace RGBControls.Pages
                     Directory.CreateDirectory(foldPath);
                 }
                 _nowsavefold = foldPath;
+                await WriteBeamJwwsAsync(data, foldPath + "\\" + data.FloorName);
+            }
+        }
 
+        /// <summary>2026年12月5日 梁図（1 本 1 ファイル）を subpath へ書き出す（原来写在 SaveSubBeamsTo 里的处理）。</summary>
+        private async Task WriteBeamJwwsAsync(JwProjectSubData data, string subpath)
+        {
+            {
                 await JwProjectMainService.LoadSubCollectionAsync(data);
                 if (data.JwBeamDatas.Count > 0)
                 {
@@ -500,7 +528,6 @@ namespace RGBControls.Pages
                         await JwProjectMainService.LoadBeamCollectionAsync(bd);
                     }
                 }
-                string subpath = foldPath + "\\" + data.FloorName;
                 if (!Directory.Exists(subpath))
                 {
                     Directory.CreateDirectory(subpath);
@@ -548,6 +575,9 @@ namespace RGBControls.Pages
 
         private async Task SaveSubTopCanvas(JwProjectSubData data)
         {
+            var dir = await ResolveFloorDirAsync(data, ProjectWorkFolder.Kind.Jww, ProjectWorkFolder.TopFileName(data));
+            if (dir == "") return; // 上書きしない
+            if (dir != null) { await SaveSubTopCanvasTo(data, dir); AfterFloorExport(dir); return; }
             System.Windows.Forms.FolderBrowserDialog dialog = new System.Windows.Forms.FolderBrowserDialog();
             dialog.Description = "";
             if (RGBControls.Classes.ExportFolders.Show(dialog, RGBControls.Classes.ExportFolders.BanzukeTop) == DialogResult.OK)
@@ -599,6 +629,9 @@ namespace RGBControls.Pages
 
         private async Task SaveSubBottomCanvas(JwProjectSubData data)
         {
+            var dir = await ResolveFloorDirAsync(data, ProjectWorkFolder.Kind.Jww, ProjectWorkFolder.BottomFileName(data));
+            if (dir == "") return; // 上書きしない
+            if (dir != null) { await SaveSubBottomCanvasTo(data, dir); AfterFloorExport(dir); return; }
             System.Windows.Forms.FolderBrowserDialog dialog = new System.Windows.Forms.FolderBrowserDialog();
             dialog.Description = "";
             if (RGBControls.Classes.ExportFolders.Show(dialog, RGBControls.Classes.ExportFolders.BanzukeBottom) == DialogResult.OK)
@@ -649,20 +682,24 @@ namespace RGBControls.Pages
         }
         private async Task SaveSubCanvasLines(JwProjectSubData data)
         {
+            var dir = await ResolveFloorDirAsync(data, ProjectWorkFolder.Kind.Jww, ProjectWorkFolder.BraceFileName(data));
+            if (dir == "") return; // 上書きしない
+            if (dir != null) { await SaveSubCanvasLinesTo(data, dir); AfterFloorExport(dir); return; }
             System.Windows.Forms.FolderBrowserDialog dialog = new System.Windows.Forms.FolderBrowserDialog();
             dialog.Description = "";
             if (RGBControls.Classes.ExportFolders.Show(dialog, RGBControls.Classes.ExportFolders.Brace) == DialogResult.OK)
             {
-                await SaveSubCanvasLinesTo(data, dialog.SelectedPath);
+                await SaveSubCanvasLinesTo(data, Path.Combine(dialog.SelectedPath, data.FloorName ?? "")); // 従来どおり「選んだフォルダ\階」
             }
         }
 
-        /// <summary>2026年11月22日 選んだフォルダへブレース施工図を書き出す（一括出力と共用。中身は原来的处理）。</summary>
-        private async Task SaveSubCanvasLinesTo(JwProjectSubData data, string selectedPath)
+        /// <summary>2026年11月22日 フォルダへブレース施工図を書き出す（一括出力と共用。中身は原来的处理）。
+        /// 2026年12月5日 folder は書き出すフォルダそのもの（以前は中で「\階」を足していた。従来の出力は呼び出し側で足す）。</summary>
+        private async Task SaveSubCanvasLinesTo(JwProjectSubData data, string folder)
         {
-            string flname = string.Format("{0}_ブレース施工図.jww", data.FloorName);
+            string flname = ProjectWorkFolder.BraceFileName(data);
             {
-                string foldPath = selectedPath + "\\" + data.FloorName;
+                string foldPath = folder;
                 if (!Directory.Exists(foldPath))
                 {
                     Directory.CreateDirectory(foldPath);
@@ -710,7 +747,7 @@ namespace RGBControls.Pages
         }
 
         /// <returns>ファイルを書き出したら true（キャンセル・データなしは false）</returns>
-        private bool ExportCsv(JwProjectSubData data)
+        private bool ExportCsv(JwProjectSubData data, string? workFolder)
         {
             bool written = false;
             var canvas = data.DataToCanvas();
@@ -721,6 +758,17 @@ namespace RGBControls.Pages
                 {
                     // 2026年11月22日 出力前に内容を確認（CSV の内容は変えない）
                     if (!CsvExportConfirmForm.Confirm(this, data, csvstr)) return false;
+                    if (workFolder != null)
+                    {
+                        // 2026年12月5日 「作業フォルダ\階\csv」へ（同名は上書き確認）
+                        var dir = ProjectWorkFolder.FloorDir(workFolder, data.FloorName, ProjectWorkFolder.Kind.Csv);
+                        var file = Path.Combine(dir, ProjectWorkFolder.CsvFileName(data));
+                        if (!ProjectWorkFolder.ConfirmOverwrite(FindForm(), file)) return false;
+                        Directory.CreateDirectory(dir);
+                        WriteCsvFile(file, csvstr);
+                        this.SuccessModal("CSVへのエクスポートが完了しました：" + file);
+                        return true;
+                    }
                     SaveFileDialog saveDataSend = new SaveFileDialog();
                     // Environment.SpecialFolder.MyDocuments 表示在我的文档中
                     saveDataSend.InitialDirectory = Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments);   // 获取文件路径
@@ -771,6 +819,8 @@ namespace RGBControls.Pages
             var cuslst = cdlst;
 
             option.AddCombobox("JwCustomerDataId", "顧客", cuslst, "CompanyName", "Id", 0);
+            // 2026年12月5日 作業フォルダ（空欄なら既定の「出力フォルダ\工事名」）
+            option.AddFolder("WorkFolder", "作業フォルダ", "", WorkFolderPlaceholder(""));
             //option.AddCombobox("Info", "关联", infoList, "Name", "Id", "2");
             //option.AddSwitch("Switch", "选择", false, "打开", "关闭");
             //option.AddComboTreeView("ComboTree", "选择", nodes, nodes[1].Nodes[1]);
@@ -778,6 +828,8 @@ namespace RGBControls.Pages
             AntdEditForm frm = new AntdEditForm(option);
             frm.Render();
             frm.CheckedData += Frm_CheckedData;//校验
+            if (frm.GetEditor("ProjectName") is AntdUI.Input nameInput && frm.GetEditor("WorkFolder") is AntdUI.Input folderInput)
+                nameInput.TextChanged += (s, e) => folderInput.PlaceholderText = WorkFolderPlaceholder(nameInput.Text);
             frm.ShowDialog();
             if (frm.IsOK)
             {
@@ -789,8 +841,18 @@ namespace RGBControls.Pages
                 customerdata.JwCustomerDataId = Convert.ToInt64(frm["JwCustomerDataId"].ToString());
                 //customerdata.Telephone = frm["Telephone"].ToString();
                 await JwProjectMainService.AddMainData(customerdata);
+                // 2026年12月5日 作業フォルダを固定（自分で選んだもの、無ければ既定。出力フォルダ未設定なら初回出力時に決める）
+                var workFolder = frm["WorkFolder"]?.ToString()?.Trim();
+                if (string.IsNullOrEmpty(workFolder)) workFolder = ProjectWorkFolder.DefaultFor(customerdata.ProjectName);
+                if (!string.IsNullOrEmpty(workFolder)) ProjectWorkFolder.SetStored(customerdata.Id, workFolder);
                 await ReloadData();
             }
+        }
+
+        private static string WorkFolderPlaceholder(string projectName)
+        {
+            var def = ProjectWorkFolder.DefaultFor(string.IsNullOrWhiteSpace(projectName) ? "<工事名>" : projectName);
+            return def == null ? "空欄なら初回出力時に決めます（出力フォルダ未設定）" : "空欄なら既定：" + def;
         }
 
 

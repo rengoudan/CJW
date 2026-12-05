@@ -472,17 +472,31 @@ namespace RGBControls.Forms
         private void ExportExcel()
         {
             if (_rows.Count == 0) { UiMsg.ShowWarning("出力する梁がありません。"); return; }
-            using var dlg = new SaveFileDialog
+            var fileName = $"{_selectedMainData.ProjectName}_梁リスト.xlsx";
+            string path;
+            // 2026年12月5日 作業フォルダがあればその直下へ（工事全体の一覧なので階フォルダには入れない。同名は上書き確認）
+            var work = ProjectWorkFolder.Resolve(this, _selectedMainData);
+            if (work != null)
             {
-                Filter = "Excel ファイル(*.xlsx)|*.xlsx",
-                FileName = $"{_selectedMainData.ProjectName}_梁リスト.xlsx",
-            };
-            if (ExportFolders.Show(dlg, ExportFolders.BeamListExcel) != DialogResult.OK) return;
+                path = Path.Combine(work, ProjectWorkFolder.SafeName(fileName));
+                if (!ProjectWorkFolder.ConfirmOverwrite(this, path)) return;
+                Directory.CreateDirectory(work);
+            }
+            else
+            {
+                using var dlg = new SaveFileDialog
+                {
+                    Filter = "Excel ファイル(*.xlsx)|*.xlsx",
+                    FileName = fileName,
+                };
+                if (ExportFolders.Show(dlg, ExportFolders.BeamListExcel) != DialogResult.OK) return;
+                path = dlg.FileName;
+            }
             try
             {
-                WriteBeamListExcel(dlg.FileName);
-                JwLogging.AppLog.Info("梁リストを Excel 出力 {Project} → {File}", _selectedMainData.ProjectName, dlg.FileName);
-                UiMsg.ShowSuccess("梁リストを出力しました");
+                WriteBeamListExcel(path);
+                JwLogging.AppLog.Info("梁リストを Excel 出力 {Project} → {File}", _selectedMainData.ProjectName, path);
+                UiMsg.ShowSuccess(work != null ? "梁リストを出力しました：" + path : "梁リストを出力しました");
             }
             catch (Exception ex)
             {

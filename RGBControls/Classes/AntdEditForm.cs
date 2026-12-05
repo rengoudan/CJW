@@ -12,7 +12,7 @@ namespace RGBControls.Classes
         public string Text { get; set; } = "";
         public bool AutoLabelWidth { get; set; } = true;
 
-        internal enum Kind { Text, Double, Integer, Combo }
+        internal enum Kind { Text, Double, Integer, Combo, Folder }
 
         internal sealed class Field
         {
@@ -23,6 +23,7 @@ namespace RGBControls.Classes
             public bool Required;
             public List<string> ItemTexts = new();
             public List<object?> ItemValues = new();
+            public string? Placeholder;
         }
 
         internal readonly List<Field> Fields = new();
@@ -35,6 +36,10 @@ namespace RGBControls.Classes
 
         public void AddInteger(string key, string label, int value) =>
             Fields.Add(new Field { Key = key, Label = label, Kind = Kind.Integer, Value = value });
+
+        /// <summary>2026年12月5日 フォルダ（入力欄＋「参照…」）。値は文字列（空欄可）。</summary>
+        public void AddFolder(string key, string label, string? value, string? placeholder = null) =>
+            Fields.Add(new Field { Key = key, Label = label, Kind = Kind.Folder, Value = value ?? "", Placeholder = placeholder });
 
         /// <summary>選択肢。selected は valueMember の値（一致が無ければ先頭）。</summary>
         public void AddCombobox(string key, string label, IEnumerable items, string displayMember, string valueMember, object? selected)
@@ -172,6 +177,19 @@ namespace RGBControls.Classes
                         DecimalPlaces = f.Kind == AntdEditOption.Kind.Integer ? 0 : 2,
                         Minimum = 0,
                     };
+                case AntdEditOption.Kind.Folder:
+                    var input = new AntdUI.Input { Text = Convert.ToString(f.Value) ?? "", PlaceholderText = f.Placeholder ?? "", Dock = DockStyle.Fill };
+                    var browse = new AntdUI.Button { Text = "参照…", Dock = DockStyle.Right, Width = 80 };
+                    browse.Click += (s, e) =>
+                    {
+                        using var d = new FolderBrowserDialog();
+                        if (Directory.Exists(input.Text)) d.SelectedPath = input.Text;
+                        if (d.ShowDialog(input.FindForm()) == DialogResult.OK) input.Text = d.SelectedPath;
+                    };
+                    var panel = new Panel { Tag = input };
+                    panel.Controls.Add(input);
+                    panel.Controls.Add(browse);
+                    return panel;
                 case AntdEditOption.Kind.Combo:
                     var sel = new AntdUI.Select();
                     foreach (var t in f.ItemTexts) sel.Items.Add(t);
@@ -212,6 +230,8 @@ namespace RGBControls.Classes
                     case AntdEditOption.Kind.Combo:
                         int i = ((AntdUI.Select)c).SelectedIndex;
                         return i >= 0 && i < f.ItemValues.Count ? f.ItemValues[i] : null;
+                    case AntdEditOption.Kind.Folder:
+                        return ((AntdUI.Input)c.Tag!).Text;
                     default:
                         return ((AntdUI.Input)c).Text;
                 }
@@ -221,7 +241,11 @@ namespace RGBControls.Classes
         /// <summary>検証で不備だった項目へ入力位置を移す。</summary>
         public void SetEditorFocus(string key)
         {
-            if (_editors.TryGetValue(key, out var c)) c.Focus();
+            if (_editors.TryGetValue(key, out var c)) (c.Tag as Control ?? c).Focus();
         }
+
+        /// <summary>2026年12月5日 項目の入力欄（Render 後。フォルダ項目は中の入力欄）。他の項目に合わせて表示を変えるときに使う。</summary>
+        public Control? GetEditor(string key) =>
+            _editors.TryGetValue(key, out var c) ? c.Tag as Control ?? c : null;
     }
 }

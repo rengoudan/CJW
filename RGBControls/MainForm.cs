@@ -37,6 +37,7 @@ namespace RGBControls
             RGBControls.Classes.AntdJapanese.Install(); // 2026年11月22日 AntdUI の組み込み文言（データなし・OK/キャンセル）を日本語に
             InitializeComponent();
             //InstallDatabaseButton(); // 2026年11月24日 データベース設定（MainForm.Database.cs）
+            InstallExportRootButton(); // 2026年12月5日 出力フォルダ設定（MainForm.ExportRoot.cs）
 
             _factories[WorkbenchNav.Projects] = () => ProjectsPage;
             _factories[WorkbenchNav.Budget] = () => new JwBudgePage();

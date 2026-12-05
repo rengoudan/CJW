@@ -86,7 +86,8 @@ namespace RGBControls.Pages
             foreach (var b in sub.JwBeamDatas) await JwProjectMainService.LoadBeamCollectionAsync(b);
             if (sub.JwBeamDatas.Count == 0) { UiMsg.ShowWarning("この階には梁がありません。"); return; }
             bool exported = false;
-            await Progress(() => { exported = ExportCsv(sub); });
+            var work = await ResolveWorkFolderAsync(sub); // 2026年12月5日 作業フォルダ（無ければ従来どおり選ぶ）
+            await Progress(() => { exported = ExportCsv(sub, work); });
             if (exported) await CsvExportRecorder.RecordAsync(sub);
         }
 
