@@ -71,6 +71,10 @@ public sealed class TrialResult
     public long ElapsedMs { get; init; }
     public FloorModel? Model { get; init; }
     public double Weight { get; set; } = 1;
+    /// <summary>この試行の解析の手順（過程の表示用。失敗した試行は途中まで）</summary>
+    public IReadOnlyList<StepRecord> Steps { get; init; } = Array.Empty<StepRecord>();
+    /// <summary>この試行で識別できた図形（過程の表示を求められたときだけ）</summary>
+    public RecognizedShapes? Shapes => Steps.LastOrDefault(s => s.Shapes != null)?.Shapes;
 
     public bool Valid => Error == null && Metrics is { Beams: > 0 };
 
@@ -106,7 +110,7 @@ public sealed class TrialResult
     internal TrialResult For(ColorRole role, int color, DrawingMethod? method, string source, string evidence) => new()
     {
         Role = role, Color = color, Method = method, Source = source, Evidence = evidence, Setup = Setup,
-        Metrics = Metrics, Error = Error, ElapsedMs = ElapsedMs, Model = Model, Weight = Weight,
+        Metrics = Metrics, Error = Error, ElapsedMs = ElapsedMs, Model = Model, Weight = Weight, Steps = Steps,
     };
 }
 
@@ -133,6 +137,8 @@ public sealed class AutoParser
     public bool ChosenValid { get; private set; }
     /// <summary>選んだ設定での解析結果（試行で得たものをそのまま使う）</summary>
     public FloorModel? Model { get; private set; }
+    /// <summary>選んだ設定の試行（<see cref="Model"/> の元。解析の手順を持つ）</summary>
+    public TrialResult? Final { get; private set; }
     public List<TrialResult> Results { get; } = new();
     public List<string> Notes { get; } = new();
     public string? SkippedReason { get; private set; }
@@ -190,14 +196,23 @@ public sealed class AutoParser
         var log = reporter ?? NullReporter.Instance;
         var inference = ColorInference.Infer(doc);
         foreach (var r in inference.Roles)
-            log.Message(r.Color >= 0
-                ? $"推定：{r.Role.Name()} = {ParseSetup.Label(r.Color, r.Method)}（{r.Evidence}・確信度 {r.Confidence:0.00}）"
-                : $"推定：{r.Role.Name()} は見つかりません（{r.Evidence}）");
+        {
+            string label = ParseSetup.Label(r.Color, r.Method);
+            log.Event(new AnalysisEvent(AnalysisPhase.Infer, r.Color >= 0 ? AnalysisEventKind.Adopted : AnalysisEventKind.NotFound,
+                r.Color >= 0
+                    ? $"推定：{r.Role.Name()} = {label}（{r.Evidence}・確信度 {r.Confidence:0.00}）"
+                    : $"推定：{r.Role.Name()} は見つかりません（{r.Evidence}）")
+            {
+                Role = r.Role, Color = r.Color, Label = r.Color >= 0 ? label : "",
+                // 推定の梁：梁幅の矩形を見せる
+                Shapes = r.Role == ColorRole.Beam && r.Color >= 0 && log.WantsShapes ? RecognizedShapes.FromInference(inference) : null,
+            });
+        }
 
         var baseline = ParseSetup.From(options);
         var notes = new List<string>();
         var start = StartFrom(saved, inference, baseline, notes, savedLabel);
-        foreach (var n in notes) log.Message(n);
+        foreach (var n in notes) log.Message("開始設定：" + n);
 
         var t = RunFrom(doc, options, start, saved, inference, log, ct, savedLabel);
         t.Notes.InsertRange(0, notes);
@@ -206,7 +221,7 @@ public sealed class AutoParser
             var inferred = StartFrom(null, inference, baseline);
             if (inferred != start && inferred.Beam >= 0)
             {
-                log.Message("開始設定では梁が見つからないため、図面の推定から試し直しています");
+                log.Event(AnalysisEvent.Info(AnalysisPhase.Trial, "試行：開始設定では梁が見つからないため、図面の推定から試し直しています"));
                 var retry = RunFrom(doc, options, inferred, null, inference, log, ct, savedLabel);
                 if (retry.ChosenValid || retry.SkippedReason != null)
                 {
@@ -219,15 +234,27 @@ public sealed class AutoParser
             }
         }
         t.Inference = inference;
-        if (t.FallbackReason != null) log.Message(t.FallbackReason);
-        if (t.SkippedReason != null) log.Message(t.SkippedReason);
-        foreach (var role in TrialRoles)
-        {
-            var (c, m) = t.Chosen.ValueOf(role);
-            string label = ParseSetup.Label(c, m) + (role == ColorRole.Brace && c >= 0 ? "/" + ParseSetup.BraceMethodName(t.Chosen.BraceMethod) : "");
-            log.Message(c >= 0 ? $"採用：{role.Name()} = {label}" : $"採用：{role.Name()} は未設定のまま");
-        }
+        if (t.FallbackReason != null) log.Event(AnalysisEvent.Info(AnalysisPhase.Trial, t.FallbackReason));
+        if (t.SkippedReason != null) log.Event(AnalysisEvent.Info(AnalysisPhase.Trial, t.SkippedReason));
         return t;
+    }
+
+    /// <summary>設定 s の線色を、全役割の採用値として伝える（自動解析を使わず設定どおりに解析するとき）。</summary>
+    public static void ReportSetup(IAnalysisReporter log, ParseSetup s)
+    {
+        foreach (var role in TrialRoles) ReportRole(log, s, role, null);
+    }
+
+    /// <summary>役割 role の採用値を伝える。shapes は採用した設定で識別できた図形（分かっていれば）。</summary>
+    private static void ReportRole(IAnalysisReporter log, ParseSetup s, ColorRole role, TrialResult? adopted)
+    {
+        var (c, m) = s.ValueOf(role);
+        string label = ParseSetup.Label(c, m) + (role == ColorRole.Brace && c >= 0 ? "/" + ParseSetup.BraceMethodName(s.BraceMethod) : "");
+        log.Event(new AnalysisEvent(AnalysisPhase.Trial, c >= 0 ? AnalysisEventKind.Adopted : AnalysisEventKind.NotFound,
+            c >= 0 ? $"採用：{role.Name()} = {label}" : $"採用：{role.Name()} は未設定のまま")
+        {
+            Role = role, Color = c, Label = c >= 0 ? label : "", Shapes = adopted?.Shapes,
+        });
     }
 
     private static AutoParser RunFrom(JwwDocument doc, AnalysisOptions options, ParseSetup start, ParseSetup? saved, ColorInference inference,
@@ -239,6 +266,13 @@ public sealed class AutoParser
         var cache = new Dictionary<ParseSetup, TrialResult>();
         var clock = Stopwatch.StartNew();
         bool outOfTime = false;
+        var reported = new HashSet<ColorRole>();
+        // 試さずに決まった役割（試行を省いた・候補が無い）も、採用値として伝える
+        void ReportRest()
+        {
+            foreach (var role in TrialRoles)
+                if (reported.Add(role)) ReportRole(log, t.Chosen, role, t.Final);
+        }
 
         foreach (var role in TrialRoles)
         {
@@ -256,15 +290,24 @@ public sealed class AutoParser
                     outOfTime = true;
                     break;
                 }
-                log.Message($"試行：{role.Name()} {ParseSetup.Label(color, method)} を試しています（{source}）");
+                log.Event(new AnalysisEvent(AnalysisPhase.Trial, AnalysisEventKind.Trying,
+                    $"試行：{role.Name()} {ParseSetup.Label(color, method)} を試しています（{source}）")
+                {
+                    Role = role, Color = color, Label = ParseSetup.Label(color, method),
+                });
                 var r = cache.TryGetValue(setup, out var hit)
                     ? hit.For(role, color, method, source, evidence)
-                    : Trial(doc, options, role, setup, color, method, source, evidence, first ? FirstTrialTimeout : TrialTimeout, ct);
+                    : Trial(doc, options, role, setup, color, method, source, evidence, first ? FirstTrialTimeout : TrialTimeout, ct, log.WantsShapes);
                 cache[setup] = r;
+                // 連結は解析の中で別の方式に切り替わることがある。実際に使った設定でも引けるようにする
+                cache[r.Setup] = r;
                 r.Weight = color < 0 ? 1 : 0.2 + 0.8 * inference.PurityOf(role, color);
                 tried.Add(r);
                 t.Results.Add(r);
-                log.Message($"　→ {r.Label}：{r.Summary}（{r.ElapsedMs / 1000.0:0.0} 秒）");
+                log.Event(new AnalysisEvent(AnalysisPhase.Trial, AnalysisEventKind.Result, $"　→ {r.Label}：{r.Summary}（{r.ElapsedMs / 1000.0:0.0} 秒）")
+                {
+                    Role = role, Color = color, Label = r.Label, Shapes = r.Shapes,
+                });
 
                 if (first)
                 {
@@ -275,6 +318,8 @@ public sealed class AutoParser
                         t.Chosen = r.Valid ? r.Setup : start;
                         t.ChosenValid = r.Valid;
                         t.Model = r.Valid ? r.Model : null;
+                        t.Final = r.Valid ? r : null;
+                        if (r.Valid) ReportRest();   // 失敗なら呼び出し側が元の設定で解析する（採用値はそちらが伝える）
                         return t;
                     }
                 }
@@ -286,8 +331,10 @@ public sealed class AutoParser
                 break;
             }
             var best = role == ColorRole.Beam ? BestBeam(tried) : Best(tried);
-            if (best != null && (current.ValueOf(role).Color >= 0 || best.Score.Primary > 0))
-                current = best.Setup;
+            bool take = best != null && (current.ValueOf(role).Color >= 0 || best.Score.Primary > 0);
+            if (take) current = best!.Setup;
+            ReportRole(log, current, role, take ? best : null);
+            reported.Add(role);
         }
 
         t.Chosen = current;
@@ -295,11 +342,13 @@ public sealed class AutoParser
         {
             t.ChosenValid = fin.Valid;
             t.Model = fin.Valid ? fin.Model : null;
+            t.Final = fin.Valid ? fin : null;
         }
         else
         {
             t.ChosenValid = cache.Values.Any(r => r.Valid);
         }
+        ReportRest();
         return t;
     }
 
@@ -369,9 +418,10 @@ public sealed class AutoParser
     }
 
     private static TrialResult Trial(JwwDocument doc, AnalysisOptions options, ColorRole role, ParseSetup setup, int color, DrawingMethod? method,
-                                     string source, string evidence, TimeSpan timeout, CancellationToken ct)
+                                     string source, string evidence, TimeSpan timeout, CancellationToken ct, bool wantShapes = false)
     {
         var sw = Stopwatch.StartNew();
+        var steps = new StepRecorder { WantsShapes = wantShapes };
         using var cts = CancellationTokenSource.CreateLinkedTokenSource(ct);
         cts.CancelAfter(timeout);
         try
@@ -379,12 +429,12 @@ public sealed class AutoParser
             var o = options.Clone();
             setup.ApplyTo(o);
             o.AutoParse = true;
-            var model = new FloorAnalyzer(doc, o) { Cancellation = cts.Token }.Run();
+            var model = new FloorAnalyzer(doc, o, steps) { Cancellation = cts.Token }.Run();
             if (model.BraceMethodUsed is { } used && used != setup.BraceMethod) setup = setup with { BraceMethod = used };
             return new TrialResult
             {
                 Role = role, Color = color, Method = method, Source = source, Evidence = evidence, Setup = setup,
-                Metrics = Measure(model), ElapsedMs = sw.ElapsedMilliseconds, Model = model,
+                Metrics = Measure(model), ElapsedMs = sw.ElapsedMilliseconds, Model = model, Steps = steps.Steps,
             };
         }
         catch (OperationCanceledException) when (!ct.IsCancellationRequested)
@@ -392,7 +442,7 @@ public sealed class AutoParser
             return new TrialResult
             {
                 Role = role, Color = color, Method = method, Source = source, Evidence = evidence, Setup = setup,
-                Error = $"解析が {timeout.TotalSeconds:0} 秒で終わらないため中止", ElapsedMs = sw.ElapsedMilliseconds,
+                Error = $"解析が {timeout.TotalSeconds:0} 秒で終わらないため中止", ElapsedMs = sw.ElapsedMilliseconds, Steps = steps.Steps,
             };
         }
         catch (Exception ex) when (ex is not OperationCanceledException)
@@ -403,6 +453,7 @@ public sealed class AutoParser
             {
                 Role = role, Color = color, Method = method, Source = source, Evidence = evidence, Setup = setup,
                 Error = inner ? $"解析が {timeout.TotalSeconds:0} 秒で終わらないため中止" : ex.Message, ElapsedMs = sw.ElapsedMilliseconds,
+                Steps = steps.Steps,
             };
         }
     }

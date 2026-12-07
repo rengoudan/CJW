@@ -19,6 +19,8 @@ public sealed class ImportItem : Observable
     public string FileName => System.IO.Path.GetFileName(Path);
     public string FloorName { get => _floorName; set => Set(ref _floorName, value); }
     public string State { get => _state; set => Set(ref _state, value); }
+    /// <summary>この図面の解析の報告先（解析の過程の表示）。無ければ文字のログへ流す。</summary>
+    public IAnalysisReporter? Reporter { get; set; }
 }
 
 public sealed record ImportChoices(bool Minimal, BraceKind BraceKind, KPillarSpan? KSpan);
@@ -55,15 +57,21 @@ public static class ImportService
         foreach (var item in items)
         {
             ct.ThrowIfCancellationRequested();
+            // 図面ごとの報告先：過程の表示があればそこへ、無ければ文字のログへ
+            var view = item.Reporter;
+            void Say(string text) { if (view != null) view.Message(text); else log.Report(text); }
+            void Finish(bool ok, string text) { if (view != null) view.Event(AnalysisEvent.Finished(ok, text)); else log.Report(text); }
+
             var blocked = await store.CheckImportAsync(project.Id);
             if (blocked != null)
             {
                 item.State = "中止";
                 log.Report("× " + blocked);
+                view?.Event(AnalysisEvent.Finished(false, "× " + blocked));
                 break;
             }
             item.State = "解析中…";
-            log.Report($"■ {item.FileName} → 階「{item.FloorName}」");
+            Say($"■ {item.FileName} → 階「{item.FloorName}」");
             var options = baseOptions.Clone();
             options.MinimalStrategy = choices.Minimal;
             options.BraceKind = choices.BraceKind;
@@ -73,12 +81,12 @@ public static class ImportService
 
             try
             {
-                var reporter = new ProgressReporter(log);
-                var (model, setup, fingerprint) = await Task.Run(() => Analyze(item.Path, options, settings, project.CustomerId, auto, reporter, log, ct), ct);
+                var reporter = view ?? new ProgressReporter(log);
+                var (model, setup, fingerprint) = await Task.Run(() => Analyze(item.Path, options, settings, project.CustomerId, auto, reporter, ct), ct);
                 if (model == null || !model.HasBeams)
                 {
                     item.State = "梁なし";
-                    log.Report("× 梁が見つかりませんでした。顧客の設計設定（線色）を確認してください。");
+                    Finish(false, "× 梁が見つかりませんでした。顧客の設計設定（線色）を確認してください。");
                     continue;
                 }
                 model.SourcePath = item.Path;
@@ -100,16 +108,24 @@ public static class ImportService
                 }
                 item.State = "完了";
                 done++;
-                log.Report($"○ 梁 {model.Beams.Count}（水平 {model.Beams.Count(b => b.Direction == BeamDirection.Horizontal)}・垂直 {model.Beams.Count(b => b.Direction == BeamDirection.Vertical)}）" +
+                Finish(true, $"○ 梁 {model.Beams.Count}（水平 {model.Beams.Count(b => b.Direction == BeamDirection.Horizontal)}・垂直 {model.Beams.Count(b => b.Direction == BeamDirection.Vertical)}）" +
                            $" 単柱 {model.SinglePillarCount} K柱 {model.KPillarCount} B {model.BCount} BG {model.BGCount} 連結 {model.Braces.Count}");
                 await store.LogAsync("取り込み", $"{project.ProjectName} / {item.FloorName} ← {item.FileName}", record.Id);
             }
-            catch (OperationCanceledException) { item.State = "中止"; throw; }
-            catch (FloorLimitException ex) { item.State = "中止"; log.Report("× " + ex.Message); break; }
+            catch (OperationCanceledException) { item.State = "中止"; view?.Event(AnalysisEvent.Finished(false, "中止しました")); throw; }
+            catch (FloorLimitException ex)
+            {
+                item.State = "中止";
+                log.Report("× " + ex.Message);
+                view?.Event(AnalysisEvent.Finished(false, "× " + ex.Message));
+                break;
+            }
             catch (Exception ex)
             {
                 item.State = "失敗";
-                log.Report("× 失敗: " + ex.GetBaseException().Message);
+                // どのステップで失敗したか（AnalysisStepException）が分かるよう、外側のメッセージも出す
+                string reason = ex is AnalysisStepException ? ex.Message : ex.GetBaseException().Message;
+                Finish(false, "× 失敗: " + reason);
                 AppLog.Error("取り込みに失敗: " + item.Path, ex);
             }
         }
@@ -117,11 +133,17 @@ public static class ImportService
     }
 
     private static (FloorModel? Model, ParseSetup? Setup, double[]? Fingerprint) Analyze(string path, AnalysisOptions options, CustomerSettings? settings,
-        string? customerId, bool auto, IAnalysisReporter reporter, IProgress<string> log, CancellationToken ct)
+        string? customerId, bool auto, IAnalysisReporter reporter, CancellationToken ct)
     {
         var doc = JwwDocument.Load(path);
+        // 過程の表示：図面の縮図
+        if (reporter.WantsShapes) reporter.Event(AnalysisEvent.DrawingRead(PreviewGeometry.From(doc)));
         if (!auto)
-            return (new FloorAnalyzer(doc, options, reporter) { Cancellation = ct }.Run(), null, null);
+        {
+            reporter.Message("設計設定の線色どおりに解析します（自動解析は使いません）");
+            AutoParser.ReportSetup(reporter, ParseSetup.From(options));
+            return (RunSteps(doc, options, reporter, ct), null, null);
+        }
 
         // 自動解析：似た図面の記憶 → 顧客設定 → 図面からの推定、の順に出発点を決めて色を確かめる
         double[]? fingerprint = null;
@@ -134,20 +156,47 @@ public static class ImportService
             {
                 saved = best.Profile.Setup;
                 label = $"記憶した図面（類似度 {best.Similarity:0.000}）";
+                reporter.Message($"描き方の記憶「{best.Profile.Source}」（類似度 {best.Similarity:0.000}）の設定から始めます");
             }
         }
         catch (Exception ex) { AppLog.Warn("図面の特徴の計算に失敗: " + ex.Message); }
 
         var parser = AutoParser.Run(doc, options, saved, reporter, ct, label);
-        foreach (var note in parser.Notes) log.Report("  " + note);
-        if (parser.FallbackReason != null) log.Report("  " + parser.FallbackReason);
         if (parser.Model != null && parser.ChosenValid)
         {
-            log.Report("  採用した設定: " + parser.Chosen);
+            AppLog.Info("採用した設定: " + parser.Chosen);   // 画面には役割ごとの「採用」で伝えてある
+            ReportSteps(reporter, parser.Final);
             return (parser.Model, parser.Chosen, fingerprint);
         }
-        if (parser.SkippedReason != null) log.Report("  自動解析を省略: " + parser.SkippedReason);
-        return (parser.Model ?? new FloorAnalyzer(doc, options, reporter) { Cancellation = ct }.Run(), null, null);
+        // 自動解析で決まらなかった：設計設定の線色どおりに解析する（色の割当もその値に戻す）
+        reporter.Message("自動解析では決まらなかったため、設計設定の線色どおりに解析します");
+        AutoParser.ReportSetup(reporter, ParseSetup.From(options));
+        return (RunSteps(doc, options, reporter, ct), null, null);
+    }
+
+    /// <summary>設定どおりに解析する（手順をそのまま報告する）。</summary>
+    private static FloorModel RunSteps(JwwDocument doc, AnalysisOptions options, IAnalysisReporter reporter, CancellationToken ct)
+    {
+        reporter.Event(AnalysisEvent.ParseBegin(FloorAnalyzer.StepNames));
+        return new FloorAnalyzer(doc, options, reporter) { Cancellation = ct }.Run();
+    }
+
+    /// <summary>
+    /// 自動解析で採用した設定の解析の手順を報告する。採用した解析は試行の中で済んでいるので、
+    /// そのときの記録（ステップごとの時間・結果・識別した図形）を順に流す。
+    /// </summary>
+    private static void ReportSteps(IAnalysisReporter reporter, TrialResult? final)
+    {
+        if (final == null || final.Steps.Count == 0) return;
+        reporter.Event(AnalysisEvent.ParseBegin(FloorAnalyzer.StepNames));
+        int total = FloorAnalyzer.StepNames.Count;
+        for (int i = 0; i < final.Steps.Count; i++)
+        {
+            var step = final.Steps[i];
+            reporter.StepStarted(step.Name, i + 1, total);
+            if (step.Shapes != null) reporter.StepShapes(step.Name, step.Shapes);
+            reporter.StepFinished(step.Name, i + 1, total, step.ElapsedMs, step.Summary);
+        }
     }
 }
 

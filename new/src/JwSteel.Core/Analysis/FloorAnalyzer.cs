@@ -62,6 +62,19 @@ public sealed partial class FloorAnalyzer
         _log.Message(text);
     }
 
+    /// <summary>解析の手順（<see cref="Run"/> が実行する順）</summary>
+    public static IReadOnlyList<string> StepNames { get; } = new[]
+    {
+        "梁線の変換", "梁の識別", "柱ソリッドの読み込み", "切断位置の識別", "柱の識別", "K柱タイプの判定", "柱と梁の関係判定", "ブロック帰属の判定",
+        "文字の識別", "柱符号の対応付け", "切断梁の生成", "追加穴の処理", "下階柱の識別", "連結の識別", "連結間隔の判定", "最終補正",
+    };
+
+    /// <summary>終わった時点の図形を過程の表示へ渡すステップ（最後のステップは常に渡す）</summary>
+    private static readonly HashSet<string> ShapeSteps = new()
+    {
+        "梁の識別", "切断位置の識別", "柱の識別", "切断梁の生成", "追加穴の処理", "下階柱の識別", "連結の識別",
+    };
+
     public FloorModel Run()
     {
         Say("scale : 1/" + _o.Scale);
@@ -88,7 +101,9 @@ public sealed partial class FloorAnalyzer
             ("最終補正", Revise, () => $"梁 {_m.Beams.Count}本"),
         };
 
+        Debug.Assert(steps.Select(t => t.Name).SequenceEqual(StepNames));
         var total = Stopwatch.StartNew();
+        bool shapes = _log.WantsShapes;
         for (int i = 0; i < steps.Count; i++)
         {
             Cancellation.ThrowIfCancellationRequested();
@@ -98,7 +113,12 @@ public sealed partial class FloorAnalyzer
             try { run(); }
             catch (OperationCanceledException) { throw; }
             catch (Exception ex) { throw new AnalysisStepException(name, ex); }
-            _log.StepFinished(name, i + 1, steps.Count, sw.ElapsedMilliseconds, summary?.Invoke());
+            long ms = sw.ElapsedMilliseconds;
+            // 過程の表示用：図形が増えるステップの後だけ、識別できている図形を写しておく
+            if (shapes && (i == steps.Count - 1 || ShapeSteps.Contains(name))
+                && RecognizedShapes.From(_m, final: i == steps.Count - 1) is { } snapshot)
+                _log.StepShapes(name, snapshot);
+            _log.StepFinished(name, i + 1, steps.Count, ms, summary?.Invoke());
             if (i == 1 && Raw.Count == 0) Say($"{_o.BeamColor}番の色ではビームを識別できません");
         }
         if (_m.Pillars.Count == 0) Say($"色番号{_o.PillarColor}は柱を識別できません");
@@ -216,21 +236,98 @@ public sealed partial class FloorAnalyzer
         catch (OverflowException) { return Math.Sign(det); }
     }
 
-    /// <summary>交差する 2 本の線の組（× 印）を探す。1 本の線は 1 組にしか使わない。</summary>
-    internal static List<(Seg First, Seg Second, Pt Cross)> FindCrossPairs(List<Seg> lines)
+    /// <summary>
+    /// 交差する 2 本の線の組（× 印）を探す。1 本の線は 1 組にしか使わない。
+    /// 線 i の相手は、まだ使っていない線のうち i より後ろで最初に交わる線（総当たりと同じ結果）。
+    /// 線が数万本ある図面でも終わるように、外接矩形が重なりうる線だけを格子で絞り込んでから調べる。
+    /// </summary>
+    internal static List<(Seg First, Seg Second, Pt Cross)> FindCrossPairs(List<Seg> lines, CancellationToken ct = default)
     {
         var pairs = new List<(Seg, Seg, Pt)>();
-        var used = new bool[lines.Count];
-        for (int i = 0; i < lines.Count; i++)
+        int n = lines.Count;
+        if (n < 2) return pairs;
+        var used = new bool[n];
+
+        // 格子：1 辺あたり √n 個ほど。広い範囲にまたがる線は格子に入れず、常に候補にする
+        double minX = double.MaxValue, minY = double.MaxValue, maxX = double.MinValue, maxY = double.MinValue;
+        foreach (var l in lines)
+        {
+            minX = Math.Min(minX, l.MinX); maxX = Math.Max(maxX, l.MaxX);
+            minY = Math.Min(minY, l.MinY); maxY = Math.Max(maxY, l.MaxY);
+        }
+        int side = Math.Clamp((int)Math.Sqrt(n), 1, 512);
+        double cw = (maxX - minX) / side, ch = (maxY - minY) / side;
+        bool grid = n > 64 && cw > 0 && ch > 0 && !double.IsNaN(cw) && !double.IsNaN(ch) && !double.IsInfinity(cw) && !double.IsInfinity(ch);
+        if (!grid)
+        {
+            for (int i = 0; i < n; i++)
+            {
+                if (used[i]) continue;
+                ct.ThrowIfCancellationRequested();
+                for (int j = i + 1; j < n; j++)
+                {
+                    if (used[j]) continue;
+                    var c = ProperCrossing(lines[i], lines[j]);
+                    if (c is null) continue;
+                    used[i] = used[j] = true;
+                    pairs.Add((lines[i], lines[j], c));
+                    break;
+                }
+                used[i] = true;
+            }
+            return pairs;
+        }
+
+        int CellX(double x) => Math.Clamp((int)((x - minX) / cw), 0, side - 1);
+        int CellY(double y) => Math.Clamp((int)((y - minY) / ch), 0, side - 1);
+        const int MaxCells = 64;
+        var cells = new List<int>?[side * side];
+        var wide = new List<int>();
+        var isWide = new bool[n];
+        for (int i = 0; i < n; i++)
+        {
+            var l = lines[i];
+            int x0 = CellX(l.MinX), x1 = CellX(l.MaxX), y0 = CellY(l.MinY), y1 = CellY(l.MaxY);
+            if ((long)(x1 - x0 + 1) * (y1 - y0 + 1) > MaxCells) { wide.Add(i); isWide[i] = true; continue; }
+            for (int y = y0; y <= y1; y++)
+                for (int x = x0; x <= x1; x++)
+                    (cells[y * side + x] ??= new List<int>()).Add(i);
+        }
+
+        var cand = new List<int>();
+        var stamp = new int[n];
+        for (int i = 0; i < n; i++)
         {
             if (used[i]) continue;
-            for (int j = i + 1; j < lines.Count; j++)
+            if ((i & 255) == 0) ct.ThrowIfCancellationRequested();
+            var li = lines[i];
+            cand.Clear();
+            if (isWide[i])
             {
-                if (used[j]) continue;
-                var c = ProperCrossing(lines[i], lines[j]);
+                // 広い線は全部の線が相手になりうる
+                for (int j = i + 1; j < n; j++) if (!used[j]) cand.Add(j);
+            }
+            else
+            {
+                int x0 = CellX(li.MinX), x1 = CellX(li.MaxX), y0 = CellY(li.MinY), y1 = CellY(li.MaxY);
+                for (int y = y0; y <= y1; y++)
+                    for (int x = x0; x <= x1; x++)
+                    {
+                        var cell = cells[y * side + x];
+                        if (cell == null) continue;
+                        foreach (int j in cell)
+                            if (j > i && !used[j] && stamp[j] != i + 1) { stamp[j] = i + 1; cand.Add(j); }
+                    }
+                foreach (int j in wide)
+                    if (j > i && !used[j]) cand.Add(j);
+                cand.Sort();
+            }
+            foreach (int j in cand)
+            {
+                var c = ProperCrossing(li, lines[j]);
                 if (c is null) continue;
                 used[i] = used[j] = true;
-                pairs.Add((lines[i], lines[j], c));
+                pairs.Add((li, lines[j], c));
                 break;
             }
             used[i] = true;

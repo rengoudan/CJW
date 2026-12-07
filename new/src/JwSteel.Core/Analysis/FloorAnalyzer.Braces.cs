@@ -14,7 +14,7 @@ public sealed partial class FloorAnalyzer
     private void ParseBraces()
     {
         _m.BraceMethodUsed = null;
-        var pairs = FindCrossPairs(_braceLines);
+        var pairs = FindCrossPairs(_braceLines, Cancellation);
         if (pairs.Count == 0) return;
 
         var configured = _o.BraceParsing;

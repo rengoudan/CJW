@@ -96,6 +96,7 @@ public sealed partial class FloorAnalyzer
         for (int i = 0; i < _pillarLines.Count; i++)
         {
             if (crossing[i]) continue;
+            Cancellation.ThrowIfCancellationRequested();
             for (int j = i + 1; j < _pillarLines.Count; j++)
                 if (ProperCrossing(_pillarLines[i], _pillarLines[j]) is not null)
                     crossing[i] = crossing[j] = true;
@@ -205,16 +206,40 @@ public sealed partial class FloorAnalyzer
             return diff <= 15.0;
         }
 
+        // 正方形どうしをつなぐ線を先に集めておく（正方形の組ごとに全部の線を調べ直すと、大きな図面で終わらない）。
+        // 線ごとに「両端がどの正方形の辺に乗るか」を調べ、組 (i < j) → その組をつなぐ線（segs の順）にする。
+        var linksOf = new Dictionary<(int, int), List<Seg>>();
+        {
+            var onA = new List<int>();
+            var onB = new List<int>();
+            foreach (var l in segs)
+            {
+                Cancellation.ThrowIfCancellationRequested();
+                onA.Clear();
+                onB.Clear();
+                for (int k = 0; k < squares.Count; k++)
+                {
+                    if (OnSquare(l.A, squares[k].Corners)) onA.Add(k);
+                    if (OnSquare(l.B, squares[k].Corners)) onB.Add(k);
+                }
+                foreach (int x in onA)
+                    foreach (int y in onB)
+                    {
+                        if (x == y) continue;
+                        var key = x < y ? (x, y) : (y, x);
+                        if (!linksOf.TryGetValue(key, out var list)) linksOf[key] = list = new List<Seg>();
+                        if (list.Count == 0 || !ReferenceEquals(list[^1], l)) list.Add(l);
+                    }
+            }
+        }
+
         var result = new List<Pillar>();
         var connected = new HashSet<int>();
         for (int i = 0; i < squares.Count; i++)
             for (int j = i + 1; j < squares.Count; j++)
             {
                 var s1 = squares[i]; var s2 = squares[j];
-                var links = segs.Where(l =>
-                    (OnSquare(l.A, s1.Corners) && OnSquare(l.B, s2.Corners)) ||
-                    (OnSquare(l.A, s2.Corners) && OnSquare(l.B, s1.Corners))).ToList();
-                if (links.Count < 2) continue;
+                if (!linksOf.TryGetValue((i, j), out var links) || links.Count < 2) continue;
                 bool pair = false;
                 for (int a = 0; a < links.Count && !pair; a++)
                     for (int b = a + 1; b < links.Count && !pair; b++)

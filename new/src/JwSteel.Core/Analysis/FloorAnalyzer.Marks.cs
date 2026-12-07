@@ -329,7 +329,7 @@ public sealed partial class FloorAnalyzer
 
     private void ParseAddedHoles()
     {
-        var marks = FindCrossPairs(_addedHoleLines)
+        var marks = FindCrossPairs(_addedHoleLines, Cancellation)
             .Select(p => new AddedHoleMark { Center = p.Cross, Line1 = p.First, Line2 = p.Second }).ToList();
         foreach (var beam in _m.Beams)
             foreach (var mark in marks.Where(m => !m.HasBeam && beam.Contains(m.Center)))
@@ -346,7 +346,7 @@ public sealed partial class FloorAnalyzer
 
     private void ParseDownPillars()
     {
-        var marks = FindCrossPairs(_downPillarLines)
+        var marks = FindCrossPairs(_downPillarLines, Cancellation)
             .Select(p => new DownPillarMark { Center = p.Cross, Line1 = p.First, Line2 = p.Second }).ToList();
         _m.DownPillars = marks;
 

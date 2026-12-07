@@ -28,9 +28,9 @@ public static class SmokeTest
         return true;
     }
 
-    private static async Task ShotAsync(MainWindow w, string outDir, string name)
+    private static async Task ShotAsync(Window w, string outDir, string name, int delay = 700)
     {
-        await Task.Delay(700);
+        await Task.Delay(delay);
         w.UpdateLayout();
         var root = (FrameworkElement)w.Content;
         var bmp = new RenderTargetBitmap((int)root.ActualWidth, (int)root.ActualHeight, 96, 96, PixelFormats.Pbgra32);
@@ -53,9 +53,20 @@ public static class SmokeTest
             var project = new Project { ProjectName = "テスト邸", SiteAddress = "東京都", FloorQuantity = 2, CustomerId = customer.Id };
             await store.SaveProjectAsync(project);
 
-            var items = new List<ImportItem> { new() { Path = jww, FloorName = "2F" } };
-            int n = await ImportService.RunAsync(project, items, new ImportChoices(false, BraceKind.BR8, null), new Progress<string>(log.Add), default);
-            log.Add($"imported {n}");
+            // 取り込みの画面（解析の過程の表示）で取り込む
+            var import = new ImportWindow(project, new[] { jww }, null) { Owner = w };
+            import.Show();
+            var item = ((IEnumerable<ImportItem>)import.Files.ItemsSource).First();
+            item.FloorName = "2F";
+            import.StartButton.RaiseEvent(new RoutedEventArgs(System.Windows.Controls.Primitives.ButtonBase.ClickEvent));
+            await ShotAsync(import, outDir, "00-import-running", 1200);
+            for (int i = 0; i < 6000 && item.State is "待機" or "解析中…"; i++) await Task.Delay(100);
+            log.Add($"import state: {item.State}");
+            await ShotAsync(import, outDir, "00-import-replay", 900);
+            await ShotAsync(import, outDir, "00-import-done", 9000);
+            if (import.ProcessHost.Content is Controls.ParseProcessView view)
+                foreach (var line in view.LogLines) log.Add("  | " + line);
+            import.Close();
             await Task.Delay(300);
 
             var projects = new ProjectsPage();

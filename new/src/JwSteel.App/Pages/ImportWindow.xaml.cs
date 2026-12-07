@@ -1,5 +1,7 @@
 using System.ComponentModel;
 using System.Windows;
+using System.Windows.Controls;
+using JwSteel.App.Controls;
 using JwSteel.Core;
 using JwSteel.Data;
 
@@ -11,6 +13,9 @@ public partial class ImportWindow : Window
     private readonly List<ImportItem> _items;
     private CancellationTokenSource? _cts;
     private bool _running;
+    /// <summary>図面ごとの解析の過程の表示（取り込みを始めた図面だけ）</summary>
+    private readonly Dictionary<ImportItem, ParseProcessView> _views = new();
+    private readonly UIElement _placeholder;
 
     public ImportWindow(Project project, string[] files, CustomerSettings? settings)
     {
@@ -31,14 +36,23 @@ public partial class ImportWindow : Window
         };
         SpanBox.SelectedIndex = 0;
         ModeText.Text = settings?.AutoParse == false ? "顧客の設計設定（線色）どおりに解析します" : "自動解析：線色を図面から確かめて解析します";
+        _placeholder = (UIElement)ProcessHost.Content;
+        foreach (var item in _items) item.PropertyChanged += Item_PropertyChanged;
         Closing += OnClosing;
+        Closed += (_, _) => { foreach (var v in _views.Values) v.Shutdown(); };
     }
 
-    private void Log(string text)
+    /// <summary>図面に結び付かない知らせ（件数・中止・取り込めない理由）は下の 1 行に出す。</summary>
+    private void Log(string text) => StatusLine.Text = text.Trim();
+
+    /// <summary>解析が始まった図面を一覧で選ぶ（その図面の過程を表示する）。</summary>
+    private void Item_PropertyChanged(object? sender, PropertyChangedEventArgs e)
     {
-        LogBox.AppendText(text + Environment.NewLine);
-        LogBox.ScrollToEnd();
+        if (e.PropertyName == nameof(ImportItem.State) && sender is ImportItem { State: "解析中…" } item) Files.SelectedItem = item;
     }
+
+    private void Files_SelectionChanged(object sender, SelectionChangedEventArgs e) =>
+        ProcessHost.Content = Files.SelectedItem is ImportItem item && _views.TryGetValue(item, out var view) ? view : _placeholder;
 
     private async void Start_Click(object sender, RoutedEventArgs e)
     {
@@ -61,6 +75,17 @@ public partial class ImportWindow : Window
         CloseButton.IsEnabled = false;
         Files.IsReadOnly = true;
         var progress = new Progress<string>(Log);
+        // 図面ごとに過程の表示を用意する（やり直す図面は作り直す）
+        foreach (var i in pending)
+        {
+            if (_views.Remove(i, out var old)) old.Shutdown();
+            var view = new ParseProcessView(i.FileName);
+            _views[i] = view;
+            i.Reporter = view.Reporter;
+        }
+        if (Files.SelectedItem is not ImportItem selected || !_views.ContainsKey(selected)) Files.SelectedItem = pending[0];
+        Files_SelectionChanged(Files, null!);
+        Log("");
         try
         {
             int done = await ImportService.RunAsync(_project, pending, choices, progress, _cts.Token);
