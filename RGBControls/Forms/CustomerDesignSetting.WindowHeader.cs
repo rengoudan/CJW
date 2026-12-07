@@ -32,6 +32,7 @@ namespace RGBJWMain.Forms
                 MinimizeBox = true,
                 MaximizeBox = true,
                 DragMove = true,
+                ShowButton = true,
             };
             Controls.Add(_windowHeader);
         }

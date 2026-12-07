@@ -50,7 +50,7 @@ namespace RGBControls.Pages
         // ───────── ワークベンチからの操作 ─────────
 
         /// <summary>工事を追加（工事一覧の「工事を追加」と同じ）。</summary>
-        public Task AddProjectFromHomeAsync() => AddProjectAsync();
+        public Task AddProjectFromHomeAsync(long? customerId = null) => AddProjectAsync(customerId);
 
         /// <summary>図面の取り込み（工事一覧の「アップロード」と同じ確認・流れ。複数ファイル可）。</summary>
         public async Task ImportFromHomeAsync(long mainId)

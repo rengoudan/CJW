@@ -41,7 +41,7 @@ namespace RGBControls
 
             _factories[WorkbenchNav.Projects] = () => ProjectsPage;
             _factories[WorkbenchNav.Budget] = () => new JwBudgePage();
-            _factories[WorkbenchNav.Customers] = () => new JwCustomerPage();
+            _factories[WorkbenchNav.Customers] = () => new JwCustomerPage(this);
             _factories[WorkbenchNav.BaseData] = () => new NewBaseDataPage();
             _factories[WorkbenchNav.Logs] = () => new LogPage();
 

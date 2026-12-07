@@ -19,7 +19,7 @@ namespace RGBControls
             await ProjectsPage.SetHomeFilterAsync(ids, label);
         }
 
-        public Task AddProjectAsync() => ProjectsPage.AddProjectFromHomeAsync();
+        public Task AddProjectAsync(long? customerId = null) => ProjectsPage.AddProjectFromHomeAsync(customerId);
         public Task ImportAsync(long mainId) => ProjectsPage.ImportFromHomeAsync(mainId);
         public Task OpenNeedCheckAsync(string subId) => ProjectsPage.OpenNeedCheckFromHomeAsync(subId);
         public Task ExportCsvAsync(string subId) => ProjectsPage.ExportCsvFromHomeAsync(subId);
