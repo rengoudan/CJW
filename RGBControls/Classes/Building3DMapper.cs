@@ -94,6 +94,30 @@ namespace RGBControls.Classes
                     Length = l.Length,
                 });
             }
+
+            // 2026年12月8日 金物（B・BG）。Location＝接合の中心、Directed＝金物が付く側（図面は Y 上向き：Up＝+Y）
+            foreach (var lp in sub.JwLinkPartDatas)
+            {
+                if (lp.Location == null || lp.GouJianType == GouJianType.None) continue;
+                var (nx, ny) = lp.Directed switch
+                {
+                    TaggDirect.Up => (0, 1),
+                    TaggDirect.Down => (0, -1),
+                    TaggDirect.Left => (-1, 0),
+                    TaggDirect.Right => (1, 0),
+                    _ => (0, 0),
+                };
+                if (nx == 0 && ny == 0) continue;
+                floor.Fittings.Add(new BuildingFitting
+                {
+                    Id = lp.Id ?? "",
+                    Kind = lp.GouJianType == GouJianType.BG ? FittingKind.BG : FittingKind.B,
+                    X = lp.Location.X * s, Y = lp.Location.Y * s,
+                    Nx = nx, Ny = ny,
+                    BeamId = lp.BeamId ?? "",
+                    IsSplit = lp.IsLianjie,
+                });
+            }
             return floor;
         }
 

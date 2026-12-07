@@ -59,6 +59,32 @@ namespace JwBeam3D.Building
         public List<(double X, double Y)> DownMarks { get; } = new();
         /// <summary>2026年11月27日 連接線（ブレース）。始点・終点はこの階の梁の左面（下フランジ下面）の高さ。</summary>
         public List<BuildingLink> Links { get; } = new();
+        /// <summary>2026年12月8日 金物（B・BG）。梁のウェブの片側に 1 個ずつ（表と裏で対）。</summary>
+        public List<BuildingFitting> Fittings { get; } = new();
+    }
+
+    public enum FittingKind { B, BG }
+
+    /// <summary>
+    /// 2026年12月8日 金物 1 個（docs/b-bg-fittings.svg）。
+    /// B：底板（4 穴）をウェブに当て、中リブが上下フランジの間を通る。柱・束の位置と、同じ向きの梁の分割位置に表裏で B＋B。
+    /// BG：B と同じ形で中リブだけ外へ長く、その 2 穴を敗方（端が当たる梁）のウェブの穴に合わせる。
+    ///     T 形＝敗方側 BG＋裏 B、十字＝BG＋BG。
+    /// </summary>
+    public sealed class BuildingFitting
+    {
+        public string Id { get; init; } = "";
+        public FittingKind Kind { get; init; }
+        /// <summary>接合の中心（実寸 mm、階の図面座標系）。取り付く梁の中心線上。</summary>
+        public double X { get; init; }
+        public double Y { get; init; }
+        /// <summary>金物が付く側（ウェブから見た外向き）。(0,±1)＝水平梁の上下、(±1,0)＝垂直梁の左右。</summary>
+        public int Nx { get; init; }
+        public int Ny { get; init; }
+        /// <summary>取り付く梁（勝方）の Id。分割前の親梁の Id のことがあるので、表示側で位置からも探す。</summary>
+        public string BeamId { get; init; } = "";
+        /// <summary>同じ向きの梁の分割位置（中リブが継ぎ目に来る）。</summary>
+        public bool IsSplit { get; init; }
     }
 
     public sealed class BuildingLink
@@ -98,6 +124,28 @@ namespace JwBeam3D.Building
         public bool ShowHoles { get; set; } = true;
         /// <summary>連接線を表示するか。</summary>
         public bool ShowLinks { get; set; } = true;
+        /// <summary>金物（B・BG）を表示するか。</summary>
+        public bool ShowFittings { get; set; } = true;
+    }
+
+    /// <summary>
+    /// 2026年12月8日 金物の表示寸法（mm）。docs/b-bg-fittings.svg の比率と、穴の規則（56 ピッチ、G 端 35）から決めた表示用の値。
+    /// </summary>
+    public static class FittingDefaults
+    {
+        public const double BaseWidth = 100;     // 底板の幅（材軸方向）
+        public const double BaseThickness = 6;   // 底板の厚さ
+        public const double CapWidth = 116;      // 上下の板の幅（材軸方向）
+        public const double CapThickness = 8;    // 上下の板の厚さ
+        public const double RibThickness = 6;    // 中リブの厚さ
+        public const double MaxDepth = 42;       // ウェブ面から外への出（フランジの内側に収める）
+        public const double FlangeClearance = 5; // フランジ縁から金物の先までの控え
+        public const double BoltPitch = 56;      // 穴の間隔（縦・横とも）
+        public const double BoltHeadRadius = 13;
+        public const double BoltHeadHeight = 10;
+        public const double GEdge = 35;          // 敗方の端面から G 穴まで／G 穴からリブ先端まで
+        public const double DefaultGap = 5;      // 勝方のフランジ縁と敗方の端面の隙間（敗方が見つからないとき）
+        public const double HostTolerance = 60;  // 取り付く梁を位置から探すときの材軸方向の許容差
     }
 
     public static class BuildingDefaults
