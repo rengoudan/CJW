@@ -152,8 +152,10 @@ namespace RGBControls.Classes
             return s.Length == 0 ? "_" : s;
         }
 
+        public static string KindFolderName(Kind kind) => kind switch { Kind.Jww => "jww", Kind.Csv => "csv", _ => "excel" };
+
         public static string FloorDir(string projectFolder, string? floorName, Kind kind) =>
-            Path.Combine(projectFolder, SafeName(floorName ?? ""), kind switch { Kind.Jww => "jww", Kind.Csv => "csv", _ => "excel" });
+            Path.Combine(projectFolder, SafeName(floorName ?? ""), KindFolderName(kind));
 
         public static string BeamDir(string projectFolder, string? floorName) =>
             Path.Combine(FloorDir(projectFolder, floorName, Kind.Jww), BeamFolderName);
@@ -209,6 +211,41 @@ namespace RGBControls.Classes
             catch (Exception ex)
             {
                 JwLogging.AppLog.Warn(ex, "フォルダを開けませんでした {Folder}", dir);
+            }
+        }
+
+        /// <summary>工事の作業フォルダ内の、階ごとの種類フォルダ（作業フォルダ\階\jww など）を列挙する。</summary>
+        public static IEnumerable<string> KindDirs(string projectFolder, Kind kind)
+        {
+            if (!Directory.Exists(projectFolder)) yield break;
+            foreach (var floor in Directory.EnumerateDirectories(projectFolder))
+            {
+                var dir = Path.Combine(floor, KindFolderName(kind));
+                if (Directory.Exists(dir)) yield return dir;
+            }
+        }
+
+        /// <summary>工事の作業フォルダの中に、種類（jww/csv/excel）の出力が 1 つでもあるか。</summary>
+        public static bool HasKindFiles(string projectFolder, Kind kind)
+        {
+            try { return KindDirs(projectFolder, kind).Any(HasFiles); }
+            catch { return false; }
+        }
+
+        /// <summary>工事の種類別の出力を開く。中に出力があれば最新のファイルを選択、無ければ作業フォルダを開く。</summary>
+        public static void RevealProject(string projectFolder, Kind kind)
+        {
+            try
+            {
+                var latest = KindDirs(projectFolder, kind)
+                    .SelectMany(d => new DirectoryInfo(d).EnumerateFiles("*", SearchOption.AllDirectories))
+                    .OrderByDescending(f => f.LastWriteTime).FirstOrDefault();
+                if (latest != null) System.Diagnostics.Process.Start("explorer.exe", $"/select,\"{latest.FullName}\"");
+                else OpenFolder(projectFolder);
+            }
+            catch (Exception ex)
+            {
+                JwLogging.AppLog.Warn(ex, "フォルダを開けませんでした {Folder}", projectFolder);
             }
         }
 

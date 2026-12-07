@@ -11,7 +11,8 @@ namespace RGBControls.Pages
         void ShowNav(WorkbenchNav nav);
         /// <summary>工事一覧へ移動し、ids の工事だけに絞り込む（null なら絞り込みなし）。</summary>
         Task ShowProjectsAsync(IEnumerable<long>? ids, string? label);
-        Task AddProjectAsync();
+        /// <summary>工事を追加。customerId を渡すと、その顧客を選んだ状態でダイアログを開く。</summary>
+        Task AddProjectAsync(long? customerId = null);
         Task ImportAsync(long mainId);
         Task OpenNeedCheckAsync(string subId);
         Task ExportCsvAsync(string subId);

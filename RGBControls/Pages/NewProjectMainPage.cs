@@ -42,7 +42,6 @@ namespace RGBControls.Pages
             {
                 new AntdUI.Column("ProjectName", "工事名"),
                                 new AntdUI.Column("Id", "状態") { Render = RenderProjectStatus }, // 2026年11月22日
-                                new AntdUI.Column("Biaochi", "縮尺"),
                                 new AntdUI.Column("BeamsNumber", "梁数"),
                                 new AntdUI.Column("KPillarCount", "K 柱 トータル"),
                                 new AntdUI.Column("SinglePillarCount", "単柱"),
@@ -50,7 +49,8 @@ namespace RGBControls.Pages
                                 new AntdUI.Column("BCount", "B"),
                                 new AntdUI.Column("BGCount", "BG"),
                                 new AntdUI.Column("FloorQuantity", "階数"),
-                                new AntdUI.Column("ParsedQuantity", "解析数")
+                                new AntdUI.Column("ParsedQuantity", "解析数"),
+                                new AntdUI.Column("Operation", "操作") { Render = RenderProjectLinks }, // 2026年12月6日 工事の出力フォルダ（jww/csv/excel）を開く
 
             };
             this.table1.Columns = new AntdUI.ColumnCollection
@@ -802,7 +802,8 @@ namespace RGBControls.Pages
         private async void button1_Click(object sender, EventArgs e) => await AddProjectAsync();
 
         /// <summary>工事を追加（ボタン・ワークベンチ共通。2026年11月24日 ワークベンチから完了を待てるよう Task に分離）</summary>
-        private async Task AddProjectAsync()
+        // 2026年12月6日 customerId を渡すと顧客を選んだ状態で開く（顧客管理の「この顧客で工事を追加」）
+        private async Task AddProjectAsync(long? customerId = null)
         {
             AntdEditOption option = new AntdEditOption();
             option.AutoLabelWidth = true;
@@ -818,7 +819,7 @@ namespace RGBControls.Pages
             var cdlst = await jwqitaService.GetAllJwCustomerDatasAsync(null);
             var cuslst = cdlst;
 
-            option.AddCombobox("JwCustomerDataId", "顧客", cuslst, "CompanyName", "Id", 0);
+            option.AddCombobox("JwCustomerDataId", "顧客", cuslst, "CompanyName", "Id", customerId ?? 0);
             // 2026年12月5日 作業フォルダ（空欄なら既定の「出力フォルダ\工事名」）
             option.AddFolder("WorkFolder", "作業フォルダ", "", WorkFolderPlaceholder(""));
             //option.AddCombobox("Info", "关联", infoList, "Name", "Id", "2");

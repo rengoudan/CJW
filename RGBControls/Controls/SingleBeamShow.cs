@@ -273,7 +273,9 @@ namespace RGBJWMain.Controls
                 float flx = Convert.ToSingle(_minx) * scale;
                 float fly = Convert.ToSingle(_maxy) * scale;
                 z.Transform = myMatrix;
-                z.TranslateTransform(-flx, fly, MatrixOrder.Append);
+                // 2026年12月7日 図をコントロールの中央に置く（余白を左右・上下に均等に分ける）
+                float offx = OffsetX(scale), offy = OffsetY(scale);
+                z.TranslateTransform(-flx + offx, fly + offy, MatrixOrder.Append);
 
                 //pe.Graphics.TranslateTransform(-origin.X,  origin.Y/fly);
                 //pe.Graphics.ScaleTransform(sscale, sscale);
@@ -353,8 +355,8 @@ namespace RGBJWMain.Controls
                         float tx = (float)sunpou.m_Moji.m_start_x; // 逻辑坐标
                         float ty = (float)sunpou.m_Moji.m_start_y;
 
-                        float sx = Convert.ToSingle(scale * (tx - _minx));     // 映射到屏幕
-                        float sy = Convert.ToSingle(scale * (_maxy - ty));
+                        float sx = Convert.ToSingle(scale * (tx - _minx)) + offx;     // 映射到屏幕
+                        float sy = Convert.ToSingle(scale * (_maxy - ty)) + offy;
 
                         z.DrawString(smsg, ftext, brushsolid, new PointF(sx, sy));
                     }

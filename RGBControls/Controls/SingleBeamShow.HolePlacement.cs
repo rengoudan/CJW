@@ -114,8 +114,15 @@ namespace RGBJWMain.Controls
             return scale > 0;
         }
 
-        private float ToScreenX(double x, float scale) => (float)((x - _minx) * scale);
-        private float ToScreenY(double y, float scale) => (float)((_maxy - y) * scale);
+        // 2026年12月7日 図をコントロールの中央に置くための余白（図の範囲 × scale が収まらない方向は 0）
+        private float OffsetX(float scale) => Math.Max(0f, (float)((Width - (_maxx - _minx) * scale) / 2));
+        private float OffsetY(float scale) => Math.Max(0f, (float)((Height - (_maxy - _miny) * scale) / 2));
+
+        private float ToScreenX(double x, float scale) => (float)((x - _minx) * scale) + OffsetX(scale);
+        private float ToScreenY(double y, float scale) => (float)((_maxy - y) * scale) + OffsetY(scale);
+        // ToScreenX / ToScreenY の逆変換（画面 → 図の座標）
+        private double ToModelX(float sx, float scale) => (sx - OffsetX(scale)) / scale + _minx;
+        private double ToModelY(float sy, float scale) => _maxy - (sy - OffsetY(scale)) / scale;
 
         private double SnapX(double x)
         {
@@ -171,7 +178,7 @@ namespace RGBJWMain.Controls
             if (!_clipped && (_hookedForm == null || _hookedForm.ContainsFocus)) ApplyClip(scale);
             if (_lastMouseX == e.X && _hoverX != null) return;
             _lastMouseX = e.X;
-            _hoverX = SnapX(e.X / scale + _minx);
+            _hoverX = SnapX(ToModelX(e.X, scale));
             Invalidate();
         }
 
@@ -231,8 +238,8 @@ namespace RGBJWMain.Controls
         private void PickManualHole(MouseEventArgs e)
         {
             if ((e.Button != MouseButtons.Left && e.Button != MouseButtons.Right) || ManualHoleTargets.Count == 0 || !TryGetTransform(out var scale)) return;
-            double x = e.X / scale + _minx;
-            double y = _maxy - e.Y / scale;   // ToScreenY の逆変換
+            double x = ToModelX(e.X, scale);
+            double y = ToModelY(e.Y, scale);
             var hit = ManualHoleTargets
                 .Where(t => x >= t.MinX && x <= t.MaxX && y >= t.MinY && y <= t.MaxY)
                 .OrderBy(t => Math.Abs(t.CenterX - x))
@@ -249,7 +256,7 @@ namespace RGBJWMain.Controls
             if (e.Button == MouseButtons.Right) { CancelHolePlacement(); return; }
             if (e.Button != MouseButtons.Left || !TryGetTransform(out var scale)) return;
             Focus();
-            _hoverX ??= SnapX(e.X / scale + _minx);
+            _hoverX ??= SnapX(ToModelX(e.X, scale));
             ConfirmPlacement();
         }
 
@@ -303,6 +310,7 @@ namespace RGBJWMain.Controls
         protected override void OnResize(EventArgs e)
         {
             base.OnResize(e);
+            Invalidate(); // 大きさが変わると縮尺・中央の位置が変わるので全体を描き直す
             if (_clipped && TryGetTransform(out var scale)) ApplyClip(scale); // 中心線の画面位置が変わる
         }
 

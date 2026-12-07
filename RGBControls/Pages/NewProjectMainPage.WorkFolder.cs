@@ -61,6 +61,47 @@ namespace RGBControls.Pages
 
         #endregion
 
+        #region 工事一覧の「操作」列（工事の種類別の出力フォルダを開く）
+
+        private bool _projectLinksHooked;
+
+        private object? RenderProjectLinks(object? value, object record, int rowIndex)
+        {
+            HookProjectLinks();
+            if (record is not JwProjectMainData main) return null;
+            var work = ProjectWorkFolder.Peek(main);
+            return FloorLinks.Select(l =>
+            {
+                bool has = work != null && ProjectWorkFolder.HasKindFiles(work, l.Kind);
+                return new CellLink(l.Id, l.Text)
+                {
+                    Enabled = has,
+                    Tooltip = has ? "出力先を開く" : "まだ出力されていません",
+                };
+            }).ToArray();
+        }
+
+        private void HookProjectLinks()
+        {
+            if (_projectLinksHooked) return;
+            _projectLinksHooked = true;
+            projectmaintable.CellButtonClick += (s, e) =>
+            {
+                if (e.Record is not JwProjectMainData main) return;
+                var link = FloorLinks.FirstOrDefault(l => l.Id == e.Btn.Id);
+                if (link.Id == null) return;
+                var work = ProjectWorkFolder.Peek(main);
+                if (work == null || !ProjectWorkFolder.HasKindFiles(work, link.Kind))
+                {
+                    UiMsg.ShowWarning("まだ出力されていません");
+                    return;
+                }
+                ProjectWorkFolder.RevealProject(work, link.Kind);
+            };
+        }
+
+        #endregion
+
         #region 階一覧の「出力先」リンク
 
         private static readonly (string Id, string Text, Kind Kind)[] FloorLinks =

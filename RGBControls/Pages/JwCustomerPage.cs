@@ -2,6 +2,7 @@
 using JwLogging;
 using JwServices;
 using RGBControls.Classes;
+using RGBControls.Pages;
 using RGBJWMain.Forms;
 using WLabel = System.Windows.Forms.Label;
 
@@ -9,13 +10,17 @@ namespace RGBJWMain.Pages
 {
     /// <summary>
     /// 2026年11月27日 顧客管理を再構成（ワークベンチと同じ見た目・操作の流れ）。
+    /// 2026年12月6日 設計生産管理の作業の流れ（顧客を登録 → 解析設定 → 工事を追加）に合わせて操作を整理。
     /// ・上段：見出し・［＋ 顧客を追加］［更新］
-    /// ・数字カード（登録数・解析設定あり／なし・工事で使用中）→ 押すと一覧を絞り込む（同じカードをもう一度押すと解除）
-    /// ・左：顧客一覧（会社名・住所・連絡先・電話・解析設定・工事数）＋ 検索（空白で区切るとすべて含む行を表示）
-    /// ・右：選んだ顧客の詳細・使っている工事・［解析設定］［基本情報を編集］［削除］
-    /// 操作：行クリックで選択、ダブルクリックで基本情報の編集、右クリックで同じ操作のメニュー。
+    /// ・数字カード（登録数・解析設定あり／未設定・工事で使用中）→ 押すと一覧を絞り込む（同じカードをもう一度押すと解除）
+    /// ・左：顧客一覧＋検索（空白で区切るとすべて含む行を表示）
+    /// ・右：選んだ顧客の解析設定の状態・詳細・使っている工事
+    ///   主な操作［解析設定］［＋ この顧客で工事を追加］、その他［基本情報を編集］［工事一覧で見る］［削除］
+    /// 操作：行クリックで選択、ダブルクリック／Enter で解析設定（いちばん使う操作）、F2 で基本情報の編集、
+    ///       Delete で削除、Ctrl+N で追加、Ctrl+F で検索、F5 で更新。右クリックで同じ操作のメニュー。
+    ///       右の工事をダブルクリックすると工事一覧でその工事を開く。
+    /// 顧客を追加したら、続けて解析設定を開くか確認する（未設定のまま工事を作らないように）。
     /// 削除は工事に使われている顧客を拒否し、解析設定も一緒に消えることを確認してから行う。
-    /// 以前は表で直接書き換えていたが保存されていなかったため、編集は専用のダイアログで行う。
     /// </summary>
     public partial class JwCustomerPage : BasePage
     {
@@ -47,7 +52,9 @@ namespace RGBJWMain.Pages
         private static readonly Color Muted = WorkbenchTheme.Muted;
         private static readonly Color PageBack = WorkbenchTheme.PageBack;
         private static readonly Color Orange = WorkbenchTheme.Orange;
+        private static readonly Color Green = WorkbenchTheme.Green;
 
+        private readonly IWorkbenchHost? _host;
         private float _k = 1f;
         private bool _loading, _reloadAgain;
         private CustomerFilter _filter = CustomerFilter.All;
@@ -56,22 +63,37 @@ namespace RGBJWMain.Pages
         private CustomerRow? _selected;
 
         private TableLayoutPanel _root = null!;
-        private WLabel _subtitle = null!, _listTitle = null!, _detailName = null!, _detailInfo = null!, _projectsTitle = null!;
+        private WLabel _subtitle = null!, _listTitle = null!, _detailName = null!, _detailStatus = null!, _detailInfo = null!, _projectsTitle = null!;
+        private Panel _statusBar = null!;
         private readonly WLabel[] _kpiValues = new WLabel[4];
         private readonly WLabel[] _kpiSubs = new WLabel[4];
         private readonly Panel[] _kpiCards = new Panel[4];
         private AntdUI.Input _search = null!;
         private AntdUI.Table _table = null!, _projectTable = null!;
-        private AntdUI.Button _btnEdit = null!, _btnSetting = null!, _btnDelete = null!;
+        private AntdUI.Button _btnEdit = null!, _btnSetting = null!, _btnDelete = null!, _btnAddProject = null!, _btnShowProjects = null!;
+        private ToolStripMenuItem _menuAddProject = null!, _menuShowProjects = null!;
 
-        public JwCustomerPage()
+        public JwCustomerPage() : this(null) { }
+
+        public JwCustomerPage(IWorkbenchHost? host)
         {
+            _host = host;
             InitializeComponent();
             base.InitData();
             _k = DeviceDpi / 96f;
             // 旧い表示（BasePage の見出し・保存ボタン・表）は使わない
             BuildPage();
-            VisibleChanged += async (s, e) => { if (Visible) await ReloadAsync(); };
+            InstallContextMenu();
+        }
+
+        /// <summary>
+        /// 画面に入るたびに読み込む。VisibleChanged は既に Visible の画面を差し替えるときに発生しないため、
+        /// 初回に表示されても読み込まれていなかった。親（画面の差し替え先）に入ったときに読み込む。
+        /// </summary>
+        protected override void OnParentChanged(EventArgs e)
+        {
+            base.OnParentChanged(e);
+            if (Parent != null) _ = ReloadAsync();
         }
 
         public JwqitaService jwqitaService => ServiceFactory.GetInstance().CreateJwqitaService();
@@ -103,7 +125,11 @@ namespace RGBJWMain.Pages
         {
             var panel = new Panel { Dock = DockStyle.Fill, Margin = new Padding(0) };
             var title = new WLabel { Text = "顧客管理", AutoSize = true, ForeColor = Ink, Font = new Font(FontName, 17f, FontStyle.Bold), Location = new Point(0, S(6)) };
-            _subtitle = new WLabel { AutoSize = true, ForeColor = Muted, Font = new Font(FontName, 10f) };
+            _subtitle = new WLabel
+            {
+                AutoSize = true, ForeColor = Muted, Font = new Font(FontName, 10f),
+                Text = "顧客を登録 → 解析設定 → 工事を追加　｜　ダブルクリック／Enter：解析設定　F2：基本情報　Delete：削除",
+            };
             panel.Controls.Add(title);
             panel.Controls.Add(_subtitle);
 
@@ -116,6 +142,8 @@ namespace RGBJWMain.Pages
             {
                 _subtitle.Location = new Point(title.Right + S(12), title.Bottom - _subtitle.Height - S(3));
                 actions.Location = new Point(Math.Max(0, panel.ClientSize.Width - actions.Width), Math.Max(0, (panel.ClientSize.Height - actions.Height) / 2));
+                // 操作ボタンと重なるときは説明を隠す（狭い画面）
+                _subtitle.Visible = _subtitle.Right + S(12) < actions.Left;
             };
             return panel;
         }
@@ -124,12 +152,12 @@ namespace RGBJWMain.Pages
         {
             var grid = new TableLayoutPanel { Dock = DockStyle.Fill, ColumnCount = 4, RowCount = 1, Margin = new Padding(0, S(4), 0, S(8)) };
             for (int i = 0; i < 4; i++) grid.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 25));
-            string[] titles = { "登録している顧客", "解析設定あり", "解析設定なし", "工事で使用中" };
+            string[] titles = { "登録している顧客", "解析設定あり", "解析設定が未設定", "工事で使用中" };
             CustomerFilter[] filters = { CustomerFilter.All, CustomerFilter.WithSettings, CustomerFilter.WithoutSettings, CustomerFilter.InUse };
             for (int i = 0; i < titles.Length; i++)
             {
                 var f = filters[i];
-                var card = WorkbenchTheme.Card(new Padding(i == 0 ? 0 : S(6), 0, i == 3 ? 0 : S(6), 0), () => _filter == f);
+                var card = WorkbenchTheme.Card(new Padding(i == 0 ? 0 : S(6), 0, i == 3 ? 0 : S(6), 0), () => _filter == f && f != CustomerFilter.All);
                 var t = new WLabel { Text = titles[i], AutoSize = true, ForeColor = Muted, Location = new Point(S(14), S(10)), Font = new Font(FontName, 10f) };
                 var v = new WLabel { Text = "-", AutoSize = true, ForeColor = Ink, Location = new Point(S(12), S(30)), Font = new Font(FontName, 22f, FontStyle.Bold) };
                 var sub = new WLabel { Text = "", AutoSize = true, ForeColor = Muted, Font = new Font(FontName, 9f) };
@@ -153,8 +181,8 @@ namespace RGBJWMain.Pages
         private Control BuildBody()
         {
             var grid = new TableLayoutPanel { Dock = DockStyle.Fill, ColumnCount = 2, RowCount = 1, Margin = new Padding(0, 0, 0, S(8)) };
-            grid.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 64));
-            grid.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 36));
+            grid.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 60));
+            grid.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 40));
             grid.Controls.Add(BuildList(), 0, 0);
             grid.Controls.Add(BuildDetail(), 1, 0);
             return grid;
@@ -168,10 +196,20 @@ namespace RGBJWMain.Pages
             var searchBar = new Panel { Dock = DockStyle.Top, Height = S(50), Padding = new Padding(S(10), S(8), S(10), S(8)) };
             _search = new AntdUI.Input
             {
-                Dock = DockStyle.Fill, PlaceholderText = "会社名・住所・連絡先・電話で検索（空白で区切ると、すべて含む顧客を表示）",
-                Font = new Font(FontName, 10f),
+                Dock = DockStyle.Fill, PlaceholderText = "会社名・住所・連絡先・電話で検索（Ctrl+F、Esc で消去。空白で区切ると、すべて含む顧客を表示）",
+                Font = new Font(FontName, 10f), AllowClear = true,
             };
             _search.TextChanged += (s, e) => RefreshView();
+            _search.KeyDown += (s, e) =>
+            {
+                if (e.KeyCode == Keys.Escape) { _search.Text = ""; e.SuppressKeyPress = true; }
+                else if (e.KeyCode == Keys.Down || e.KeyCode == Keys.Enter)
+                {
+                    // 検索から一覧へ：最初の行を選んで一覧に移る
+                    if (_shown.Count > 0) { SelectCustomer(_selected != null && _shown.Contains(_selected) ? _selected : _shown[0]); _table.Focus(); }
+                    e.SuppressKeyPress = true;
+                }
+            };
             searchBar.Controls.Add(_search);
 
             _table = new AntdUI.Table
@@ -182,17 +220,17 @@ namespace RGBJWMain.Pages
             _table.Columns = new AntdUI.ColumnCollection
             {
                 new AntdUI.Column("CompanyName", "会社名") { Width = "200" },
-                new AntdUI.Column("CompanyAddress", "住所"),
-                new AntdUI.Column("Contact", "連絡先") { Width = "130" },
-                new AntdUI.Column("Telephone", "電話") { Width = "120" },
                 new AntdUI.Column("HasSettings", "解析設定")
                 {
                     Width = "90", Align = AntdUI.ColumnAlign.Center,
                     Render = (v, r, i) => r is CustomerRow x
-                        ? new AntdUI.CellTag(x.HasSettings ? "設定済" : "未設定", x.HasSettings ? AntdUI.TTypeMini.Success : AntdUI.TTypeMini.Warn)
+                        ? new AntdUI.CellTag(x.HasSettings ? "設定済" : "要設定", x.HasSettings ? AntdUI.TTypeMini.Success : AntdUI.TTypeMini.Warn)
                         : null,
                 },
                 new AntdUI.Column("ProjectCount", "工事") { Width = "60", Align = AntdUI.ColumnAlign.Center },
+                new AntdUI.Column("Contact", "連絡先") { Width = "120" },
+                new AntdUI.Column("Telephone", "電話") { Width = "120" },
+                new AntdUI.Column("CompanyAddress", "住所"),
             };
             _table.CellClick += (s, e) =>
             {
@@ -205,7 +243,7 @@ namespace RGBJWMain.Pages
                 if (e.Record is CustomerRow row)
                 {
                     SelectCustomer(row);
-                    _ = RunAsync(() => EditAsync(row));
+                    _ = RunAsync(() => OpenSettingsAsync(row));
                 }
             };
 
@@ -221,19 +259,26 @@ namespace RGBJWMain.Pages
             var card = WorkbenchTheme.Card(new Padding(S(6), 0, 0, 0));
             var layout = new TableLayoutPanel
             {
-                Dock = DockStyle.Fill, ColumnCount = 1, RowCount = 5, BackColor = Color.White,
+                Dock = DockStyle.Fill, ColumnCount = 1, RowCount = 6, BackColor = Color.White,
                 Padding = new Padding(S(14), S(10), S(14), S(10)),
             };
             layout.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100));
             layout.RowStyles.Add(new RowStyle(SizeType.Absolute, S(36)));  // 会社名
-            layout.RowStyles.Add(new RowStyle(SizeType.Absolute, S(110))); // 詳細
+            layout.RowStyles.Add(new RowStyle(SizeType.Absolute, S(40)));  // 解析設定の状態
+            layout.RowStyles.Add(new RowStyle(SizeType.Absolute, S(76)));  // 詳細
             layout.RowStyles.Add(new RowStyle(SizeType.Absolute, S(30)));  // 使っている工事の見出し
             layout.RowStyles.Add(new RowStyle(SizeType.Percent, 100));     // 使っている工事
-            layout.RowStyles.Add(new RowStyle(SizeType.Absolute, S(50)));  // 操作
+            layout.RowStyles.Add(new RowStyle(SizeType.Absolute, S(100))); // 操作（2 段）
 
             _detailName = new WLabel { Dock = DockStyle.Fill, TextAlign = ContentAlignment.MiddleLeft, ForeColor = Ink, Font = new Font(FontName, 13f, FontStyle.Bold), AutoEllipsis = true };
-            _detailInfo = new WLabel { Dock = DockStyle.Fill, TextAlign = ContentAlignment.TopLeft, ForeColor = Ink, Font = new Font(FontName, 10f) };
-            _projectsTitle = new WLabel { Dock = DockStyle.Fill, TextAlign = ContentAlignment.MiddleLeft, ForeColor = Ink, Font = new Font(FontName, 10.5f, FontStyle.Bold) };
+
+            // 解析設定の状態（色つきの帯）。この顧客の工事を解析できるかが一目でわかるように
+            _statusBar = new Panel { Dock = DockStyle.Fill, Margin = new Padding(0, S(2), 0, S(4)), BackColor = Color.FromArgb(245, 245, 245) };
+            _detailStatus = new WLabel { Dock = DockStyle.Fill, TextAlign = ContentAlignment.MiddleLeft, Font = new Font(FontName, 10f, FontStyle.Bold), Padding = new Padding(S(8), 0, 0, 0), AutoEllipsis = true };
+            _statusBar.Controls.Add(_detailStatus);
+
+            _detailInfo = new WLabel { Dock = DockStyle.Fill, TextAlign = ContentAlignment.TopLeft, ForeColor = Ink, Font = new Font(FontName, 10f), AutoEllipsis = true };
+            _projectsTitle = new WLabel { Dock = DockStyle.Fill, TextAlign = ContentAlignment.MiddleLeft, ForeColor = Ink, Font = new Font(FontName, 10.5f, FontStyle.Bold), AutoEllipsis = true };
 
             _projectTable = new AntdUI.Table
             {
@@ -245,25 +290,109 @@ namespace RGBJWMain.Pages
                 new AntdUI.Column("ProjectName", "工事名"),
                 new AntdUI.Column("FloorQuantity", "階数") { Width = "70", Align = AntdUI.ColumnAlign.Center },
             };
+            _projectTable.CellDoubleClick += (s, e) =>
+            {
+                if (e.Record is CustomerProjectItem p && _host != null)
+                    _ = _host.ShowProjectsAsync(new[] { p.ProjectId }, $"工事：{p.ProjectName}");
+            };
 
             _btnSetting = WorkbenchTheme.ActionButton("解析設定", AntdUI.TTypeMini.Primary, () => RunSelectedAsync(OpenSettingsAsync), _k);
-            _btnEdit = WorkbenchTheme.ActionButton("基本情報を編集", AntdUI.TTypeMini.Default, () => RunSelectedAsync(EditAsync), _k);
+            _btnAddProject = WorkbenchTheme.ActionButton("＋ この顧客で工事を追加", AntdUI.TTypeMini.Success, () => RunSelectedAsync(AddProjectAsync), _k);
+            _btnEdit = WorkbenchTheme.ActionButton("基本情報を編集", AntdUI.TTypeMini.Default, () => RunSelectedAsync(EditAsync), _k, ghost: true);
+            _btnShowProjects = WorkbenchTheme.ActionButton("工事一覧で見る", AntdUI.TTypeMini.Default, () => { _ = RunSelectedAsync(ShowProjectsAsync); }, _k, ghost: true);
             _btnDelete = WorkbenchTheme.ActionButton("削除", AntdUI.TTypeMini.Error, () => RunSelectedAsync(DeleteAsync), _k, ghost: true);
+            // 主な操作（上段）とその他（下段）。狭いときは折り返す
             // 2026年12月3日 Margin 0：表のセルの既定余白（3px）の分だけボタンの下が切れていた
-            var buttons = new FlowLayoutPanel { Dock = DockStyle.Fill, FlowDirection = FlowDirection.LeftToRight, WrapContents = false, BackColor = Color.White, Padding = new Padding(0, S(6), 0, 0), Margin = new Padding(0) };
-            buttons.Controls.Add(_btnSetting);
-            buttons.Controls.Add(_btnEdit);
-            buttons.Controls.Add(_btnDelete);
+            var buttons = new FlowLayoutPanel { Dock = DockStyle.Fill, FlowDirection = FlowDirection.LeftToRight, WrapContents = true, BackColor = Color.White, Padding = new Padding(0, S(6), 0, 0), Margin = new Padding(0) };
+            foreach (var b in new[] { _btnSetting, _btnAddProject, _btnEdit, _btnShowProjects, _btnDelete })
+            {
+                b.Margin = new Padding(0, 0, S(6), S(6));
+                buttons.Controls.Add(b);
+            }
+            buttons.SetFlowBreak(_btnAddProject, true);
+            if (_host == null) { _btnAddProject.Visible = false; _btnShowProjects.Visible = false; }
 
             layout.Controls.Add(_detailName, 0, 0);
-            layout.Controls.Add(_detailInfo, 0, 1);
-            layout.Controls.Add(_projectsTitle, 0, 2);
-            layout.Controls.Add(_projectTable, 0, 3);
-            layout.Controls.Add(buttons, 0, 4);
+            layout.Controls.Add(_statusBar, 0, 1);
+            layout.Controls.Add(_detailInfo, 0, 2);
+            layout.Controls.Add(_projectsTitle, 0, 3);
+            layout.Controls.Add(_projectTable, 0, 4);
+            layout.Controls.Add(buttons, 0, 5);
             card.Controls.Add(layout);
 
             UpdateButtons();
             return card;
+        }
+
+        private void InstallContextMenu()
+        {
+            // 右クリックメニューは右側のボタンと同じ並び（解析設定 → 工事 → 基本情報 → 削除）
+            _menuAddProject = new ToolStripMenuItem("この顧客で工事を追加", null, (s, e) => _ = RunSelectedAsync(AddProjectAsync));
+            _menuShowProjects = new ToolStripMenuItem("工事一覧で見る", null, (s, e) => _ = RunSelectedAsync(ShowProjectsAsync));
+            menuSetting.ShortcutKeyDisplayString = "Enter";
+            menuEdit.ShortcutKeyDisplayString = "F2";
+            menuDelete.ShortcutKeyDisplayString = "Delete";
+            contextMenuStrip1.Items.Clear();
+            contextMenuStrip1.Items.Add(menuSetting);
+            if (_host != null)
+            {
+                contextMenuStrip1.Items.Add(_menuAddProject);
+                contextMenuStrip1.Items.Add(_menuShowProjects);
+            }
+            contextMenuStrip1.Items.Add(new ToolStripSeparator());
+            contextMenuStrip1.Items.Add(menuEdit);
+            contextMenuStrip1.Items.Add(menuDelete);
+            contextMenuStrip1.Opening += (s, e) =>
+            {
+                var r = _selected;
+                if (r == null) { e.Cancel = true; return; }
+                menuDelete.Enabled = r.ProjectCount == 0;
+                _menuShowProjects.Enabled = r.ProjectCount > 0;
+            };
+        }
+
+        // ───────── キーボード ─────────
+
+        protected override bool ProcessCmdKey(ref Message msg, Keys keyData)
+        {
+            bool inSearch = _search.ContainsFocus;
+            switch (keyData)
+            {
+                case Keys.Control | Keys.F:
+                    _search.Focus();
+                    _search.SelectAll();
+                    return true;
+                case Keys.Control | Keys.N:
+                    _ = RunAsync(AddAsync);
+                    return true;
+                case Keys.F5:
+                    _ = ReloadAsync();
+                    return true;
+                case Keys.F2 when _selected != null:
+                    _ = RunSelectedAsync(EditAsync);
+                    return true;
+                case Keys.Enter when !inSearch && _selected != null:
+                    _ = RunSelectedAsync(OpenSettingsAsync);
+                    return true;
+                case Keys.Delete when !inSearch && _selected != null:
+                    _ = RunSelectedAsync(DeleteAsync);
+                    return true;
+                case Keys.Up when _table.ContainsFocus:
+                case Keys.Down when _table.ContainsFocus:
+                    if (MoveSelection(keyData == Keys.Up ? -1 : 1)) return true;
+                    break;
+            }
+            return base.ProcessCmdKey(ref msg, keyData);
+        }
+
+        /// <summary>上下キーで一覧の選択を動かす（詳細も追従）。</summary>
+        private bool MoveSelection(int delta)
+        {
+            if (_shown.Count == 0) return false;
+            int i = _selected == null ? -1 : _shown.IndexOf(_selected);
+            int next = Math.Clamp(i < 0 ? 0 : i + delta, 0, _shown.Count - 1);
+            SelectCustomer(_shown[next]);
+            return true;
         }
 
         // ───────── 表示 ─────────
@@ -308,11 +437,9 @@ namespace RGBJWMain.Pages
             int inUse = _all.Count(r => r.ProjectCount > 0);
             SetKpi(0, _all.Count, "社", null);
             SetKpi(1, withSettings, "社", null);
-            SetKpi(2, without, without > 0 ? "社（要設定）" : "社", without > 0 ? (Color?)Orange : null);
+            SetKpi(2, without, without > 0 ? "社（押すと一覧を絞り込み）" : "社", without > 0 ? (Color?)Orange : null);
             SetKpi(3, inUse, "社", null);
             foreach (var c in _kpiCards) c.Invalidate();
-
-            _subtitle.Text = "行を選ぶと右に詳細が出ます。ダブルクリックで基本情報を編集";
 
             var tokens = (_search.Text ?? "").Split(new[] { ' ', '　' }, StringSplitOptions.RemoveEmptyEntries);
             _shown = _all
@@ -320,15 +447,24 @@ namespace RGBJWMain.Pages
                 .Where(r => tokens.All(t => r.SearchText.Contains(t, StringComparison.OrdinalIgnoreCase)))
                 .ToList();
 
-            _listTitle.Text = $"顧客一覧（{_shown.Count} 件）";
+            string filterName = _filter switch
+            {
+                CustomerFilter.WithSettings => "　絞り込み：解析設定あり",
+                CustomerFilter.WithoutSettings => "　絞り込み：解析設定が未設定",
+                CustomerFilter.InUse => "　絞り込み：工事で使用中",
+                _ => "",
+            };
+            _listTitle.Text = $"顧客一覧（{_shown.Count} 件）{filterName}";
             _table.EmptyText = _all.Count == 0
-                ? "顧客が登録されていません。\r\n「＋ 顧客を追加」から登録してください。"
+                ? "顧客が登録されていません。\r\n「＋ 顧客を追加」から登録し、続けて解析設定を行ってください。"
                 : "条件に合う顧客がありません";
             _table.DataSource = _shown;
 
             // 再読込で行の実体が変わるので、同じ顧客を指し直す。一覧から消えた顧客は選択を外す
             if (_selected != null) _selected = _all.FirstOrDefault(r => r.Id == _selected.Id);
             if (_selected != null && !_shown.Contains(_selected)) _selected = null;
+            // 何も選んでいなければ先頭を選ぶ（右側が空のままにならないように）
+            if (_selected == null && _shown.Count > 0) _selected = _shown[0];
             if (_selected != null) _table.SelectedIndex = _shown.IndexOf(_selected) + 1;
 
             RenderDetail();
@@ -358,7 +494,10 @@ namespace RGBJWMain.Pages
             {
                 _detailName.Text = "顧客を選択してください";
                 _detailName.ForeColor = Muted;
-                _detailInfo.Text = "一覧の行をクリックすると、住所・連絡先・解析設定の状態と、\r\nその顧客を使っている工事がここに表示されます。";
+                _statusBar.BackColor = Color.FromArgb(245, 245, 245);
+                _detailStatus.ForeColor = Muted;
+                _detailStatus.Text = "解析設定の状態がここに表示されます";
+                _detailInfo.Text = "一覧の行をクリックすると、住所・連絡先と、\r\nその顧客を使っている工事がここに表示されます。";
                 _detailInfo.ForeColor = Muted;
                 _projectsTitle.Text = "使っている工事";
                 _projectTable.DataSource = new List<CustomerProjectItem>();
@@ -367,27 +506,51 @@ namespace RGBJWMain.Pages
 
             _detailName.Text = r.CompanyName;
             _detailName.ForeColor = Ink;
+            if (r.HasSettings)
+            {
+                _statusBar.BackColor = Color.FromArgb(237, 247, 240);
+                _detailStatus.ForeColor = Green;
+                _detailStatus.Text = "✔ 解析設定：設定済み（この顧客の図面を解析できます）";
+            }
+            else
+            {
+                _statusBar.BackColor = Color.FromArgb(255, 246, 230);
+                _detailStatus.ForeColor = Orange;
+                _detailStatus.Text = "！ 解析設定：未設定（図面の解析の前に「解析設定」を行ってください）";
+            }
             _detailInfo.ForeColor = Ink;
             _detailInfo.Text =
                 $"住所　　{OrDash(r.CompanyAddress)}\r\n" +
                 $"連絡先　{OrDash(r.Contact)}\r\n" +
-                $"電話　　{OrDash(r.Telephone)}\r\n" +
-                $"解析設定　{(r.HasSettings ? "設定済み" : "未設定（工事の解析の前に設定してください）")}";
-            _projectsTitle.Text = $"使っている工事（{r.ProjectCount} 件）";
+                $"電話　　{OrDash(r.Telephone)}";
+            _projectsTitle.Text = r.ProjectCount > 0 && _host != null
+                ? $"使っている工事（{r.ProjectCount} 件）— ダブルクリックで工事一覧を開く"
+                : $"使っている工事（{r.ProjectCount} 件）";
             _projectTable.DataSource = r.Projects;
         }
 
         private void UpdateButtons()
         {
-            bool has = _selected != null;
-            if (_btnSetting != null) _btnSetting.Enabled = has;
+            var r = _selected;
+            bool has = r != null;
+            if (_btnSetting != null)
+            {
+                _btnSetting.Enabled = has;
+                // 未設定の顧客は、まず解析設定を行うことがわかる文言にする
+                _btnSetting.Text = r != null && !r.HasSettings ? "解析設定を行う" : "解析設定";
+            }
+            if (_btnAddProject != null) _btnAddProject.Enabled = has;
             if (_btnEdit != null) _btnEdit.Enabled = has;
-            if (_btnDelete != null) _btnDelete.Enabled = has;
+            if (_btnShowProjects != null) _btnShowProjects.Enabled = r != null && r.ProjectCount > 0;
+            // 工事で使われている顧客は削除できないので、押せないようにしておく
+            if (_btnDelete != null) _btnDelete.Enabled = r != null && r.ProjectCount == 0;
         }
 
         private void SelectCustomer(CustomerRow row)
         {
             _selected = row;
+            int idx = _shown.IndexOf(row);
+            if (idx >= 0 && _table.SelectedIndex != idx + 1) _table.SelectedIndex = idx + 1;
             RenderDetail();
             UpdateButtons();
         }
@@ -417,7 +580,7 @@ namespace RGBJWMain.Pages
 
         private async Task AddAsync()
         {
-            var option = new AntdEditOption { AutoLabelWidth = true, Text = "追加" };
+            var option = new AntdEditOption { AutoLabelWidth = true, Text = "顧客を追加" };
             option.AddText("CompanyName", "会社名", null, true);
             option.AddText("CompanyAddress", "会社住所", null, false);
             option.AddText("Contact", "会社の連絡先", null, false);
@@ -437,12 +600,22 @@ namespace RGBJWMain.Pages
                 Telephone = Text2(frm, "Telephone"),
             };
             await jwqitaService.AddJwCustomerDataAsync(data);
+
+            // 追加した顧客を選び、検索・絞り込みで隠れないようにする
+            _search.Text = "";
+            _filter = CustomerFilter.All;
+            _selected = new CustomerRow(data, new List<CustomerProjectItem>(), false);
+            ShowSuccessTip($"顧客「{data.CompanyName}」を追加しました");
+
+            // 新しい顧客は解析設定がないので、続けて設定するか確認する（未設定のまま工事を作らないように）
+            if (UiMsg.ShowAsk($"続けて「{data.CompanyName}」の解析設定を行いますか？\n（解析設定がないと、この顧客の図面を解析できません）"))
+                await OpenSettingsAsync(_selected);
         }
 
         private async Task EditAsync(CustomerRow row)
         {
             var c = row.Data;
-            var option = new AntdEditOption { AutoLabelWidth = true, Text = "編集" };
+            var option = new AntdEditOption { AutoLabelWidth = true, Text = "基本情報を編集" };
             option.AddText("CompanyName", "会社名", c.CompanyName, true);
             option.AddText("CompanyAddress", "会社住所", c.CompanyAddress, false);
             option.AddText("Contact", "会社の連絡先", c.Contact, false);
@@ -459,6 +632,7 @@ namespace RGBJWMain.Pages
             c.Contact = Text2(frm, "Contact");
             c.Telephone = Text2(frm, "Telephone");
             await jwqitaService.UpdateJwCustomerDataAsync(c);
+            ShowSuccessTip("基本情報を保存しました");
         }
 
         private async Task DeleteAsync(CustomerRow row)
@@ -474,6 +648,7 @@ namespace RGBJWMain.Pages
 
             bool ok = await jwqitaService.DeleteJwCustomerDataAsync(row.Id);
             if (!ok) UiMsg.ShowWarning("工事で使われているため削除できませんでした。一覧を更新します。");
+            else ShowSuccessTip($"顧客「{row.CompanyName}」を削除しました");
             _selected = null;
         }
 
@@ -483,6 +658,28 @@ namespace RGBJWMain.Pages
             var setting = new CustomerDesignSetting(row.Data);
             setting.ShowDialog();
             return Task.CompletedTask;
+        }
+
+        /// <summary>この顧客を選んだ状態で工事の追加ダイアログを開く。解析設定がなければ先に確認する。</summary>
+        private async Task AddProjectAsync(CustomerRow row)
+        {
+            if (_host == null) return;
+            if (!row.HasSettings)
+            {
+                if (UiMsg.ShowAsk($"「{row.CompanyName}」は解析設定が未設定です。\n先に解析設定を行いますか？（「いいえ」でそのまま工事を追加します）"))
+                {
+                    await OpenSettingsAsync(row);
+                    return;
+                }
+            }
+            await _host.AddProjectAsync(row.Id);
+        }
+
+        /// <summary>工事一覧へ移動し、この顧客の工事だけに絞り込む。</summary>
+        private async Task ShowProjectsAsync(CustomerRow row)
+        {
+            if (_host == null || row.ProjectCount == 0) return;
+            await _host.ShowProjectsAsync(row.Projects.Select(p => p.ProjectId), $"顧客：{row.CompanyName}");
         }
 
         /// <summary>追加・編集ダイアログの入力チェック。excludeId は編集中の顧客（重複判定から外す）。</summary>
