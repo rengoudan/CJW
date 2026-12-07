@@ -831,15 +831,30 @@ namespace RGBControls.Pages
             frm.CheckedData += Frm_CheckedData;//校验
             if (frm.GetEditor("ProjectName") is AntdUI.Input nameInput && frm.GetEditor("WorkFolder") is AntdUI.Input folderInput)
                 nameInput.TextChanged += (s, e) => folderInput.PlaceholderText = WorkFolderPlaceholder(nameInput.Text);
+            // 2026年12月8日 顧客は一覧から選ぶほか、新しい名前を手入力できる（一致が無ければ保存時に顧客を追加）
+            if (frm.GetEditor("JwCustomerDataId") is AntdUI.Input customerInput)
+                customerInput.PlaceholderText = "選択、または新しい顧客名を入力";
             frm.ShowDialog();
             if (frm.IsOK)
             {
+                // 2026年12月8日 手入力の顧客名が一覧に無ければ、その名前で顧客を追加してから工事を保存する
+                // （顧客が 0 件のときは選択肢が無く、ここで落ちていた）
+                var customerName = CustomerText(frm);
+                long? matchedId = MatchCustomerId(frm, cdlst, customerName);
+                if (matchedId == null)
+                {
+                    var newCustomer = new JwCustomerData { CompanyName = customerName };
+                    await jwqitaService.AddJwCustomerDataAsync(newCustomer);
+                    matchedId = newCustomer.Id;
+                    ShowSuccessTip($"顧客「{customerName}」を追加しました（解析設定は顧客管理で行ってください）");
+                }
+
                 JwProjectMainData customerdata = new JwProjectMainData();
                 customerdata.ProjectName = frm["ProjectName"].ToString();
                 customerdata.SiteAddress = frm["SiteAddress"].ToString();
                 customerdata.FloorQuantity = Convert.ToInt32(frm["FloorQuantity"].ToString());
                 customerdata.Biaochi = "";
-                customerdata.JwCustomerDataId = Convert.ToInt64(frm["JwCustomerDataId"].ToString());
+                customerdata.JwCustomerDataId = matchedId.Value;
                 //customerdata.Telephone = frm["Telephone"].ToString();
                 await JwProjectMainService.AddMainData(customerdata);
                 // 2026年12月5日 作業フォルダを固定（自分で選んだもの、無ければ既定。出力フォルダ未設定なら初回出力時に決める）
@@ -857,8 +872,31 @@ namespace RGBControls.Pages
         }
 
 
+        /// <summary>2026年12月8日 顧客欄に表示されている文字（選んだ顧客名、または手入力した名前）。</summary>
+        private static string CustomerText(AntdEditForm frm) =>
+            (frm.GetEditor("JwCustomerDataId") as AntdUI.Input)?.Text?.Trim() ?? "";
+
+        /// <summary>
+        /// 2026年12月8日 顧客欄の文字に一致する顧客の Id（無ければ null＝新しい顧客）。
+        /// 手入力すると選択位置は前のまま残るので、選択位置ではなく文字で判断する。同名があるときは選択中の顧客を優先。
+        /// </summary>
+        private static long? MatchCustomerId(AntdEditForm frm, List<JwCustomerData> customers, string name)
+        {
+            bool Same(JwCustomerData c) => string.Equals(c.CompanyName?.Trim(), name, StringComparison.OrdinalIgnoreCase);
+            if (frm["JwCustomerDataId"] is long selectedId && customers.Any(c => c.Id == selectedId && Same(c)))
+                return selectedId;
+            return customers.FirstOrDefault(Same)?.Id;
+        }
+
         private bool Frm_CheckedData(object sender, AntdEditForm.EditFormEventArgs e)
         {
+            // 2026年12月8日 顧客は必須（選択、または新しい名前を入力）
+            if (string.IsNullOrEmpty(CustomerText(e.Form)))
+            {
+                e.Form.SetEditorFocus("JwCustomerDataId");
+                ShowWarningTip("顧客を選択するか、新しい顧客名を入力してください");
+                return false;
+            }
             if (string.IsNullOrEmpty(e.Form["ProjectName"].ToString()))
             {
                 e.Form.SetEditorFocus("ProjectName");
