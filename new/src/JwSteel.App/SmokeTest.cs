@@ -28,6 +28,17 @@ public static class SmokeTest
         return true;
     }
 
+    private static T? FindVisual<T>(DependencyObject d) where T : DependencyObject
+    {
+        for (int i = 0; i < System.Windows.Media.VisualTreeHelper.GetChildrenCount(d); i++)
+        {
+            var c = System.Windows.Media.VisualTreeHelper.GetChild(d, i);
+            if (c is T t) return t;
+            if (FindVisual<T>(c) is { } r) return r;
+        }
+        return null;
+    }
+
     private static async Task ShotAsync(Window w, string outDir, string name, int delay = 700)
     {
         await Task.Delay(delay);
@@ -77,6 +88,40 @@ public static class SmokeTest
             var floorPage = new FloorPage(project, floor.Id, false);
             w.Push(floorPage, "階");
             await ShotAsync(w, outDir, "02-floor");
+
+            // 範囲選択 → Enter → 工区のダイアログ → OK、を左半分（A）・右半分（B）で行う
+            {
+                var all = (await ExportService.LoadModelAsync(project, floor.Id))!.Beams;
+                double minX = all.Min(b => b.TopLeft.X) - 1, maxX = all.Max(b => b.TopRight.X) + 1, midX = (minX + maxX) / 2;
+                double minY = all.Min(b => Math.Min(b.TopLeft.Y, b.BottomLeft.Y)) - 1, maxY = all.Max(b => Math.Max(b.TopLeft.Y, b.BottomLeft.Y)) + 1;
+                async Task ZoneAsync(System.Windows.Rect rect, int index, string shot)
+                {
+                    int n = floorPage.SelectRange(rect);
+                    await ShotAsync(w, outDir, shot + "-selected", 300);
+                    // Enter でダイアログ（モーダル）が開くので、開いた後に項目を選んで OK を押す
+                    var timer = new System.Windows.Threading.DispatcherTimer { Interval = TimeSpan.FromMilliseconds(700) };
+                    timer.Tick += async (_, _) =>
+                    {
+                        timer.Stop();
+                        var dlg = Application.Current.Windows.OfType<Window>().Last(x => x != w && x.IsVisible);
+                        var combo = FindVisual<System.Windows.Controls.ComboBox>(dlg)!;
+                        log.Add($"zone dialog: \"{dlg.Title}\" items={combo.Items.Count} initial={combo.SelectedIndex}");
+                        combo.SelectedIndex = index;
+                        await ShotAsync(dlg, outDir, shot + "-dialog", 200);
+                        dlg.DialogResult = true;
+                    };
+                    timer.Start();
+                    floorPage.Canvas.RaiseEvent(new System.Windows.Input.KeyEventArgs(System.Windows.Input.Keyboard.PrimaryDevice,
+                        PresentationSource.FromVisual(floorPage.Canvas)!, 0, System.Windows.Input.Key.Enter) { RoutedEvent = System.Windows.Input.Keyboard.KeyDownEvent });
+                    await Task.Delay(600);
+                    await ShotAsync(w, outDir, shot + "-done", 300);
+                    log.Add($"range {shot}: selected {n}");
+                }
+                await ZoneAsync(new System.Windows.Rect(new System.Windows.Point(minX, minY), new System.Windows.Point(midX, maxY)), 0, "02a-zone-left");
+                await ZoneAsync(new System.Windows.Rect(new System.Windows.Point(midX, minY), new System.Windows.Point(maxX, maxY)), 1, "02b-zone-right");
+                var saved = (await ExportService.LoadModelAsync(project, floor.Id))!.Beams;
+                log.Add("zones saved: " + string.Join(" ", saved.GroupBy(b => b.Zone == "" ? "未設定" : b.Zone).OrderBy(g => g.Key).Select(g => $"{g.Key}={g.Count()}")));
+            }
 
             var model = (await ExportService.LoadModelAsync(project, floor.Id))!;
             var beam = model.Beams.Where(b => b.IsAxisAligned && b.Columns.Count >= 4).OrderByDescending(b => b.Length).First();

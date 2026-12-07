@@ -25,8 +25,11 @@ public partial class App : Application
         Services.Shell = window;
         MainWindow = window;
         window.Show();
-        if (smoke) { window.Start(error); _ = SmokeTest.RunAsync(window, smokeJww, smokeDir); return; }
         window.Start(error);
+        // 起動時にデータベースの構造を直したときは知らせる（内容はログに残してある）
+        if (Services.Database?.SchemaChanges is { Count: > 0 } changes)
+            Ui.Status($"新しい版に合わせてデータベースの構造を更新しました（{changes.Count(c => !c.StartsWith("更新前"))} 件。詳細は「ログ」）。");
+        if (smoke) _ = SmokeTest.RunAsync(window, smokeJww, smokeDir);
     }
 
     private void OnUnhandled(object sender, DispatcherUnhandledExceptionEventArgs e)

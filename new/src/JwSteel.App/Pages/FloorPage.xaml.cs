@@ -100,7 +100,10 @@ public partial class FloorPage : UserControl, IRefreshable
         };
         SheetBox.SelectedIndex = 0;
         Canvas.WorldMouseDown += Canvas_MouseDown;
-        Canvas.Overlay = DrawSelection;
+        Canvas.WorldMouseMove += Canvas_MouseMove;
+        Canvas.WorldMouseUp += Canvas_MouseUp;
+        Canvas.KeyDown += Canvas_KeyDown;
+        Canvas.Overlay = DrawOverlay;
         Loaded += (_, _) => { if (_model == null) Ui.Run(RefreshAsync); };
     }
 
@@ -113,6 +116,10 @@ public partial class FloorPage : UserControl, IRefreshable
         _model = await ExportService.LoadModelAsync(_project, _floorId);
         if (_model == null) { Ui.Warn("階が見つかりません。"); Services.Shell.Pop(); return; }
         _rows = _model.Beams.Select(b => new BeamRow(b)).ToList();
+        // 範囲選択で選んでいた梁は、読み直した梁に付け替える
+        var ranged = _range.Select(b => b.Id).ToHashSet();
+        _range.Clear();
+        foreach (var b in _model.Beams.Where(b => ranged.Contains(b.Id))) _range.Add(b);
         ApplyFilter(selected);
         var d = FloorDrawing.Build(_model, Sheet);
         if (first) Canvas.Source = d; else Canvas.Replace(d);
@@ -163,6 +170,14 @@ public partial class FloorPage : UserControl, IRefreshable
     private void Canvas_MouseDown(object? sender, WorldMouseEventArgs e)
     {
         if (_model == null || e.Button != MouseButton.Left) return;
+        if (_rangeMode)
+        {
+            // 範囲選択：左ドラッグは矩形（図は動かさない）。クリックで梁の画面は開かない
+            e.Handled = true;
+            _rangeDragging = true;
+            _rangeStart = _rangeEnd = e.World;
+            return;
+        }
         var hit = _rows.Where(r => Contains(r.Beam, e.World)).OrderBy(r => r.Beam.Width * r.Beam.Height).FirstOrDefault();
         if (hit == null) return;
         if (Beams.ItemsSource is List<BeamRow> shown && !shown.Contains(hit))
@@ -182,6 +197,14 @@ public partial class FloorPage : UserControl, IRefreshable
     private static Pen MakePen() { var p = new Pen(new SolidColorBrush(Color.FromRgb(0xFF, 0x7A, 0x00)), 2.5); p.Freeze(); return p; }
     private static readonly Brush SelectionFill = MakeFill();
     private static Brush MakeFill() { var b = new SolidColorBrush(Color.FromArgb(0x38, 0xFF, 0x7A, 0x00)); b.Freeze(); return b; }
+
+    private void DrawOverlay(DrawingContext dc, Func<double, double, Point> toScreen, double zoom)
+    {
+        if (ZoneColor.IsChecked == true) DrawZoneColors(dc, toScreen);
+        DrawSelection(dc, toScreen, zoom);
+        DrawRange(dc, toScreen);
+        if (ZoneColor.IsChecked == true) DrawZoneLegend(dc);
+    }
 
     private void DrawSelection(DrawingContext dc, Func<double, double, Point> toScreen, double zoom)
     {
@@ -208,6 +231,251 @@ public partial class FloorPage : UserControl, IRefreshable
 
     private void Beams_CellEditEnding(object sender, DataGridCellEditEndingEventArgs e) =>
         Dispatcher.BeginInvoke(new Action(() => Canvas.Replace(FloorDrawing.Build(_model!, Sheet))), System.Windows.Threading.DispatcherPriority.Background);
+
+    // ------------------------------------------------------------------ 範囲選択（工区をまとめて設定）
+    //
+    // 工区は図面の一定の範囲ごとに決まるので、範囲で梁をまとめて選ぶ。
+    // ・範囲選択のとき、左ドラッグ＝矩形で選択（図は動かさない。ホイールの拡大縮小・中ボタンの移動は使える）
+    // ・梁の中心点が矩形の中にあれば選択。Shift＝追加、Ctrl＝選択から外す、修飾キーなし＝置き換え
+    // ・Shift＋クリック＝その梁 1 本を選択に追加／選択から外す
+    // ・Enter＝工区の設定、Esc＝選択解除（選択が無ければ範囲選択を終える）
+
+    private bool _rangeMode, _rangeDragging;
+    private Point _rangeStart, _rangeEnd;   // 図面の座標
+    private readonly HashSet<Beam> _range = new(ReferenceEqualityComparer.Instance);
+    private const double DragThreshold = 4; // px。これより小さい矩形はクリック扱い
+
+    private void Range_Click(object sender, RoutedEventArgs e) => SetRangeMode(RangeButton.IsChecked == true);
+
+    private void SetRangeMode(bool on)
+    {
+        _rangeMode = on;
+        _rangeDragging = false;
+        if (!on) _range.Clear();
+        if (RangeButton.IsChecked != on) RangeButton.IsChecked = on;
+        Canvas.Cursor = on ? Cursors.Cross : null;
+        if (on) Canvas.Focus(); // Enter / Esc を受けるため
+        else Beams.Focus();
+        Canvas.InvalidateVisual();
+        Ui.Status(on ? "範囲選択：ドラッグで範囲を囲んで梁を選び、Enter で工区を設定します。" : "");
+    }
+
+    private void ZoneColor_Click(object sender, RoutedEventArgs e) => Canvas.InvalidateVisual();
+
+    private void Canvas_MouseMove(object? sender, WorldMouseEventArgs e)
+    {
+        if (!_rangeDragging || !e.Handled) return;
+        _rangeEnd = e.World;
+        Canvas.InvalidateVisual();
+    }
+
+    private void Canvas_MouseUp(object? sender, WorldMouseEventArgs e)
+    {
+        if (!_rangeDragging) return;
+        _rangeDragging = false;
+        _rangeEnd = e.World;
+        Point a = Canvas.ToScreen(_rangeStart.X, _rangeStart.Y), b = Canvas.ToScreen(_rangeEnd.X, _rangeEnd.Y);
+        var mods = Keyboard.Modifiers;
+        if (Math.Abs(a.X - b.X) > DragThreshold || Math.Abs(a.Y - b.Y) > DragThreshold) ApplyRange(new Rect(_rangeStart, _rangeEnd), mods);
+        else if (mods.HasFlag(ModifierKeys.Shift)) ToggleBeamAt(_rangeEnd);
+        RangeChanged();
+    }
+
+    private static Point CenterOf(Beam b) => new(
+        (b.TopLeft.X + b.TopRight.X + b.BottomRight.X + b.BottomLeft.X) / 4, (b.TopLeft.Y + b.TopRight.Y + b.BottomRight.Y + b.BottomLeft.Y) / 4);
+
+    /// <summary>矩形（図面の座標）の中に中心点が入る梁を選ぶ。</summary>
+    private void ApplyRange(Rect world, ModifierKeys mods)
+    {
+        var hits = _rows.Select(r => r.Beam).Where(b => world.Contains(CenterOf(b))).ToList();
+        if (mods.HasFlag(ModifierKeys.Control))
+        {
+            foreach (var b in hits) _range.Remove(b);
+        }
+        else
+        {
+            if (!mods.HasFlag(ModifierKeys.Shift)) _range.Clear();
+            foreach (var b in hits) _range.Add(b);
+        }
+    }
+
+    /// <summary>クリックした位置の梁を、選択に入っていれば外し、入っていなければ追加する。</summary>
+    private void ToggleBeamAt(Point world)
+    {
+        var hit = _rows.Where(r => Contains(r.Beam, world)).OrderBy(r => r.Beam.Width * r.Beam.Height).FirstOrDefault()?.Beam;
+        if (hit == null) return;
+        if (!_range.Remove(hit)) _range.Add(hit);
+    }
+
+    /// <summary>範囲選択にして、矩形（図面の座標）で梁を選ぶ（動作確認用。画面のドラッグと同じ処理）。</summary>
+    internal int SelectRange(Rect world, ModifierKeys mods = ModifierKeys.None)
+    {
+        if (!_rangeMode) SetRangeMode(true);
+        ApplyRange(world, mods);
+        RangeChanged();
+        return _range.Count;
+    }
+
+    private void RangeChanged()
+    {
+        Canvas.InvalidateVisual();
+        Ui.Status(_range.Count > 0 ? $"範囲選択：{_range.Count} 本　Enter で工区設定" : "範囲選択：なし");
+    }
+
+    private void Canvas_KeyDown(object sender, KeyEventArgs e)
+    {
+        if (!_rangeMode) return;
+        if (e.Key is Key.Enter or Key.Return)
+        {
+            e.Handled = true;
+            if (_range.Count > 0) Ui.Run(SetRangeZoneAsync);
+        }
+        else if (e.Key == Key.Escape)
+        {
+            e.Handled = true;
+            if (_rangeDragging) { _rangeDragging = false; Canvas.InvalidateVisual(); }
+            else if (_range.Count > 0) { _range.Clear(); RangeChanged(); }
+            else SetRangeMode(false);
+        }
+    }
+
+    /// <summary>「未設定に戻す」を選んだときの値</summary>
+    private const string ZoneUnset = "";
+
+    /// <summary>範囲選択で選んだ梁の工区をまとめて設定する（1 回で保存する）。</summary>
+    private async Task SetRangeZoneAsync()
+    {
+        var beams = _range.OrderBy(b => b.Code, StringComparer.Ordinal).ToList();
+        if (beams.Count == 0) return;
+        var items = Enumerable.Range('A', 26).Select(c => (((char)c).ToString(), ((char)c).ToString())).ToList();
+        items.Add(("（未設定に戻す）", ZoneUnset));
+        // 初期値：選んだ梁で一番多い工区（無ければ A）
+        string current = beams.Where(b => !string.IsNullOrEmpty(b.Zone)).GroupBy(b => b.Zone).OrderByDescending(g => g.Count()).Select(g => g.Key).FirstOrDefault() ?? "A";
+        if (items.All(i => i.Item2 != current)) items.Insert(0, (current, current)); // A～Z 以外が入っている図面
+        var zone = Ui.Choose("工区を設定", $"選択した梁 {beams.Count} 本の工区を設定", items, current);
+        Canvas.Focus();
+        if (zone == null) return; // キャンセル
+
+        int overwritten = beams.Count(b => !string.IsNullOrEmpty(b.Zone) && b.Zone != zone);
+        await Services.Store.SetBeamsZoneAsync(beams.Select(b => b.Id), zone);
+        foreach (var b in beams) b.Zone = zone;
+        foreach (var r in _rows.Where(r => _range.Contains(r.Beam))) r.RaiseAll();
+        string name = zone == ZoneUnset ? "未設定" : $"「{zone}」";
+        await Services.Store.LogAsync("梁", $"{_project.ProjectName} / {_model?.FloorName}: 梁 {beams.Count} 本の工区を{name}に設定", _floorId);
+
+        _range.Clear();
+        ZoneColor.IsChecked = true; // 設定した結果が図で見えるように
+        Canvas.InvalidateVisual();
+        Ui.Status($"梁 {beams.Count} 本の工区を{name}に設定しました。" + (overwritten > 0 ? $"（うち {overwritten} 本は別の工区から変更）" : ""));
+    }
+
+    // ---- 描画
+
+    private static readonly Color RangeColor = Color.FromRgb(0, 170, 120);
+    private static readonly Brush RangeFill = Fill(Color.FromArgb(110, 0, 230, 160));
+    private static readonly Pen RangePen = Stroke(RangeColor, 2.5);
+    private static readonly Brush RangeBoxFill = Fill(Color.FromArgb(40, 0, 230, 160));
+    private static readonly Pen RangeBoxPen = Stroke(RangeColor, 1.5, dash: true);
+    private static readonly Brush CardBack = Fill(Color.FromArgb(225, 30, 30, 30));
+    private static readonly Brush RangeText = Fill(Color.FromRgb(0, 230, 160));
+    private static readonly Typeface UiFace = new("Meiryo UI");
+    private static readonly Typeface UiBold = new(new FontFamily("Meiryo UI"), FontStyles.Normal, FontWeights.Bold, FontStretches.Normal);
+
+    private static Brush Fill(Color c) { var b = new SolidColorBrush(c); b.Freeze(); return b; }
+    private static Pen Stroke(Color c, double width, bool dash = false)
+    {
+        var p = new Pen(Fill(c), width);
+        if (dash) p.DashStyle = new DashStyle(new double[] { 4, 3 }, 0);
+        p.Freeze();
+        return p;
+    }
+
+    private static StreamGeometry Outline(Beam b, Func<double, double, Point> toScreen)
+    {
+        var g = new StreamGeometry();
+        using (var ctx = g.Open())
+        {
+            ctx.BeginFigure(toScreen(b.TopLeft.X, b.TopLeft.Y), true, true);
+            ctx.LineTo(toScreen(b.TopRight.X, b.TopRight.Y), true, false);
+            ctx.LineTo(toScreen(b.BottomRight.X, b.BottomRight.Y), true, false);
+            ctx.LineTo(toScreen(b.BottomLeft.X, b.BottomLeft.Y), true, false);
+        }
+        g.Freeze();
+        return g;
+    }
+
+    private FormattedText Text(string text, Brush brush, bool bold = false) =>
+        new(text, System.Globalization.CultureInfo.CurrentUICulture, FlowDirection.LeftToRight, bold ? UiBold : UiFace, 13, brush,
+            VisualTreeHelper.GetDpi(this).PixelsPerDip);
+
+    /// <summary>選択中の梁の強調、ドラッグ中の矩形、操作の案内。</summary>
+    private void DrawRange(DrawingContext dc, Func<double, double, Point> toScreen)
+    {
+        if (!_rangeMode) return;
+        foreach (var b in _range) dc.DrawGeometry(RangeFill, RangePen, Outline(b, toScreen));
+        if (_rangeDragging)
+            dc.DrawRectangle(RangeBoxFill, RangeBoxPen, new Rect(toScreen(_rangeStart.X, _rangeStart.Y), toScreen(_rangeEnd.X, _rangeEnd.Y)));
+        int n = _range.Count;
+        var ft = Text(n > 0
+            ? $"範囲選択　選択中 {n} 本　Enter：工区設定　Esc：解除　ドラッグ＋Shift：追加／Ctrl：除外　Shift＋クリック：1 本切替"
+            : "範囲選択　ドラッグで範囲を囲む（梁の中心が入れば選択）　Shift＋クリック：1 本追加　Esc：終了", RangeText, bold: true);
+        ft.MaxTextWidth = Math.Max(120, Canvas.ActualWidth - 40);
+        dc.DrawRectangle(CardBack, RangePen, new Rect(10, 10, ft.Width + 16, ft.Height + 8));
+        dc.DrawText(ft, new Point(18, 14));
+    }
+
+    // ------------------------------------------------------------------ 工区の色
+
+    /// <summary>工区の色。隣り合う文字は色相が大きく離れるように並べてある（A～Z）。</summary>
+    private static readonly Color[] ZonePalette =
+    {
+        Color.FromRgb(230, 25, 75), Color.FromRgb(0, 130, 255), Color.FromRgb(255, 225, 25), Color.FromRgb(60, 180, 75), Color.FromRgb(245, 130, 48),
+        Color.FromRgb(170, 90, 255), Color.FromRgb(70, 240, 240), Color.FromRgb(240, 50, 230), Color.FromRgb(190, 240, 60), Color.FromRgb(250, 160, 190),
+        Color.FromRgb(0, 160, 140), Color.FromRgb(200, 170, 255), Color.FromRgb(170, 110, 40), Color.FromRgb(255, 235, 160), Color.FromRgb(170, 30, 60),
+        Color.FromRgb(130, 255, 190), Color.FromRgb(150, 150, 0), Color.FromRgb(255, 200, 150), Color.FromRgb(90, 120, 255), Color.FromRgb(255, 110, 0),
+        Color.FromRgb(0, 255, 120), Color.FromRgb(200, 0, 120), Color.FromRgb(140, 200, 255), Color.FromRgb(210, 180, 60), Color.FromRgb(255, 140, 220),
+        Color.FromRgb(100, 200, 100),
+    };
+    private static readonly Dictionary<string, (Brush Fill, Pen Pen, Brush Chip)> ZoneBrushes = new();
+
+    private static (Brush Fill, Pen Pen, Brush Chip) ZoneBrush(string zone)
+    {
+        if (ZoneBrushes.TryGetValue(zone, out var hit)) return hit;
+        int i = char.ToUpperInvariant(zone[0]) - 'A';
+        var c = i >= 0 && i < ZonePalette.Length ? ZonePalette[i] : ZonePalette[Math.Abs(zone.GetHashCode() % ZonePalette.Length)];
+        return ZoneBrushes[zone] = (Fill(Color.FromArgb(150, c.R, c.G, c.B)), Stroke(c, 1.5), Fill(c));
+    }
+
+    private void DrawZoneColors(DrawingContext dc, Func<double, double, Point> toScreen)
+    {
+        foreach (var b in _rows.Select(r => r.Beam))
+        {
+            if (string.IsNullOrEmpty(b.Zone)) continue;
+            var (fill, pen, _) = ZoneBrush(b.Zone);
+            dc.DrawGeometry(fill, pen, Outline(b, toScreen));
+        }
+    }
+
+    /// <summary>使っている工区だけ、色と本数を右上に表示する。</summary>
+    private void DrawZoneLegend(DrawingContext dc)
+    {
+        var used = _rows.GroupBy(r => r.Beam.Zone ?? "").OrderBy(g => g.Key == "" ? "~" : g.Key, StringComparer.Ordinal).ToList();
+        if (used.Count == 0) return;
+        var title = Text("工区", Brushes.White, bold: true);
+        var lines = used.Select(g => (g.Key, Label: Text($"{(g.Key == "" ? "未設定" : g.Key)}　{g.Count()}本", Brushes.White))).ToList();
+        double rowH = title.Height + 3, box = rowH - 7;
+        double w = lines.Max(l => l.Label.Width) + box + 28, h = 10 + rowH * (lines.Count + 1);
+        double x = Math.Max(4, Canvas.ActualWidth - w - 12), y = _rangeMode ? 52 : 12;
+        dc.DrawRectangle(CardBack, null, new Rect(x, y, w, h));
+        dc.DrawText(title, new Point(x + 8, y + 5));
+        double ty = y + 5 + rowH;
+        foreach (var (key, label) in lines)
+        {
+            dc.DrawRectangle(key == "" ? Brushes.White : ZoneBrush(key).Chip, null, new Rect(x + 8, ty + 3, box, box));
+            dc.DrawText(label, new Point(x + 8 + box + 8, ty));
+            ty += rowH;
+        }
+    }
 
     // ------------------------------------------------------------------ 梁
 
@@ -245,6 +513,7 @@ public partial class FloorPage : UserControl, IRefreshable
         if (zone == null) return;
         await Services.Store.SetBeamsZoneAsync(rows.Select(r => r.Beam.Id), zone);
         foreach (var r in rows) { r.Beam.Zone = zone; r.RaiseAll(); }
+        Canvas.InvalidateVisual();
         Ui.Status($"{rows.Count} 本の梁の工区を「{zone}」にしました。");
     });
 

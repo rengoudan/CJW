@@ -112,6 +112,30 @@ public static class Ui
         return w.ShowDialog() == true ? box.Text.Trim() : null;
     }
 
+    /// <summary>一覧から 1 つ選ばせる。キャンセルなら null。</summary>
+    public static string? Choose(string title, string label, IReadOnlyList<(string Text, string Value)> items, string current)
+    {
+        var box = new ComboBox { MinWidth = 220, Margin = new Thickness(0, 6, 0, 12), ItemsSource = items.Select(i => new Choice<string>(i.Value, i.Text)).ToList() };
+        box.SelectedIndex = Math.Max(0, items.ToList().FindIndex(i => i.Value == current));
+        var ok = new Button { Content = "OK", IsDefault = true, MinWidth = 80, Margin = new Thickness(0, 0, 8, 0) };
+        var cancel = new Button { Content = "キャンセル", IsCancel = true, MinWidth = 80 };
+        var buttons = new StackPanel { Orientation = Orientation.Horizontal, HorizontalAlignment = HorizontalAlignment.Right };
+        buttons.Children.Add(ok);
+        buttons.Children.Add(cancel);
+        var panel = new StackPanel { Margin = new Thickness(16) };
+        panel.Children.Add(new TextBlock { Text = label, TextWrapping = TextWrapping.Wrap, MaxWidth = 420 });
+        panel.Children.Add(box);
+        panel.Children.Add(buttons);
+        var w = new Window
+        {
+            Title = title, Content = panel, SizeToContent = SizeToContent.WidthAndHeight, Owner = Owner,
+            WindowStartupLocation = WindowStartupLocation.CenterOwner, ResizeMode = ResizeMode.NoResize, ShowInTaskbar = false,
+        };
+        ok.Click += (_, _) => w.DialogResult = true;
+        w.Loaded += (_, _) => box.Focus();
+        return w.ShowDialog() == true ? (box.SelectedItem as Choice<string>)?.Value : null;
+    }
+
     public static string? PickFolder(string title, string? initial = null)
     {
         var d = new OpenFolderDialog { Title = title };

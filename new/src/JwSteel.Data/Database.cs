@@ -48,12 +48,18 @@ public sealed class Database
 
     public AppDbContext Open() => new(_options);
 
-    /// <summary>テーブルが無ければ作り、基礎データが空なら初期値を入れる。</summary>
+    /// <summary>直近の <see cref="Initialize"/> でデータベースの構造を直した内容（直していなければ空）</summary>
+    public IReadOnlyList<string> SchemaChanges { get; private set; } = Array.Empty<string>();
+
+    /// <summary>
+    /// テーブルが無ければ作り、基礎データが空なら初期値を入れる。
+    /// ローカル（SQLite）は、構造が実体クラスと違っていれば合わせる（<see cref="SqliteSchemaSync"/>。直す前にバックアップを取る）。
+    /// </summary>
     public void Initialize()
     {
-        using var db = Open();
-        db.Database.EnsureCreated();
-        Seed.Apply(db);
+        using (var db = Open()) db.Database.EnsureCreated();
+        if (!Config.IsRemote) SchemaChanges = SqliteSchemaSync.Apply(Open, Backup);
+        using (var db = Open()) Seed.Apply(db);
     }
 
     /// <summary>接続できるか試す（設定画面用）。失敗したら理由を返す。</summary>
