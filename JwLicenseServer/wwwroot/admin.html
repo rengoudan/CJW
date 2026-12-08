@@ -1,0 +1,320 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>RGBJW 授权管理</title>
+<style>
+  :root { --line:#e2e5ea; --ink:#1f2933; --muted:#6b7684; --blue:#1668dc; --red:#cf1322; --green:#237804; --orange:#ad6800; --bg:#f5f6f8; }
+  * { box-sizing: border-box; }
+  body { margin:0; font:14px/1.5 "Microsoft YaHei UI","Segoe UI",sans-serif; color:var(--ink); background:var(--bg); }
+  header { display:flex; align-items:center; gap:24px; padding:0 20px; height:52px; background:#fff; border-bottom:1px solid var(--line); }
+  header h1 { font-size:16px; margin:0; }
+  nav { display:flex; gap:4px; flex:1; }
+  nav button { border:0; background:none; padding:15px 12px; font:inherit; color:var(--muted); cursor:pointer; border-bottom:2px solid transparent; }
+  nav button.on { color:var(--blue); border-bottom-color:var(--blue); }
+  main { padding:20px; max-width:1500px; margin:0 auto; }
+  .card { background:#fff; border:1px solid var(--line); border-radius:8px; padding:16px; margin-bottom:16px; }
+  .bar { display:flex; gap:8px; align-items:center; flex-wrap:wrap; margin-bottom:12px; }
+  .bar .grow { flex:1; }
+  input[type=text], input[type=password], input[type=number], select { font:inherit; padding:5px 8px; border:1px solid #c9ced6; border-radius:6px; background:#fff; color:inherit; }
+  button.btn { font:inherit; padding:5px 12px; border:1px solid #c9ced6; border-radius:6px; background:#fff; cursor:pointer; }
+  button.btn:hover { border-color:var(--blue); color:var(--blue); }
+  button.primary { background:var(--blue); border-color:var(--blue); color:#fff; }
+  button.primary:hover { color:#fff; opacity:.9; }
+  button.danger { color:var(--red); }
+  button.danger:hover { border-color:var(--red); color:var(--red); }
+  .scroll { overflow-x:auto; }
+  table { border-collapse:collapse; width:100%; }
+  th, td { text-align:left; padding:8px 10px; border-bottom:1px solid var(--line); white-space:nowrap; vertical-align:middle; }
+  th { color:var(--muted); font-weight:500; background:#fafbfc; }
+  td.wrap { white-space:normal; }
+  .mono { font-family:Consolas,monospace; }
+  .muted { color:var(--muted); }
+  .tag { display:inline-block; padding:0 8px; border-radius:10px; font-size:12px; line-height:20px; }
+  .tag.allowed { background:#f6ffed; color:var(--green); border:1px solid #b7eb8f; }
+  .tag.revoked { background:#fff1f0; color:var(--red); border:1px solid #ffa39e; }
+  .tag.pending { background:#fffbe6; color:var(--orange); border:1px solid #ffe58f; }
+  .form-row { display:flex; gap:12px; align-items:center; margin-bottom:12px; }
+  .form-row > label:first-child { width:150px; color:var(--muted); }
+  .hint { color:var(--muted); font-size:12px; }
+  .checks label { margin-right:14px; white-space:nowrap; }
+  #login { max-width:340px; margin:120px auto; }
+  #toast { position:fixed; left:50%; bottom:32px; transform:translateX(-50%); background:#1f2933; color:#fff; padding:8px 16px; border-radius:6px; display:none; }
+  #toast.err { background:var(--red); }
+  textarea { width:100%; font:12px Consolas,monospace; border:1px solid #c9ced6; border-radius:6px; padding:8px; resize:vertical; }
+  [hidden] { display:none !important; }
+</style>
+</head>
+<body>
+
+<div id="login" class="card" hidden>
+  <h2 style="margin-top:0">RGBJW 授权管理</h2>
+  <form id="loginForm">
+    <div class="form-row"><input type="password" id="password" placeholder="管理员密码" style="flex:1" autofocus></div>
+    <button class="btn primary" type="submit">登录</button>
+  </form>
+</div>
+
+<div id="app" hidden>
+  <header>
+    <h1>RGBJW 授权管理</h1>
+    <nav>
+      <button data-tab="devices" class="on">设备</button>
+      <button data-tab="levels">级别</button>
+      <button data-tab="settings">设置</button>
+      <button data-tab="events">操作记录</button>
+    </nav>
+    <button class="btn" id="logout">退出</button>
+  </header>
+  <main>
+    <section id="tab-devices">
+      <div class="card">
+        <div class="bar">
+          <input type="text" id="q" placeholder="搜索：机器码／备注／计算机名／用户名／IP" style="width:340px">
+          <select id="statusFilter">
+            <option value="">全部状态</option>
+            <option value="allowed">允许</option>
+            <option value="revoked">已吊销</option>
+            <option value="pending">待审核</option>
+          </select>
+          <button class="btn" id="reload">刷新</button>
+          <span class="grow"></span>
+          <span class="muted" id="deviceCount"></span>
+        </div>
+        <div class="scroll">
+          <table>
+            <thead><tr>
+              <th>状态</th><th>机器码</th><th>备注（客户名等）</th><th>级别</th><th>计算机名 \ 用户</th>
+              <th>版本</th><th>最后在线</th><th>IP</th><th>首次登记</th><th>次数</th><th>操作</th>
+            </tr></thead>
+            <tbody id="deviceRows"></tbody>
+          </table>
+        </div>
+        <p class="hint">吊销或调整级别后，在线的客户端会在下次启动或下次定时刷新时生效；断网的客户端最长可继续使用到「离线可用天数」结束。</p>
+      </div>
+    </section>
+
+    <section id="tab-levels" hidden>
+      <div class="card">
+        <div class="scroll">
+          <table>
+            <thead><tr><th>名称</th><th>可用功能</th><th>操作</th></tr></thead>
+            <tbody id="levelRows"></tbody>
+          </table>
+        </div>
+        <p class="hint">修改级别的功能后，使用该级别的所有设备会在下次刷新时生效。</p>
+      </div>
+    </section>
+
+    <section id="tab-settings" hidden>
+      <div class="card">
+        <div class="form-row"><label>新设备默认状态</label>
+          <select id="setStatus"><option value="allowed">允许（装上即可使用）</option><option value="pending">待审核（需在此页面手动放行）</option></select></div>
+        <div class="form-row"><label>新设备默认级别</label><select id="setLevel"></select></div>
+        <div class="form-row"><label>离线可用天数</label><input type="number" id="setDays" min="1" max="90" style="width:90px">
+          <span class="hint">客户端联网确认一次后，断网还能用多少天。也是吊销对断网客户端生效的最长时间。</span></div>
+        <div class="form-row"><label>运行中刷新间隔（分钟）</label><input type="number" id="setRefresh" min="1" max="1440" style="width:90px">
+          <span class="hint">客户端运行期间每隔多久向服务器确认一次。</span></div>
+        <button class="btn primary" id="saveSettings">保存</button>
+      </div>
+      <div class="card">
+        <div style="margin-bottom:8px">客户端公钥 <span class="hint">（填入客户端 JwLicense/LicenseDefaults.cs 的 PublicKey。与私钥 signing-key.pem 成对，更换私钥后旧客户端将无法通过校验）</span></div>
+        <textarea id="publicKey" rows="3" readonly></textarea>
+      </div>
+    </section>
+
+    <section id="tab-events" hidden>
+      <div class="card">
+        <div class="scroll">
+          <table>
+            <thead><tr><th>时间</th><th>类型</th><th>机器码</th><th>内容</th></tr></thead>
+            <tbody id="eventRows"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+  </main>
+</div>
+
+<div id="toast"></div>
+
+<script>
+const $ = id => document.getElementById(id);
+const STATUS = { allowed: '允许', revoked: '已吊销', pending: '待审核' };
+let levels = [], features = [];
+
+function el(tag, props = {}, ...children) {
+  const e = document.createElement(tag);
+  for (const [k, v] of Object.entries(props)) {
+    if (k === 'class') e.className = v;
+    else if (k.startsWith('on')) e.addEventListener(k.slice(2), v);
+    else if (k === 'value' || k === 'checked' || k === 'selected') e[k] = v;
+    else e.setAttribute(k, v);
+  }
+  for (const c of children) e.append(c); // 文本一律作为文本节点插入（机器名等来自客户端，不能当 HTML）
+  return e;
+}
+
+function toast(text, isError) {
+  const t = $('toast');
+  t.textContent = text;
+  t.className = isError ? 'err' : '';
+  t.style.display = 'block';
+  clearTimeout(toast.timer);
+  toast.timer = setTimeout(() => t.style.display = 'none', isError ? 5000 : 1800);
+}
+
+async function api(method, url, body) {
+  const res = await fetch(url, {
+    method,
+    headers: body === undefined ? {} : { 'Content-Type': 'application/json' },
+    body: body === undefined ? undefined : JSON.stringify(body),
+    credentials: 'same-origin',
+  });
+  if (res.status === 401 && url !== 'login') { showLogin(); throw new Error('请重新登录'); }
+  let data = null;
+  try { data = await res.json(); } catch { /* 无内容 */ }
+  if (!res.ok) throw new Error((data && data.error) || ('请求失败：' + res.status));
+  return data;
+}
+
+async function run(fn, okText) {
+  try { await fn(); if (okText) toast(okText); }
+  catch (e) { toast(e.message, true); }
+}
+
+function showLogin() { $('app').hidden = true; $('login').hidden = false; $('password').focus(); }
+
+function localTime(iso) {
+  if (!iso) return '';
+  const d = new Date(iso);
+  const p = n => String(n).padStart(2, '0');
+  return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())} ${p(d.getHours())}:${p(d.getMinutes())}`;
+}
+
+// ───── 设备 ─────
+async function loadDevices() {
+  const params = new URLSearchParams();
+  if ($('q').value.trim()) params.set('q', $('q').value.trim());
+  if ($('statusFilter').value) params.set('status', $('statusFilter').value);
+  const list = await api('GET', 'api/devices?' + params);
+  $('deviceCount').textContent = `共 ${list.length} 台`;
+  const rows = $('deviceRows');
+  rows.replaceChildren();
+  for (const d of list) {
+    const note = el('input', { type: 'text', value: d.note, style: 'width:180px', maxlength: 200 });
+    const level = el('select', {}, ...levels.map(l => el('option', { value: l.id, selected: l.id === d.levelId }, l.name)));
+    const save = (status, text) => run(async () => {
+      await api('PUT', 'api/devices/' + d.id, { status, levelId: Number(level.value), note: note.value });
+      await loadDevices();
+    }, text);
+    note.addEventListener('change', () => save(d.status, '已保存备注'));
+    level.addEventListener('change', () => save(d.status, '已调整级别'));
+    const actions = el('td');
+    if (d.status !== 'allowed') actions.append(el('button', { class: 'btn', onclick: () => save('allowed', '已允许') }, d.status === 'pending' ? '放行' : '恢复'), ' ');
+    if (d.status !== 'revoked') actions.append(el('button', { class: 'btn danger', onclick: () => { if (confirm(`吊销 ${d.machineId}（${d.note || d.machineName}）？`)) save('revoked', '已吊销'); } }, '吊销'), ' ');
+    actions.append(el('button', { class: 'btn', title: '删除这条记录。该设备再次上报时会按新设备重新登记。', onclick: () => {
+      if (confirm(`删除 ${d.machineId} 的记录？\n该设备再次联网时会按「新设备」重新登记，吊销状态不会保留。`))
+        run(async () => { await api('DELETE', 'api/devices/' + d.id); await loadDevices(); }, '已删除');
+    } }, '删除'));
+    rows.append(el('tr', {},
+      el('td', {}, el('span', { class: 'tag ' + d.status }, STATUS[d.status] || d.status)),
+      el('td', { class: 'mono' }, d.machineId),
+      el('td', {}, note),
+      el('td', {}, level),
+      el('td', {}, `${d.machineName} \\ ${d.userName}`),
+      el('td', {}, d.appVersion),
+      el('td', {}, localTime(d.lastSeen)),
+      el('td', { class: 'mono' }, d.lastIp),
+      el('td', {}, localTime(d.firstSeen)),
+      el('td', {}, String(d.checkins)),
+      actions));
+  }
+  if (list.length === 0) rows.append(el('tr', {}, el('td', { colspan: 11, class: 'muted' }, '没有设备')));
+}
+
+// ───── 级别 ─────
+function levelRow(l) {
+  const name = el('input', { type: 'text', value: l ? l.name : '', placeholder: '新级别名称', maxlength: 40 });
+  const boxes = features.map(f => el('input', { type: 'checkbox', value: f.id, checked: !!l && l.features.includes(f.id) }));
+  const checks = el('td', { class: 'checks wrap' }, ...features.map((f, i) => el('label', {}, boxes[i], ' ' + f.name)));
+  const body = () => ({ name: name.value, features: boxes.filter(b => b.checked).map(b => b.value) });
+  const actions = el('td', {});
+  if (l) {
+    actions.append(
+      el('button', { class: 'btn', onclick: () => run(async () => { await api('PUT', 'api/levels/' + l.id, body()); await loadLevels(); }, '已保存') }, '保存'), ' ',
+      el('button', { class: 'btn danger', onclick: () => { if (confirm(`删除级别「${l.name}」？`)) run(async () => { await api('DELETE', 'api/levels/' + l.id); await loadLevels(); }, '已删除'); } }, '删除'));
+  } else {
+    actions.append(el('button', { class: 'btn primary', onclick: () => run(async () => { await api('POST', 'api/levels', body()); await loadLevels(); }, '已新增') }, '新增'));
+  }
+  return el('tr', {}, el('td', {}, name), checks, actions);
+}
+
+async function loadLevels() {
+  levels = await api('GET', 'api/levels');
+  const rows = $('levelRows');
+  rows.replaceChildren(...levels.map(levelRow), levelRow(null));
+}
+
+// ───── 设置 ─────
+async function loadSettings() {
+  const [s, info] = await Promise.all([api('GET', 'api/settings'), api('GET', 'api/info')]);
+  $('setStatus').value = s.newDeviceStatus;
+  $('setLevel').replaceChildren(...levels.map(l => el('option', { value: l.id, selected: l.id === s.defaultLevelId }, l.name)));
+  $('setDays').value = s.tokenDays;
+  $('setRefresh').value = s.refreshMinutes;
+  $('publicKey').value = info.publicKey;
+}
+
+async function loadEvents() {
+  const list = await api('GET', 'api/events?limit=300');
+  $('eventRows').replaceChildren(...list.map(e => el('tr', {},
+    el('td', {}, localTime(e.time)), el('td', {}, e.action), el('td', { class: 'mono' }, e.machineId), el('td', { class: 'wrap' }, e.detail))));
+}
+
+const loaders = {
+  devices: async () => { await loadLevels(); await loadDevices(); },
+  levels: loadLevels,
+  settings: async () => { await loadLevels(); await loadSettings(); },
+  events: loadEvents,
+};
+
+function showTab(name) {
+  for (const b of document.querySelectorAll('nav button')) b.classList.toggle('on', b.dataset.tab === name);
+  for (const s of document.querySelectorAll('main section')) s.hidden = s.id !== 'tab-' + name;
+  run(loaders[name]);
+}
+
+async function start() {
+  try {
+    const info = await api('GET', 'api/info');
+    features = info.features;
+    $('login').hidden = true;
+    $('app').hidden = false;
+    showTab('devices');
+  } catch { /* 未登录：已显示登录框 */ }
+}
+
+for (const b of document.querySelectorAll('nav button')) b.addEventListener('click', () => showTab(b.dataset.tab));
+$('reload').addEventListener('click', () => run(loadDevices));
+$('statusFilter').addEventListener('change', () => run(loadDevices));
+$('q').addEventListener('keydown', e => { if (e.key === 'Enter') run(loadDevices); });
+$('logout').addEventListener('click', () => run(async () => { await api('POST', 'logout'); showLogin(); }));
+$('saveSettings').addEventListener('click', () => run(async () => {
+  await api('PUT', 'api/settings', {
+    newDeviceStatus: $('setStatus').value,
+    defaultLevelId: Number($('setLevel').value),
+    tokenDays: Number($('setDays').value),
+    refreshMinutes: Number($('setRefresh').value),
+  });
+}, '已保存'));
+$('loginForm').addEventListener('submit', e => {
+  e.preventDefault();
+  run(async () => { await api('POST', 'login', { password: $('password').value }); $('password').value = ''; await start(); });
+});
+
+start();
+</script>
+</body>
+</html>

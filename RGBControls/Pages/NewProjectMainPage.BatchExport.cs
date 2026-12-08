@@ -19,6 +19,7 @@ namespace RGBControls.Pages
         private async Task BatchExportAsync()
         {
             if (_selectedMainData == null) return;
+            if (!LicenseGate.Require(JwLicense.Features.Batch)) return; // 2026年12月8日 ライセンス
             var main = _selectedMainData;
             await JwProjectMainService.LoadSubDataAsync(main);
             if (main.JwProjectSubDatas.Count == 0)
@@ -38,6 +39,7 @@ namespace RGBControls.Pages
                 floors = dlg.SelectedFloors;
                 projectFolder = dlg.ProjectFolder;
             }
+            if (kinds.Contains(Kind.Csv) && !LicenseGate.Require(JwLicense.Features.Csv)) return; // 2026年12月8日 ライセンス
 
             // 同名ファイル（梁図はフォルダ）の確認
             var conflicts = (from sub in floors from kind in kinds

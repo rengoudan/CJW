@@ -38,6 +38,7 @@ namespace RGBControls
             InitializeComponent();
             //InstallDatabaseButton(); // 2026年11月24日 データベース設定（MainForm.Database.cs）
             InstallExportRootButton(); // 2026年12月5日 出力フォルダ設定（MainForm.ExportRoot.cs）
+            InstallLicenseButton(); // 2026年12月8日 ライセンス情報（MainForm.License.cs）
 
             _factories[WorkbenchNav.Projects] = () => ProjectsPage;
             _factories[WorkbenchNav.Budget] = () => new JwBudgePage();

@@ -52,6 +52,7 @@ namespace RGBJWMain.Forms
 
         private async Task AutoInferColorsAsync()
         {
+            if (!LicenseGate.Require(JwLicense.Features.Color)) return; // 2026年12月8日 ライセンス
             string path = _path;
             if (string.IsNullOrEmpty(path) || !File.Exists(path))
             {

@@ -99,6 +99,8 @@ namespace RGBJWMain
 
             // 更新处理完毕后，启动主窗体
             // 2026-11-24 database: local SQLite or remote SQL Server (RGBControls/Classes/DatabaseStartup.cs)
+            // 2026-12-08 license check: machine code -> server (RGBControls/Classes/LicenseStartup.cs)
+            if (!RGBControls.Classes.LicenseStartup.Initialize()) return;
             if (!RGBControls.Classes.DatabaseStartup.Initialize()) return;
             Application.Run(new MainForm());
             //Application.Run(new Form123());
