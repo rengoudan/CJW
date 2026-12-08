@@ -40,7 +40,7 @@
   <ItemGroup>
     <ProjectReference Include="..\JwCore\JwCore.csproj" />
     <ProjectReference Include="..\JwLogging\JwLogging.csproj" />
-    <ProjectReference Include="..\JwwHelper\JwwHelper.vcxproj" />
+    <ProjectReference Include="..\JwwHelperNet\JwwHelper.csproj" />
   </ItemGroup>
 
 </Project>
