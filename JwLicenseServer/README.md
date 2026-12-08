@@ -4,7 +4,7 @@
 
 ## 运行
 
-需要 .NET 8 运行时（ASP.NET Core）。
+需要 .NET 10 运行时（ASP.NET Core）。
 
 ```powershell
 dotnet publish JwLicenseServer -c Release -o publish

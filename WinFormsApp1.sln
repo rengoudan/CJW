@@ -36,6 +36,8 @@ Project("{54435603-DBB4-11D2-8724-00A0C9A8B90C}") = "SetupAll", "SetupAll\SetupA
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "JwLicense", "JwLicense\JwLicense.csproj", "{2CE98FAA-08C3-4222-9023-8BB2CDA6614A}"
 EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "JwLicenseServer", "JwLicenseServer\JwLicenseServer.csproj", "{9965177A-572A-4316-9DC1-D4DD42CEBE68}"
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU
@@ -220,6 +222,18 @@ Global
 		{2CE98FAA-08C3-4222-9023-8BB2CDA6614A}.Release|x64.Build.0 = Release|Any CPU
 		{2CE98FAA-08C3-4222-9023-8BB2CDA6614A}.Release|x86.ActiveCfg = Release|Any CPU
 		{2CE98FAA-08C3-4222-9023-8BB2CDA6614A}.Release|x86.Build.0 = Release|Any CPU
+		{9965177A-572A-4316-9DC1-D4DD42CEBE68}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{9965177A-572A-4316-9DC1-D4DD42CEBE68}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{9965177A-572A-4316-9DC1-D4DD42CEBE68}.Debug|x64.ActiveCfg = Debug|Any CPU
+		{9965177A-572A-4316-9DC1-D4DD42CEBE68}.Debug|x64.Build.0 = Debug|Any CPU
+		{9965177A-572A-4316-9DC1-D4DD42CEBE68}.Debug|x86.ActiveCfg = Debug|Any CPU
+		{9965177A-572A-4316-9DC1-D4DD42CEBE68}.Debug|x86.Build.0 = Debug|Any CPU
+		{9965177A-572A-4316-9DC1-D4DD42CEBE68}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{9965177A-572A-4316-9DC1-D4DD42CEBE68}.Release|Any CPU.Build.0 = Release|Any CPU
+		{9965177A-572A-4316-9DC1-D4DD42CEBE68}.Release|x64.ActiveCfg = Release|Any CPU
+		{9965177A-572A-4316-9DC1-D4DD42CEBE68}.Release|x64.Build.0 = Release|Any CPU
+		{9965177A-572A-4316-9DC1-D4DD42CEBE68}.Release|x86.ActiveCfg = Release|Any CPU
+		{9965177A-572A-4316-9DC1-D4DD42CEBE68}.Release|x86.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE
