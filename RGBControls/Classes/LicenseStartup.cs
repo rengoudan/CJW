@@ -15,12 +15,25 @@ namespace RGBControls.Classes
         private static SynchronizationContext? _ui;
         private static bool _exiting;
 
+        /// <summary>
+        /// 2026年12月8日 授权检查的总开关。false = 暂时屏蔽：启动时不联网确认、不弹「ライセンスの確認」，
+        /// 所有功能（解析・CSV・一括出力・3D・色推定）都放行。
+        /// ★ 发给客户之前必须改回 true。
+        /// </summary>
+        public static readonly bool Enabled = false;
+
         /// <returns>false = 利用できない（プログラムを終了する）。</returns>
         public static bool Initialize()
         {
             _ui = SynchronizationContext.Current ?? new WindowsFormsSynchronizationContext();
             string version = typeof(LicenseStartup).Assembly.GetName().Version?.ToString() ?? "";
             LicenseManager.Configure(LicenseDefaults.CreateOptions(version));
+
+            if (!Enabled)
+            {
+                JwLogging.AppLog.Warn("License check is DISABLED (LicenseStartup.Enabled = false)");
+                return true;
+            }
 
             while (true)
             {
@@ -139,6 +152,7 @@ namespace RGBControls.Classes
         /// <summary>使えなければ案内を出して false。</summary>
         public static bool Require(string feature)
         {
+            if (!LicenseStartup.Enabled) return true; // 授权检查屏蔽中
             if (LicenseManager.Has(feature)) return true;
             string level = LicenseManager.Current?.Payload?.Level ?? "";
             UiMsg.ShowWarning($"「{Features.DisplayName(feature)}」は、現在のライセンス"
