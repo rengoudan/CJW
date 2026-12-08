@@ -1,0 +1,19 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!--
+    開発用のライセンス確認の検証ツール（製品には含めない）。
+    動いている JwLicenseServer に対して、クライアント側（JwLicense）の動作を一通り確認する。
+    使い方は Program.cs 冒頭のコメントを参照。
+  -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\JwLicense\JwLicense.csproj" />
+  </ItemGroup>
+
+</Project>

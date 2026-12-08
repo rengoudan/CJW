@@ -80,6 +80,7 @@ namespace RGBControls.Pages
         /// <summary>梁製造 CSV の出力（確認画面 → 保存。工事一覧の「梁製造CSV」と同じ）。</summary>
         public async Task ExportCsvFromHomeAsync(string subId)
         {
+            if (!LicenseGate.Require(JwLicense.Features.Csv)) return; // 2026年12月8日 ライセンス
             var sub = await JwProjectMainService.FindSubData(s => s.Id == subId);
             if (sub == null) return;
             await JwProjectMainService.LoadSubCollectionAsync(sub);

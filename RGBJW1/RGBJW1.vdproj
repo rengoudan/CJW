@@ -25757,7 +25757,7 @@
                     "Attributes" = "3:512"
                     }
                 }
-            "SourcePath" = "8:..\\RGBJWMain\\bin\\Release\\net6.0-windows\\publish\\win-x64\\System.IO.FileSystem.Watcher.dll"
+            "SourcePath" = "8:..\\RGBJWMain\\bin\\Release\\net10.0-windows\\publish\\win-x64\\System.IO.FileSystem.Watcher.dll"
             "TargetName" = "8:"
             "Tag" = "8:"
             "Folder" = "8:_43FFEB8DE0054A8AB0561801704086FA"
@@ -25788,7 +25788,7 @@
                     "Attributes" = "3:512"
                     }
                 }
-            "SourcePath" = "8:..\\RGBJWMain\\bin\\Release\\net6.0-windows\\publish\\win-x64\\Microsoft.Extensions.Logging.Abstractions.dll"
+            "SourcePath" = "8:..\\RGBJWMain\\bin\\Release\\net10.0-windows\\publish\\win-x64\\Microsoft.Extensions.Logging.Abstractions.dll"
             "TargetName" = "8:"
             "Tag" = "8:"
             "Folder" = "8:_43FFEB8DE0054A8AB0561801704086FA"
@@ -25808,7 +25808,7 @@
             }
             "{1FB2D0AE-D3B9-43D4-B9DD-F88EC61E35DE}:_01D1504054054B85ADAE6A2D4BC2DE67"
             {
-            "SourcePath" = "8:..\\RGBJWMain\\bin\\Release\\net6.0-windows\\publish\\win-x64\\api-ms-win-core-processenvironment-l1-1-0.dll"
+            "SourcePath" = "8:..\\RGBJWMain\\bin\\Release\\net10.0-windows\\publish\\win-x64\\api-ms-win-core-processenvironment-l1-1-0.dll"
             "TargetName" = "8:api-ms-win-core-processenvironment-l1-1-0.dll"
             "Tag" = "8:"
             "Folder" = "8:_43FFEB8DE0054A8AB0561801704086FA"
@@ -25839,7 +25839,7 @@
                     "Attributes" = "3:512"
                     }
                 }
-            "SourcePath" = "8:..\\RGBJWMain\\bin\\Release\\net6.0-windows\\publish\\win-x64\\RGBJWMain.dll"
+            "SourcePath" = "8:..\\RGBJWMain\\bin\\Release\\net10.0-windows\\publish\\win-x64\\RGBJWMain.dll"
             "TargetName" = "8:"
             "Tag" = "8:"
             "Folder" = "8:_43FFEB8DE0054A8AB0561801704086FA"
@@ -25890,7 +25890,7 @@
             }
             "{1FB2D0AE-D3B9-43D4-B9DD-F88EC61E35DE}:_035F7315F1B146EE99A1C49DFB2F45BD"
             {
-            "SourcePath" = "8:..\\RGBJWMain\\bin\\Release\\net6.0-windows\\publish\\win-x64\\libproj-13.dll"
+            "SourcePath" = "8:..\\RGBJWMain\\bin\\Release\\net10.0-windows\\publish\\win-x64\\libproj-13.dll"
             "TargetName" = "8:libproj-13.dll"
             "Tag" = "8:"
             "Folder" = "8:_43FFEB8DE0054A8AB0561801704086FA"
@@ -25921,7 +25921,7 @@
                     "Attributes" = "3:512"
                     }
                 }
-            "SourcePath" = "8:..\\RGBJWMain\\bin\\Release\\net6.0-windows\\publish\\win-x64\\System.Security.Cryptography.Encoding.dll"
+            "SourcePath" = "8:..\\RGBJWMain\\bin\\Release\\net10.0-windows\\publish\\win-x64\\System.Security.Cryptography.Encoding.dll"
             "TargetName" = "8:"
             "Tag" = "8:"
             "Folder" = "8:_43FFEB8DE0054A8AB0561801704086FA"
@@ -25952,7 +25952,7 @@
                     "Attributes" = "3:512"
                     }
                 }
-            "SourcePath" = "8:..\\RGBJWMain\\bin\\Release\\net6.0-windows\\publish\\win-x64\\Microsoft.Extensions.DependencyInjection.dll"
+            "SourcePath" = "8:..\\RGBJWMain\\bin\\Release\\net10.0-windows\\publish\\win-x64\\Microsoft.Extensions.DependencyInjection.dll"
             "TargetName" = "8:"
             "Tag" = "8:"
             "Folder" = "8:_43FFEB8DE0054A8AB0561801704086FA"
@@ -26014,7 +26014,7 @@
                     "Attributes" = "3:512"
                     }
                 }
-            "SourcePath" = "8:..\\RGBJWMain\\bin\\Release\\net6.0-windows\\publish\\win-x64\\System.Net.WebProxy.dll"
+            "SourcePath" = "8:..\\RGBJWMain\\bin\\Release\\net10.0-windows\\publish\\win-x64\\System.Net.WebProxy.dll"
             "TargetName" = "8:"
             "Tag" = "8:"
             "Folder" = "8:_43FFEB8DE0054A8AB0561801704086FA"
@@ -26034,7 +26034,7 @@
             }
             "{1FB2D0AE-D3B9-43D4-B9DD-F88EC61E35DE}:_04DBD8F5B8874FF2990E1A87F0B08A66"
             {
-            "SourcePath" = "8:..\\RGBJWMain\\bin\\Release\\net6.0-windows\\publish\\win-x64\\api-ms-win-core-timezone-l1-1-0.dll"
+            "SourcePath" = "8:..\\RGBJWMain\\bin\\Release\\net10.0-windows\\publish\\win-x64\\api-ms-win-core-timezone-l1-1-0.dll"
             "TargetName" = "8:api-ms-win-core-timezone-l1-1-0.dll"
             "Tag" = "8:"
             "Folder" = "8:_43FFEB8DE0054A8AB0561801704086FA"
@@ -26065,7 +26065,7 @@
                     "Attributes" = "3:512"
                     }
                 }
-            "SourcePath" = "8:..\\RGBJWMain\\bin\\Release\\net6.0-windows\\publish\\win-x64\\System.ComponentModel.dll"
+            "SourcePath" = "8:..\\RGBJWMain\\bin\\Release\\net10.0-windows\\publish\\win-x64\\System.ComponentModel.dll"
             "TargetName" = "8:"
             "Tag" = "8:"
             "Folder" = "8:_43FFEB8DE0054A8AB0561801704086FA"
@@ -26085,7 +26085,7 @@
             }
             "{1FB2D0AE-D3B9-43D4-B9DD-F88EC61E35DE}:_066C2B4BEBD44F349EBDE4210117168F"
             {
-            "SourcePath" = "8:..\\RGBJWMain\\bin\\Release\\net6.0-windows\\publish\\win-x64\\libstdc++-6.dll"
+            "SourcePath" = "8:..\\RGBJWMain\\bin\\Release\\net10.0-windows\\publish\\win-x64\\libstdc++-6.dll"
             "TargetName" = "8:libstdc++-6.dll"
             "Tag" = "8:"
             "Folder" = "8:_43FFEB8DE0054A8AB0561801704086FA"
@@ -26209,7 +26209,7 @@
                     "Attributes" = "3:512"
                     }
                 }
-            "SourcePath" = "8:..\\RGBJWMain\\bin\\Release\\net6.0-windows\\publish\\win-x64\\WindowsFormsIntegration.dll"
+            "SourcePath" = "8:..\\RGBJWMain\\bin\\Release\\net10.0-windows\\publish\\win-x64\\WindowsFormsIntegration.dll"
             "TargetName" = "8:"
             "Tag" = "8:"
             "Folder" = "8:_43FFEB8DE0054A8AB0561801704086FA"
@@ -26302,7 +26302,7 @@
                     "Attributes" = "3:512"
                     }
                 }
-            "SourcePath" = "8:..\\RGBJWMain\\bin\\Release\\net6.0-windows\\publish\\win-x64\\System.Threading.Tasks.Parallel.dll"
+            "SourcePath" = "8:..\\RGBJWMain\\bin\\Release\\net10.0-windows\\publish\\win-x64\\System.Threading.Tasks.Parallel.dll"
             "TargetName" = "8:"
             "Tag" = "8:"
             "Folder" = "8:_43FFEB8DE0054A8AB0561801704086FA"
@@ -26333,7 +26333,7 @@
                     "Attributes" = "3:512"
                     }
                 }
-            "SourcePath" = "8:..\\RGBJWMain\\bin\\Release\\net6.0-windows\\publish\\win-x64\\System.ObjectModel.dll"
+            "SourcePath" = "8:..\\RGBJWMain\\bin\\Release\\net10.0-windows\\publish\\win-x64\\System.ObjectModel.dll"
             "TargetName" = "8:"
             "Tag" = "8:"
             "Folder" = "8:_43FFEB8DE0054A8AB0561801704086FA"
@@ -26364,7 +26364,7 @@
                     "Attributes" = "3:512"
                     }
                 }
-            "SourcePath" = "8:..\\RGBJWMain\\bin\\Release\\net6.0-windows\\publish\\win-x64\\System.Net.WebSockets.dll"
+            "SourcePath" = "8:..\\RGBJWMain\\bin\\Release\\net10.0-windows\\publish\\win-x64\\System.Net.WebSockets.dll"
             "TargetName" = "8:"
             "Tag" = "8:"
             "Folder" = "8:_43FFEB8DE0054A8AB0561801704086FA"
@@ -26395,7 +26395,7 @@
                     "Attributes" = "3:512"
                     }
                 }
-            "SourcePath" = "8:..\\RGBJWMain\\bin\\Release\\net6.0-windows\\publish\\win-x64\\System.Security.SecureString.dll"
+            "SourcePath" = "8:..\\RGBJWMain\\bin\\Release\\net10.0-windows\\publish\\win-x64\\System.Security.SecureString.dll"
             "TargetName" = "8:"
             "Tag" = "8:"
             "Folder" = "8:_43FFEB8DE0054A8AB0561801704086FA"
@@ -26415,7 +26415,7 @@
             }
             "{1FB2D0AE-D3B9-43D4-B9DD-F88EC61E35DE}:_0A60696CBD184302BF5EE3A55CD96BCA"
             {
-            "SourcePath" = "8:..\\RGBJWMain\\bin\\Release\\net6.0-windows\\publish\\win-x64\\mscordaccore.dll"
+            "SourcePath" = "8:..\\RGBJWMain\\bin\\Release\\net10.0-windows\\publish\\win-x64\\mscordaccore.dll"
             "TargetName" = "8:mscordaccore.dll"
             "Tag" = "8:"
             "Folder" = "8:_43FFEB8DE0054A8AB0561801704086FA"
@@ -26477,7 +26477,7 @@
                     "Attributes" = "3:512"
                     }
                 }
-            "SourcePath" = "8:..\\RGBJWMain\\bin\\Release\\net6.0-windows\\publish\\win-x64\\System.Runtime.Handles.dll"
+            "SourcePath" = "8:..\\RGBJWMain\\bin\\Release\\net10.0-windows\\publish\\win-x64\\System.Runtime.Handles.dll"
             "TargetName" = "8:"
             "Tag" = "8:"
             "Folder" = "8:_43FFEB8DE0054A8AB0561801704086FA"
@@ -26570,7 +26570,7 @@
                     "Attributes" = "3:512"
                     }
                 }
-            "SourcePath" = "8:..\\RGBJWMain\\bin\\Release\\net6.0-windows\\publish\\win-x64\\System.Runtime.Loader.dll"
+            "SourcePath" = "8:..\\RGBJWMain\\bin\\Release\\net10.0-windows\\publish\\win-x64\\System.Runtime.Loader.dll"
             "TargetName" = "8:"
             "Tag" = "8:"
             "Folder" = "8:_43FFEB8DE0054A8AB0561801704086FA"
@@ -26601,7 +26601,7 @@
                     "Attributes" = "3:512"
                     }
                 }
-            "SourcePath" = "8:..\\RGBJWMain\\bin\\Release\\net6.0-windows\\publish\\win-x64\\System.Reflection.Primitives.dll"
+            "SourcePath" = "8:..\\RGBJWMain\\bin\\Release\\net10.0-windows\\publish\\win-x64\\System.Reflection.Primitives.dll"
             "TargetName" = "8:"
             "Tag" = "8:"
             "Folder" = "8:_43FFEB8DE0054A8AB0561801704086FA"
@@ -26632,7 +26632,7 @@
                     "Attributes" = "3:512"
                     }
                 }
-            "SourcePath" = "8:..\\RGBJWMain\\bin\\Release\\net6.0-windows\\publish\\win-x64\\JwCore.dll"
+            "SourcePath" = "8:..\\RGBJWMain\\bin\\Release\\net10.0-windows\\publish\\win-x64\\JwCore.dll"
             "TargetName" = "8:"
             "Tag" = "8:"
             "Folder" = "8:_43FFEB8DE0054A8AB0561801704086FA"
@@ -26663,7 +26663,7 @@
                     "Attributes" = "3:512"
                     }
                 }
-            "SourcePath" = "8:..\\RGBJWMain\\bin\\Release\\net6.0-windows\\publish\\win-x64\\System.Core.dll"
+            "SourcePath" = "8:..\\RGBJWMain\\bin\\Release\\net10.0-windows\\publish\\win-x64\\System.Core.dll"
             "TargetName" = "8:"
             "Tag" = "8:"
             "Folder" = "8:_43FFEB8DE0054A8AB0561801704086FA"
@@ -26694,7 +26694,7 @@
                     "Attributes" = "3:512"
                     }
                 }
-            "SourcePath" = "8:..\\RGBJWMain\\bin\\Release\\net6.0-windows\\publish\\win-x64\\System.ComponentModel.EventBasedAsync.dll"
+            "SourcePath" = "8:..\\RGBJWMain\\bin\\Release\\net10.0-windows\\publish\\win-x64\\System.ComponentModel.EventBasedAsync.dll"
             "TargetName" = "8:"
             "Tag" = "8:"
             "Folder" = "8:_43FFEB8DE0054A8AB0561801704086FA"
@@ -26756,7 +26756,7 @@
                     "Attributes" = "3:512"
                     }
                 }
-            "SourcePath" = "8:..\\RGBJWMain\\bin\\Release\\net6.0-windows\\publish\\win-x64\\Microsoft.Extensions.Configuration.Json.dll"
+            "SourcePath" = "8:..\\RGBJWMain\\bin\\Release\\net10.0-windows\\publish\\win-x64\\Microsoft.Extensions.Configuration.Json.dll"
             "TargetName" = "8:"
             "Tag" = "8:"
             "Folder" = "8:_43FFEB8DE0054A8AB0561801704086FA"
@@ -26818,7 +26818,7 @@
                     "Attributes" = "3:512"
                     }
                 }
-            "SourcePath" = "8:..\\RGBJWMain\\bin\\Release\\net6.0-windows\\publish\\win-x64\\EntityFramework.SqlServer.dll"
+            "SourcePath" = "8:..\\RGBJWMain\\bin\\Release\\net10.0-windows\\publish\\win-x64\\EntityFramework.SqlServer.dll"
             "TargetName" = "8:"
             "Tag" = "8:"
             "Folder" = "8:_43FFEB8DE0054A8AB0561801704086FA"
@@ -26849,7 +26849,7 @@
                     "Attributes" = "3:512"
                     }
                 }
-            "SourcePath" = "8:..\\RGBJWMain\\bin\\Release\\net6.0-windows\\publish\\win-x64\\System.Resources.ResourceManager.dll"
+            "SourcePath" = "8:..\\RGBJWMain\\bin\\Release\\net10.0-windows\\publish\\win-x64\\System.Resources.ResourceManager.dll"
             "TargetName" = "8:"
             "Tag" = "8:"
             "Folder" = "8:_43FFEB8DE0054A8AB0561801704086FA"
@@ -26942,7 +26942,7 @@
                     "Attributes" = "3:512"
                     }
                 }
-            "SourcePath" = "8:..\\RGBJWMain\\bin\\Release\\net6.0-windows\\publish\\win-x64\\System.Console.dll"
+            "SourcePath" = "8:..\\RGBJWMain\\bin\\Release\\net10.0-windows\\publish\\win-x64\\System.Console.dll"
             "TargetName" = "8:"
             "Tag" = "8:"
             "Folder" = "8:_43FFEB8DE0054A8AB0561801704086FA"
@@ -26962,7 +26962,7 @@
             }
             "{1FB2D0AE-D3B9-43D4-B9DD-F88EC61E35DE}:_0FC35491B22A450895DCEA7D17C73F7A"
             {
-            "SourcePath" = "8:..\\RGBJWMain\\bin\\Release\\net6.0-windows\\publish\\win-x64\\api-ms-win-crt-stdio-l1-1-0.dll"
+            "SourcePath" = "8:..\\RGBJWMain\\bin\\Release\\net10.0-windows\\publish\\win-x64\\api-ms-win-crt-stdio-l1-1-0.dll"
             "TargetName" = "8:api-ms-win-crt-stdio-l1-1-0.dll"
             "Tag" = "8:"
             "Folder" = "8:_43FFEB8DE0054A8AB0561801704086FA"
@@ -26993,7 +26993,7 @@
                     "Attributes" = "3:512"
                     }
                 }
-            "SourcePath" = "8:..\\RGBJWMain\\bin\\Release\\net6.0-windows\\publish\\win-x64\\System.Threading.Tasks.Extensions.dll"
+            "SourcePath" = "8:..\\RGBJWMain\\bin\\Release\\net10.0-windows\\publish\\win-x64\\System.Threading.Tasks.Extensions.dll"
             "TargetName" = "8:"
             "Tag" = "8:"
             "Folder" = "8:_43FFEB8DE0054A8AB0561801704086FA"
@@ -27013,7 +27013,7 @@
             }
             "{1FB2D0AE-D3B9-43D4-B9DD-F88EC61E35DE}:_10AC2058D9A141FBBB5D2B59B092D2E0"
             {
-            "SourcePath" = "8:..\\RGBJWMain\\bin\\Release\\net6.0-windows\\publish\\win-x64\\clrjit.dll"
+            "SourcePath" = "8:..\\RGBJWMain\\bin\\Release\\net10.0-windows\\publish\\win-x64\\clrjit.dll"
             "TargetName" = "8:clrjit.dll"
             "Tag" = "8:"
             "Folder" = "8:_43FFEB8DE0054A8AB0561801704086FA"
@@ -27044,7 +27044,7 @@
                     "Attributes" = "3:512"
                     }
                 }
-            "SourcePath" = "8:..\\RGBJWMain\\bin\\Release\\net6.0-windows\\publish\\win-x64\\System.Net.Sockets.dll"
+            "SourcePath" = "8:..\\RGBJWMain\\bin\\Release\\net10.0-windows\\publish\\win-x64\\System.Net.Sockets.dll"
             "TargetName" = "8:"
             "Tag" = "8:"
             "Folder" = "8:_43FFEB8DE0054A8AB0561801704086FA"
@@ -27075,7 +27075,7 @@
                     "Attributes" = "3:512"
                     }
                 }
-            "SourcePath" = "8:..\\RGBJWMain\\bin\\Release\\net6.0-windows\\publish\\win-x64\\System.Xml.XDocument.dll"
+            "SourcePath" = "8:..\\RGBJWMain\\bin\\Release\\net10.0-windows\\publish\\win-x64\\System.Xml.XDocument.dll"
             "TargetName" = "8:"
             "Tag" = "8:"
             "Folder" = "8:_43FFEB8DE0054A8AB0561801704086FA"
@@ -27137,7 +27137,7 @@
                     "Attributes" = "3:512"
                     }
                 }
-            "SourcePath" = "8:..\\RGBJWMain\\bin\\Release\\net6.0-windows\\publish\\win-x64\\SunnyUI.dll"
+            "SourcePath" = "8:..\\RGBJWMain\\bin\\Release\\net10.0-windows\\publish\\win-x64\\SunnyUI.dll"
             "TargetName" = "8:"
             "Tag" = "8:"
             "Folder" = "8:_43FFEB8DE0054A8AB0561801704086FA"
@@ -27261,7 +27261,7 @@
                     "Attributes" = "3:512"
                     }
                 }
-            "SourcePath" = "8:..\\RGBJWMain\\bin\\Release\\net6.0-windows\\publish\\win-x64\\System.Web.dll"
+            "SourcePath" = "8:..\\RGBJWMain\\bin\\Release\\net10.0-windows\\publish\\win-x64\\System.Web.dll"
             "TargetName" = "8:"
             "Tag" = "8:"
             "Folder" = "8:_43FFEB8DE0054A8AB0561801704086FA"
@@ -27323,7 +27323,7 @@
                     "Attributes" = "3:512"
                     }
                 }
-            "SourcePath" = "8:..\\RGBJWMain\\bin\\Release\\net6.0-windows\\publish\\win-x64\\System.Resources.Writer.dll"
+            "SourcePath" = "8:..\\RGBJWMain\\bin\\Release\\net10.0-windows\\publish\\win-x64\\System.Resources.Writer.dll"
             "TargetName" = "8:"
             "Tag" = "8:"
             "Folder" = "8:_43FFEB8DE0054A8AB0561801704086FA"
@@ -27343,7 +27343,7 @@
             }
             "{1FB2D0AE-D3B9-43D4-B9DD-F88EC61E35DE}:_1569B906591C4FCAA41437C44C73F4F0"
             {
-            "SourcePath" = "8:..\\RGBJWMain\\bin\\Release\\net6.0-windows\\publish\\win-x64\\mscordaccore_amd64_amd64_6.0.2623.60508.dll"
+            "SourcePath" = "8:..\\RGBJWMain\\bin\\Release\\net10.0-windows\\publish\\win-x64\\mscordaccore_amd64_amd64_6.0.2623.60508.dll"
             "TargetName" = "8:mscordaccore_amd64_amd64_6.0.2623.60508.dll"
             "Tag" = "8:"
             "Folder" = "8:_43FFEB8DE0054A8AB0561801704086FA"
@@ -27374,7 +27374,7 @@
                     "Attributes" = "3:512"
                     }
                 }
-            "SourcePath" = "8:..\\RGBJWMain\\bin\\Release\\net6.0-windows\\publish\\win-x64\\System.Transactions.dll"
+            "SourcePath" = "8:..\\RGBJWMain\\bin\\Release\\net10.0-windows\\publish\\win-x64\\System.Transactions.dll"
             "TargetName" = "8:"
             "Tag" = "8:"
             "Folder" = "8:_43FFEB8DE0054A8AB0561801704086FA"
@@ -27467,7 +27467,7 @@
                     "Attributes" = "3:512"
                     }
                 }
-            "SourcePath" = "8:..\\RGBJWMain\\bin\\Release\\net6.0-windows\\publish\\win-x64\\JwShapeCommon.dll"
+            "SourcePath" = "8:..\\RGBJWMain\\bin\\Release\\net10.0-windows\\publish\\win-x64\\JwShapeCommon.dll"
             "TargetName" = "8:"
             "Tag" = "8:"
             "Folder" = "8:_43FFEB8DE0054A8AB0561801704086FA"
@@ -27487,7 +27487,7 @@
             }
             "{1FB2D0AE-D3B9-43D4-B9DD-F88EC61E35DE}:_175DE396389F4B4E8960AB8AEB27C5B3"
             {
-            "SourcePath" = "8:..\\RGBJWMain\\bin\\Release\\net6.0-windows\\publish\\win-x64\\api-ms-win-core-file-l1-2-0.dll"
+            "SourcePath" = "8:..\\RGBJWMain\\bin\\Release\\net10.0-windows\\publish\\win-x64\\api-ms-win-core-file-l1-2-0.dll"
             "TargetName" = "8:api-ms-win-core-file-l1-2-0.dll"
             "Tag" = "8:"
             "Folder" = "8:_43FFEB8DE0054A8AB0561801704086FA"
@@ -27518,7 +27518,7 @@
                     "Attributes" = "3:512"
                     }
                 }
-            "SourcePath" = "8:..\\RGBJWMain\\bin\\Release\\net6.0-windows\\publish\\win-x64\\System.IO.FileSystem.dll"
+            "SourcePath" = "8:..\\RGBJWMain\\bin\\Release\\net10.0-windows\\publish\\win-x64\\System.IO.FileSystem.dll"
             "TargetName" = "8:"
             "Tag" = "8:"
             "Folder" = "8:_43FFEB8DE0054A8AB0561801704086FA"
@@ -27549,7 +27549,7 @@
                     "Attributes" = "3:512"
                     }
                 }
-            "SourcePath" = "8:..\\RGBJWMain\\bin\\Release\\net6.0-windows\\publish\\win-x64\\System.Diagnostics.EventLog.Messages.dll"
+            "SourcePath" = "8:..\\RGBJWMain\\bin\\Release\\net10.0-windows\\publish\\win-x64\\System.Diagnostics.EventLog.Messages.dll"
             "TargetName" = "8:"
             "Tag" = "8:"
             "Folder" = "8:_43FFEB8DE0054A8AB0561801704086FA"
@@ -27580,7 +27580,7 @@
                     "Attributes" = "3:512"
                     }
                 }
-            "SourcePath" = "8:..\\RGBJWMain\\bin\\Release\\net6.0-windows\\publish\\win-x64\\System.IO.Pipes.dll"
+            "SourcePath" = "8:..\\RGBJWMain\\bin\\Release\\net10.0-windows\\publish\\win-x64\\System.IO.Pipes.dll"
             "TargetName" = "8:"
             "Tag" = "8:"
             "Folder" = "8:_43FFEB8DE0054A8AB0561801704086FA"
@@ -27611,7 +27611,7 @@
                     "Attributes" = "3:512"
                     }
                 }
-            "SourcePath" = "8:..\\RGBJWMain\\bin\\Release\\net6.0-windows\\publish\\win-x64\\System.Reflection.Emit.Lightweight.dll"
+            "SourcePath" = "8:..\\RGBJWMain\\bin\\Release\\net10.0-windows\\publish\\win-x64\\System.Reflection.Emit.Lightweight.dll"
             "TargetName" = "8:"
             "Tag" = "8:"
             "Folder" = "8:_43FFEB8DE0054A8AB0561801704086FA"
@@ -27642,7 +27642,7 @@
                     "Attributes" = "3:512"
                     }
                 }
-            "SourcePath" = "8:..\\RGBJWMain\\bin\\Release\\net6.0-windows\\publish\\win-x64\\System.Security.AccessControl.dll"
+            "SourcePath" = "8:..\\RGBJWMain\\bin\\Release\\net10.0-windows\\publish\\win-x64\\System.Security.AccessControl.dll"
             "TargetName" = "8:"
             "Tag" = "8:"
             "Folder" = "8:_43FFEB8DE0054A8AB0561801704086FA"
@@ -27673,7 +27673,7 @@
                     "Attributes" = "3:512"
                     }
                 }
-            "SourcePath" = "8:..\\RGBJWMain\\bin\\Release\\net6.0-windows\\publish\\win-x64\\System.Security.Cryptography.Primitives.dll"
+            "SourcePath" = "8:..\\RGBJWMain\\bin\\Release\\net10.0-windows\\publish\\win-x64\\System.Security.Cryptography.Primitives.dll"
             "TargetName" = "8:"
             "Tag" = "8:"
             "Folder" = "8:_43FFEB8DE0054A8AB0561801704086FA"
@@ -27704,7 +27704,7 @@
                     "Attributes" = "3:512"
                     }
                 }
-            "SourcePath" = "8:..\\RGBJWMain\\bin\\Release\\net6.0-windows\\publish\\win-x64\\System.Private.Uri.dll"
+            "SourcePath" = "8:..\\RGBJWMain\\bin\\Release\\net10.0-windows\\publish\\win-x64\\System.Private.Uri.dll"
             "TargetName" = "8:"
             "Tag" = "8:"
             "Folder" = "8:_43FFEB8DE0054A8AB0561801704086FA"
@@ -27724,7 +27724,7 @@
             }
             "{1FB2D0AE-D3B9-43D4-B9DD-F88EC61E35DE}:_19E4C32DCDDD422DA68B6D6CFB02E539"
             {
-            "SourcePath" = "8:..\\RGBJWMain\\bin\\Release\\net6.0-windows\\publish\\win-x64\\JwCore.pdb"
+            "SourcePath" = "8:..\\RGBJWMain\\bin\\Release\\net10.0-windows\\publish\\win-x64\\JwCore.pdb"
             "TargetName" = "8:JwCore.pdb"
             "Tag" = "8:"
             "Folder" = "8:_43FFEB8DE0054A8AB0561801704086FA"
@@ -27755,7 +27755,7 @@
                     "Attributes" = "3:512"
                     }
                 }
-            "SourcePath" = "8:..\\RGBJWMain\\bin\\Release\\net6.0-windows\\publish\\win-x64\\System.Windows.Controls.Ribbon.dll"
+            "SourcePath" = "8:..\\RGBJWMain\\bin\\Release\\net10.0-windows\\publish\\win-x64\\System.Windows.Controls.Ribbon.dll"
             "TargetName" = "8:"
             "Tag" = "8:"
             "Folder" = "8:_43FFEB8DE0054A8AB0561801704086FA"
@@ -27786,7 +27786,7 @@
                     "Attributes" = "3:512"
                     }
                 }
-            "SourcePath" = "8:..\\RGBJWMain\\bin\\Release\\net6.0-windows\\publish\\win-x64\\System.ComponentModel.DataAnnotations.dll"
+            "SourcePath" = "8:..\\RGBJWMain\\bin\\Release\\net10.0-windows\\publish\\win-x64\\System.ComponentModel.DataAnnotations.dll"
             "TargetName" = "8:"
             "Tag" = "8:"
             "Folder" = "8:_43FFEB8DE0054A8AB0561801704086FA"
@@ -27817,7 +27817,7 @@
                     "Attributes" = "3:512"
                     }
                 }
-            "SourcePath" = "8:..\\RGBJWMain\\bin\\Release\\net6.0-windows\\publish\\win-x64\\Microsoft.IdentityModel.Protocols.OpenIdConnect.dll"
+            "SourcePath" = "8:..\\RGBJWMain\\bin\\Release\\net10.0-windows\\publish\\win-x64\\Microsoft.IdentityModel.Protocols.OpenIdConnect.dll"
             "TargetName" = "8:"
             "Tag" = "8:"
             "Folder" = "8:_43FFEB8DE0054A8AB0561801704086FA"
@@ -27879,7 +27879,7 @@
                     "Attributes" = "3:512"
                     }
                 }
-            "SourcePath" = "8:..\\RGBJWMain\\bin\\Release\\net6.0-windows\\publish\\win-x64\\Microsoft.Extensions.FileProviders.Physical.dll"
+            "SourcePath" = "8:..\\RGBJWMain\\bin\\Release\\net10.0-windows\\publish\\win-x64\\Microsoft.Extensions.FileProviders.Physical.dll"
             "TargetName" = "8:"
             "Tag" = "8:"
             "Folder" = "8:_43FFEB8DE0054A8AB0561801704086FA"
@@ -27910,7 +27910,7 @@
                     "Attributes" = "3:512"
                     }
                 }
-            "SourcePath" = "8:..\\RGBJWMain\\bin\\Release\\net6.0-windows\\publish\\win-x64\\PresentationFramework.Aero.dll"
+            "SourcePath" = "8:..\\RGBJWMain\\bin\\Release\\net10.0-windows\\publish\\win-x64\\PresentationFramework.Aero.dll"
             "TargetName" = "8:"
             "Tag" = "8:"
             "Folder" = "8:_43FFEB8DE0054A8AB0561801704086FA"
@@ -28003,7 +28003,7 @@
                     "Attributes" = "3:512"
                     }
                 }
-            "SourcePath" = "8:..\\RGBJWMain\\bin\\Release\\net6.0-windows\\publish\\win-x64\\System.Reflection.Emit.ILGeneration.dll"
+            "SourcePath" = "8:..\\RGBJWMain\\bin\\Release\\net10.0-windows\\publish\\win-x64\\System.Reflection.Emit.ILGeneration.dll"
             "TargetName" = "8:"
             "Tag" = "8:"
             "Folder" = "8:_43FFEB8DE0054A8AB0561801704086FA"
@@ -28034,7 +28034,7 @@
                     "Attributes" = "3:512"
                     }
                 }
-            "SourcePath" = "8:..\\RGBJWMain\\bin\\Release\\net6.0-windows\\publish\\win-x64\\UIAutomationClientSideProviders.dll"
+            "SourcePath" = "8:..\\RGBJWMain\\bin\\Release\\net10.0-windows\\publish\\win-x64\\UIAutomationClientSideProviders.dll"
             "TargetName" = "8:"
             "Tag" = "8:"
             "Folder" = "8:_43FFEB8DE0054A8AB0561801704086FA"
@@ -28127,7 +28127,7 @@
                     "Attributes" = "3:512"
                     }
                 }
-            "SourcePath" = "8:..\\RGBJWMain\\bin\\Release\\net6.0-windows\\publish\\win-x64\\System.Threading.dll"
+            "SourcePath" = "8:..\\RGBJWMain\\bin\\Release\\net10.0-windows\\publish\\win-x64\\System.Threading.dll"
             "TargetName" = "8:"
             "Tag" = "8:"
             "Folder" = "8:_43FFEB8DE0054A8AB0561801704086FA"
@@ -28189,7 +28189,7 @@
                     "Attributes" = "3:512"
                     }
                 }
-            "SourcePath" = "8:..\\RGBJWMain\\bin\\Release\\net6.0-windows\\publish\\win-x64\\Microsoft.IdentityModel.Tokens.dll"
+            "SourcePath" = "8:..\\RGBJWMain\\bin\\Release\\net10.0-windows\\publish\\win-x64\\Microsoft.IdentityModel.Tokens.dll"
             "TargetName" = "8:"
             "Tag" = "8:"
             "Folder" = "8:_43FFEB8DE0054A8AB0561801704086FA"
@@ -28220,7 +28220,7 @@
                     "Attributes" = "3:512"
                     }
                 }
-            "SourcePath" = "8:..\\RGBJWMain\\bin\\Release\\net6.0-windows\\publish\\win-x64\\Microsoft.IdentityModel.Protocols.dll"
+            "SourcePath" = "8:..\\RGBJWMain\\bin\\Release\\net10.0-windows\\publish\\win-x64\\Microsoft.IdentityModel.Protocols.dll"
             "TargetName" = "8:"
             "Tag" = "8:"
             "Folder" = "8:_43FFEB8DE0054A8AB0561801704086FA"
@@ -28282,7 +28282,7 @@
                     "Attributes" = "3:512"
                     }
                 }
-            "SourcePath" = "8:..\\RGBJWMain\\bin\\Release\\net6.0-windows\\publish\\win-x64\\System.Runtime.Caching.dll"
+            "SourcePath" = "8:..\\RGBJWMain\\bin\\Release\\net10.0-windows\\publish\\win-x64\\System.Runtime.Caching.dll"
             "TargetName" = "8:"
             "Tag" = "8:"
             "Folder" = "8:_43FFEB8DE0054A8AB0561801704086FA"
@@ -28313,7 +28313,7 @@
                     "Attributes" = "3:512"
                     }
                 }
-            "SourcePath" = "8:..\\RGBJWMain\\bin\\Release\\net6.0-windows\\publish\\win-x64\\System.ComponentModel.TypeConverter.dll"
+            "SourcePath" = "8:..\\RGBJWMain\\bin\\Release\\net10.0-windows\\publish\\win-x64\\System.ComponentModel.TypeConverter.dll"
             "TargetName" = "8:"
             "Tag" = "8:"
             "Folder" = "8:_43FFEB8DE0054A8AB0561801704086FA"
@@ -28344,7 +28344,7 @@
                     "Attributes" = "3:512"
                     }
                 }
-            "SourcePath" = "8:..\\RGBJWMain\\bin\\Release\\net6.0-windows\\publish\\win-x64\\System.Xml.ReaderWriter.dll"
+            "SourcePath" = "8:..\\RGBJWMain\\bin\\Release\\net10.0-windows\\publish\\win-x64\\System.Xml.ReaderWriter.dll"
             "TargetName" = "8:"
             "Tag" = "8:"
             "Folder" = "8:_43FFEB8DE0054A8AB0561801704086FA"
@@ -28375,7 +28375,7 @@
                     "Attributes" = "3:512"
                     }
                 }
-            "SourcePath" = "8:..\\RGBJWMain\\bin\\Release\\net6.0-windows\\publish\\win-x64\\System.Runtime.dll"
+            "SourcePath" = "8:..\\RGBJWMain\\bin\\Release\\net10.0-windows\\publish\\win-x64\\System.Runtime.dll"
             "TargetName" = "8:"
             "Tag" = "8:"
             "Folder" = "8:_43FFEB8DE0054A8AB0561801704086FA"
@@ -28406,7 +28406,7 @@
                     "Attributes" = "3:512"
                     }
                 }
-            "SourcePath" = "8:..\\RGBJWMain\\bin\\Release\\net6.0-windows\\publish\\win-x64\\netstandard.dll"
+            "SourcePath" = "8:..\\RGBJWMain\\bin\\Release\\net10.0-windows\\publish\\win-x64\\netstandard.dll"
             "TargetName" = "8:"
             "Tag" = "8:"
             "Folder" = "8:_43FFEB8DE0054A8AB0561801704086FA"
@@ -28457,7 +28457,7 @@
             }
             "{1FB2D0AE-D3B9-43D4-B9DD-F88EC61E35DE}:_2395BDDD23EF43058BC2F8B206287F18"
             {
-            "SourcePath" = "8:..\\RGBJWMain\\bin\\Release\\net6.0-windows\\publish\\win-x64\\libiconv-2.dll"
+            "SourcePath" = "8:..\\RGBJWMain\\bin\\Release\\net10.0-windows\\publish\\win-x64\\libiconv-2.dll"
             "TargetName" = "8:libiconv-2.dll"
             "Tag" = "8:"
             "Folder" = "8:_43FFEB8DE0054A8AB0561801704086FA"
@@ -28488,7 +28488,7 @@
                     "Attributes" = "3:512"
                     }
                 }
-            "SourcePath" = "8:..\\RGBJWMain\\bin\\Release\\net6.0-windows\\publish\\win-x64\\System.IO.Compression.FileSystem.dll"
+            "SourcePath" = "8:..\\RGBJWMain\\bin\\Release\\net10.0-windows\\publish\\win-x64\\System.IO.Compression.FileSystem.dll"
             "TargetName" = "8:"
             "Tag" = "8:"
             "Folder" = "8:_43FFEB8DE0054A8AB0561801704086FA"
@@ -28519,7 +28519,7 @@
                     "Attributes" = "3:512"
                     }
                 }
-            "SourcePath" = "8:..\\RGBJWMain\\bin\\Release\\net6.0-windows\\publish\\win-x64\\System.Security.Principal.Windows.dll"
+            "SourcePath" = "8:..\\RGBJWMain\\bin\\Release\\net10.0-windows\\publish\\win-x64\\System.Security.Principal.Windows.dll"
             "TargetName" = "8:"
             "Tag" = "8:"
             "Folder" = "8:_43FFEB8DE0054A8AB0561801704086FA"
@@ -28550,7 +28550,7 @@
                     "Attributes" = "3:512"
                     }
                 }
-            "SourcePath" = "8:..\\RGBJWMain\\bin\\Release\\net6.0-windows\\publish\\win-x64\\System.Windows.Forms.Design.Editors.dll"
+            "SourcePath" = "8:..\\RGBJWMain\\bin\\Release\\net10.0-windows\\publish\\win-x64\\System.Windows.Forms.Design.Editors.dll"
             "TargetName" = "8:"
             "Tag" = "8:"
             "Folder" = "8:_43FFEB8DE0054A8AB0561801704086FA"
@@ -28612,7 +28612,7 @@
                     "Attributes" = "3:512"
                     }
                 }
-            "SourcePath" = "8:..\\RGBJWMain\\bin\\Release\\net6.0-windows\\publish\\win-x64\\System.IO.FileSystem.AccessControl.dll"
+            "SourcePath" = "8:..\\RGBJWMain\\bin\\Release\\net10.0-windows\\publish\\win-x64\\System.IO.FileSystem.AccessControl.dll"
             "TargetName" = "8:"
             "Tag" = "8:"
             "Folder" = "8:_43FFEB8DE0054A8AB0561801704086FA"
@@ -28663,7 +28663,7 @@
             }
             "{1FB2D0AE-D3B9-43D4-B9DD-F88EC61E35DE}:_28A32A78653D4B59A717E87C914109D9"
             {
-            "SourcePath" = "8:..\\RGBJWMain\\bin\\Release\\net6.0-windows\\publish\\win-x64\\PenImc_cor3.dll"
+            "SourcePath" = "8:..\\RGBJWMain\\bin\\Release\\net10.0-windows\\publish\\win-x64\\PenImc_cor3.dll"
             "TargetName" = "8:PenImc_cor3.dll"
             "Tag" = "8:"
             "Folder" = "8:_43FFEB8DE0054A8AB0561801704086FA"
@@ -28694,7 +28694,7 @@
                     "Attributes" = "3:512"
                     }
                 }
-            "SourcePath" = "8:..\\RGBJWMain\\bin\\Release\\net6.0-windows\\publish\\win-x64\\System.Security.Permissions.dll"
+            "SourcePath" = "8:..\\RGBJWMain\\bin\\Release\\net10.0-windows\\publish\\win-x64\\System.Security.Permissions.dll"
             "TargetName" = "8:"
             "Tag" = "8:"
             "Folder" = "8:_43FFEB8DE0054A8AB0561801704086FA"
@@ -28725,7 +28725,7 @@
                     "Attributes" = "3:512"
                     }
                 }
-            "SourcePath" = "8:..\\RGBJWMain\\bin\\Release\\net6.0-windows\\publish\\win-x64\\JwData.dll"
+            "SourcePath" = "8:..\\RGBJWMain\\bin\\Release\\net10.0-windows\\publish\\win-x64\\JwData.dll"
             "TargetName" = "8:"
             "Tag" = "8:"
             "Folder" = "8:_43FFEB8DE0054A8AB0561801704086FA"
@@ -28787,7 +28787,7 @@
                     "Attributes" = "3:512"
                     }
                 }
-            "SourcePath" = "8:..\\RGBJWMain\\bin\\Release\\net6.0-windows\\publish\\win-x64\\MathNet.Numerics.dll"
+            "SourcePath" = "8:..\\RGBJWMain\\bin\\Release\\net10.0-windows\\publish\\win-x64\\MathNet.Numerics.dll"
             "TargetName" = "8:"
             "Tag" = "8:"
             "Folder" = "8:_43FFEB8DE0054A8AB0561801704086FA"
@@ -28818,7 +28818,7 @@
                     "Attributes" = "3:512"
                     }
                 }
-            "SourcePath" = "8:..\\RGBJWMain\\bin\\Release\\net6.0-windows\\publish\\win-x64\\System.Diagnostics.EventLog.dll"
+            "SourcePath" = "8:..\\RGBJWMain\\bin\\Release\\net10.0-windows\\publish\\win-x64\\System.Diagnostics.EventLog.dll"
             "TargetName" = "8:"
             "Tag" = "8:"
             "Folder" = "8:_43FFEB8DE0054A8AB0561801704086FA"
@@ -28880,7 +28880,7 @@
                     "Attributes" = "3:512"
                     }
                 }
-            "SourcePath" = "8:..\\RGBJWMain\\bin\\Release\\net6.0-windows\\publish\\win-x64\\DirectWriteForwarder.dll"
+            "SourcePath" = "8:..\\RGBJWMain\\bin\\Release\\net10.0-windows\\publish\\win-x64\\DirectWriteForwarder.dll"
             "TargetName" = "8:"
             "Tag" = "8:"
             "Folder" = "8:_43FFEB8DE0054A8AB0561801704086FA"
@@ -28931,7 +28931,7 @@
             }
             "{1FB2D0AE-D3B9-43D4-B9DD-F88EC61E35DE}:_2CF767954CAE4A12BF7A6875E70848B0"
             {
-            "SourcePath" = "8:..\\RGBJWMain\\bin\\Release\\net6.0-windows\\publish\\win-x64\\api-ms-win-crt-filesystem-l1-1-0.dll"
+            "SourcePath" = "8:..\\RGBJWMain\\bin\\Release\\net10.0-windows\\publish\\win-x64\\api-ms-win-crt-filesystem-l1-1-0.dll"
             "TargetName" = "8:api-ms-win-crt-filesystem-l1-1-0.dll"
             "Tag" = "8:"
             "Folder" = "8:_43FFEB8DE0054A8AB0561801704086FA"
@@ -28962,7 +28962,7 @@
                     "Attributes" = "3:512"
                     }
                 }
-            "SourcePath" = "8:..\\RGBJWMain\\bin\\Release\\net6.0-windows\\publish\\win-x64\\System.Diagnostics.StackTrace.dll"
+            "SourcePath" = "8:..\\RGBJWMain\\bin\\Release\\net10.0-windows\\publish\\win-x64\\System.Diagnostics.StackTrace.dll"
             "TargetName" = "8:"
             "Tag" = "8:"
             "Folder" = "8:_43FFEB8DE0054A8AB0561801704086FA"
@@ -28993,7 +28993,7 @@
                     "Attributes" = "3:512"
                     }
                 }
-            "SourcePath" = "8:..\\RGBJWMain\\bin\\Release\\net6.0-windows\\publish\\win-x64\\NetTopologySuite.IO.SqlServerBytes.dll"
+            "SourcePath" = "8:..\\RGBJWMain\\bin\\Release\\net10.0-windows\\publish\\win-x64\\NetTopologySuite.IO.SqlServerBytes.dll"
             "TargetName" = "8:"
             "Tag" = "8:"
             "Folder" = "8:_43FFEB8DE0054A8AB0561801704086FA"
@@ -29044,7 +29044,7 @@
             }
             "{1FB2D0AE-D3B9-43D4-B9DD-F88EC61E35DE}:_2EA7123DAB5B416393F0622FB42E2F8D"
             {
-            "SourcePath" = "8:..\\RGBJWMain\\bin\\Release\\net6.0-windows\\publish\\win-x64\\libgeos.dll"
+            "SourcePath" = "8:..\\RGBJWMain\\bin\\Release\\net10.0-windows\\publish\\win-x64\\libgeos.dll"
             "TargetName" = "8:libgeos.dll"
             "Tag" = "8:"
             "Folder" = "8:_43FFEB8DE0054A8AB0561801704086FA"
@@ -29168,7 +29168,7 @@
                     "Attributes" = "3:512"
                     }
                 }
-            "SourcePath" = "8:..\\RGBJWMain\\bin\\Release\\net6.0-windows\\publish\\win-x64\\System.Windows.Presentation.dll"
+            "SourcePath" = "8:..\\RGBJWMain\\bin\\Release\\net10.0-windows\\publish\\win-x64\\System.Windows.Presentation.dll"
             "TargetName" = "8:"
             "Tag" = "8:"
             "Folder" = "8:_43FFEB8DE0054A8AB0561801704086FA"
@@ -29230,7 +29230,7 @@
                     "Attributes" = "3:512"
                     }
                 }
-            "SourcePath" = "8:..\\RGBJWMain\\bin\\Release\\net6.0-windows\\publish\\win-x64\\System.IO.FileSystem.DriveInfo.dll"
+            "SourcePath" = "8:..\\RGBJWMain\\bin\\Release\\net10.0-windows\\publish\\win-x64\\System.IO.FileSystem.DriveInfo.dll"
             "TargetName" = "8:"
             "Tag" = "8:"
             "Folder" = "8:_43FFEB8DE0054A8AB0561801704086FA"
@@ -29292,7 +29292,7 @@
                     "Attributes" = "3:512"
                     }
                 }
-            "SourcePath" = "8:..\\RGBJWMain\\bin\\Release\\net6.0-windows\\publish\\win-x64\\System.Globalization.Extensions.dll"
+            "SourcePath" = "8:..\\RGBJWMain\\bin\\Release\\net10.0-windows\\publish\\win-x64\\System.Globalization.Extensions.dll"
             "TargetName" = "8:"
             "Tag" = "8:"
             "Folder" = "8:_43FFEB8DE0054A8AB0561801704086FA"
@@ -29323,7 +29323,7 @@
                     "Attributes" = "3:512"
                     }
                 }
-            "SourcePath" = "8:..\\RGBJWMain\\bin\\Release\\net6.0-windows\\publish\\win-x64\\System.Data.DataSetExtensions.dll"
+            "SourcePath" = "8:..\\RGBJWMain\\bin\\Release\\net10.0-windows\\publish\\win-x64\\System.Data.DataSetExtensions.dll"
             "TargetName" = "8:"
             "Tag" = "8:"
             "Folder" = "8:_43FFEB8DE0054A8AB0561801704086FA"
@@ -29385,7 +29385,7 @@
                     "Attributes" = "3:512"
                     }
                 }
-            "SourcePath" = "8:..\\RGBJWMain\\bin\\Release\\net6.0-windows\\publish\\win-x64\\System.Net.WebSockets.Client.dll"
+            "SourcePath" = "8:..\\RGBJWMain\\bin\\Release\\net10.0-windows\\publish\\win-x64\\System.Net.WebSockets.Client.dll"
             "TargetName" = "8:"
             "Tag" = "8:"
             "Folder" = "8:_43FFEB8DE0054A8AB0561801704086FA"
@@ -29416,7 +29416,7 @@
                     "Attributes" = "3:512"
                     }
                 }
-            "SourcePath" = "8:..\\RGBJWMain\\bin\\Release\\net6.0-windows\\publish\\win-x64\\PresentationFramework-SystemData.dll"
+            "SourcePath" = "8:..\\RGBJWMain\\bin\\Release\\net10.0-windows\\publish\\win-x64\\PresentationFramework-SystemData.dll"
             "TargetName" = "8:"
             "Tag" = "8:"
             "Folder" = "8:_43FFEB8DE0054A8AB0561801704086FA"
@@ -29447,7 +29447,7 @@
                     "Attributes" = "3:512"
                     }
                 }
-            "SourcePath" = "8:..\\RGBJWMain\\bin\\Release\\net6.0-windows\\publish\\win-x64\\System.Xml.XmlSerializer.dll"
+            "SourcePath" = "8:..\\RGBJWMain\\bin\\Release\\net10.0-windows\\publish\\win-x64\\System.Xml.XmlSerializer.dll"
             "TargetName" = "8:"
             "Tag" = "8:"
             "Folder" = "8:_43FFEB8DE0054A8AB0561801704086FA"
@@ -29509,7 +29509,7 @@
                     "Attributes" = "3:512"
                     }
                 }
-            "SourcePath" = "8:..\\RGBJWMain\\bin\\Release\\net6.0-windows\\publish\\win-x64\\System.Security.Cryptography.Algorithms.dll"
+            "SourcePath" = "8:..\\RGBJWMain\\bin\\Release\\net10.0-windows\\publish\\win-x64\\System.Security.Cryptography.Algorithms.dll"
             "TargetName" = "8:"
             "Tag" = "8:"
             "Folder" = "8:_43FFEB8DE0054A8AB0561801704086FA"
@@ -29695,7 +29695,7 @@
                     "Attributes" = "3:512"
                     }
                 }
-            "SourcePath" = "8:..\\RGBJWMain\\bin\\Release\\net6.0-windows\\publish\\win-x64\\Microsoft.Extensions.DependencyInjection.Abstractions.dll"
+            "SourcePath" = "8:..\\RGBJWMain\\bin\\Release\\net10.0-windows\\publish\\win-x64\\Microsoft.Extensions.DependencyInjection.Abstractions.dll"
             "TargetName" = "8:"
             "Tag" = "8:"
             "Folder" = "8:_43FFEB8DE0054A8AB0561801704086FA"
@@ -29746,7 +29746,7 @@
             }
             "{1FB2D0AE-D3B9-43D4-B9DD-F88EC61E35DE}:_38DA75252A5646DCA5397DCDDCDF2429"
             {
-            "SourcePath" = "8:..\\RGBJWMain\\bin\\Release\\net6.0-windows\\publish\\win-x64\\System.IO.Compression.Native.dll"
+            "SourcePath" = "8:..\\RGBJWMain\\bin\\Release\\net10.0-windows\\publish\\win-x64\\System.IO.Compression.Native.dll"
             "TargetName" = "8:System.IO.Compression.Native.dll"
             "Tag" = "8:"
             "Folder" = "8:_43FFEB8DE0054A8AB0561801704086FA"
@@ -29797,7 +29797,7 @@
             }
             "{1FB2D0AE-D3B9-43D4-B9DD-F88EC61E35DE}:_39009AFE029B4CA580D31DC3CF184045"
             {
-            "SourcePath" = "8:..\\RGBJWMain\\bin\\Release\\net6.0-windows\\publish\\win-x64\\template.xlsx"
+            "SourcePath" = "8:..\\RGBJWMain\\bin\\Release\\net10.0-windows\\publish\\win-x64\\template.xlsx"
             "TargetName" = "8:template.xlsx"
             "Tag" = "8:"
             "Folder" = "8:_43FFEB8DE0054A8AB0561801704086FA"
@@ -29859,7 +29859,7 @@
                     "Attributes" = "3:512"
                     }
                 }
-            "SourcePath" = "8:..\\RGBJWMain\\bin\\Release\\net6.0-windows\\publish\\win-x64\\System.Drawing.Primitives.dll"
+            "SourcePath" = "8:..\\RGBJWMain\\bin\\Release\\net10.0-windows\\publish\\win-x64\\System.Drawing.Primitives.dll"
             "TargetName" = "8:"
             "Tag" = "8:"
             "Folder" = "8:_43FFEB8DE0054A8AB0561801704086FA"
@@ -29890,7 +29890,7 @@
                     "Attributes" = "3:512"
                     }
                 }
-            "SourcePath" = "8:..\\RGBJWMain\\bin\\Release\\net6.0-windows\\publish\\win-x64\\Microsoft.Extensions.Configuration.Abstractions.dll"
+            "SourcePath" = "8:..\\RGBJWMain\\bin\\Release\\net10.0-windows\\publish\\win-x64\\Microsoft.Extensions.Configuration.Abstractions.dll"
             "TargetName" = "8:"
             "Tag" = "8:"
             "Folder" = "8:_43FFEB8DE0054A8AB0561801704086FA"
@@ -29910,7 +29910,7 @@
             }
             "{1FB2D0AE-D3B9-43D4-B9DD-F88EC61E35DE}:_3B7FD12ED27B438B95F26E8C1E54B9D2"
             {
-            "SourcePath" = "8:..\\RGBJWMain\\bin\\Release\\net6.0-windows\\publish\\win-x64\\RGBJWMain.deps.json"
+            "SourcePath" = "8:..\\RGBJWMain\\bin\\Release\\net10.0-windows\\publish\\win-x64\\RGBJWMain.deps.json"
             "TargetName" = "8:RGBJWMain.deps.json"
             "Tag" = "8:"
             "Folder" = "8:_43FFEB8DE0054A8AB0561801704086FA"
@@ -30003,7 +30003,7 @@
                     "Attributes" = "3:512"
                     }
                 }
-            "SourcePath" = "8:..\\RGBJWMain\\bin\\Release\\net6.0-windows\\publish\\win-x64\\System.Threading.Timer.dll"
+            "SourcePath" = "8:..\\RGBJWMain\\bin\\Release\\net10.0-windows\\publish\\win-x64\\System.Threading.Timer.dll"
             "TargetName" = "8:"
             "Tag" = "8:"
             "Folder" = "8:_43FFEB8DE0054A8AB0561801704086FA"
@@ -30065,7 +30065,7 @@
                     "Attributes" = "3:512"
                     }
                 }
-            "SourcePath" = "8:..\\RGBJWMain\\bin\\Release\\net6.0-windows\\publish\\win-x64\\System.Net.NetworkInformation.dll"
+            "SourcePath" = "8:..\\RGBJWMain\\bin\\Release\\net10.0-windows\\publish\\win-x64\\System.Net.NetworkInformation.dll"
             "TargetName" = "8:"
             "Tag" = "8:"
             "Folder" = "8:_43FFEB8DE0054A8AB0561801704086FA"
@@ -30085,7 +30085,7 @@
             }
             "{1FB2D0AE-D3B9-43D4-B9DD-F88EC61E35DE}:_3DC89565E86A4B6B80B559AD68B2B441"
             {
-            "SourcePath" = "8:..\\RGBJWMain\\bin\\Release\\net6.0-windows\\publish\\win-x64\\api-ms-win-crt-runtime-l1-1-0.dll"
+            "SourcePath" = "8:..\\RGBJWMain\\bin\\Release\\net10.0-windows\\publish\\win-x64\\api-ms-win-crt-runtime-l1-1-0.dll"
             "TargetName" = "8:api-ms-win-crt-runtime-l1-1-0.dll"
             "Tag" = "8:"
             "Folder" = "8:_43FFEB8DE0054A8AB0561801704086FA"
@@ -30147,7 +30147,7 @@
                     "Attributes" = "3:512"
                     }
                 }
-            "SourcePath" = "8:..\\RGBJWMain\\bin\\Release\\net6.0-windows\\publish\\win-x64\\System.Security.Claims.dll"
+            "SourcePath" = "8:..\\RGBJWMain\\bin\\Release\\net10.0-windows\\publish\\win-x64\\System.Security.Claims.dll"
             "TargetName" = "8:"
             "Tag" = "8:"
             "Folder" = "8:_43FFEB8DE0054A8AB0561801704086FA"
@@ -30178,7 +30178,7 @@
                     "Attributes" = "3:512"
                     }
                 }
-            "SourcePath" = "8:..\\RGBJWMain\\bin\\Release\\net6.0-windows\\publish\\win-x64\\System.Runtime.Serialization.dll"
+            "SourcePath" = "8:..\\RGBJWMain\\bin\\Release\\net10.0-windows\\publish\\win-x64\\System.Runtime.Serialization.dll"
             "TargetName" = "8:"
             "Tag" = "8:"
             "Folder" = "8:_43FFEB8DE0054A8AB0561801704086FA"
@@ -30209,7 +30209,7 @@
                     "Attributes" = "3:512"
                     }
                 }
-            "SourcePath" = "8:..\\RGBJWMain\\bin\\Release\\net6.0-windows\\publish\\win-x64\\PresentationCore.dll"
+            "SourcePath" = "8:..\\RGBJWMain\\bin\\Release\\net10.0-windows\\publish\\win-x64\\PresentationCore.dll"
             "TargetName" = "8:"
             "Tag" = "8:"
             "Folder" = "8:_43FFEB8DE0054A8AB0561801704086FA"
@@ -30260,7 +30260,7 @@
             }
             "{1FB2D0AE-D3B9-43D4-B9DD-F88EC61E35DE}:_40595DC5F9FB42ED9F9B9344F6EB78C5"
             {
-            "SourcePath" = "8:..\\RGBJWMain\\bin\\Release\\net6.0-windows\\publish\\win-x64\\dbgshim.dll"
+            "SourcePath" = "8:..\\RGBJWMain\\bin\\Release\\net10.0-windows\\publish\\win-x64\\dbgshim.dll"
             "TargetName" = "8:dbgshim.dll"
             "Tag" = "8:"
             "Folder" = "8:_43FFEB8DE0054A8AB0561801704086FA"
@@ -30291,7 +30291,7 @@
                     "Attributes" = "3:512"
                     }
                 }
-            "SourcePath" = "8:..\\RGBJWMain\\bin\\Release\\net6.0-windows\\publish\\win-x64\\System.Runtime.CompilerServices.VisualC.dll"
+            "SourcePath" = "8:..\\RGBJWMain\\bin\\Release\\net10.0-windows\\publish\\win-x64\\System.Runtime.CompilerServices.VisualC.dll"
             "TargetName" = "8:"
             "Tag" = "8:"
             "Folder" = "8:_43FFEB8DE0054A8AB0561801704086FA"
@@ -30353,7 +30353,7 @@
                     "Attributes" = "3:512"
                     }
                 }
-            "SourcePath" = "8:..\\RGBJWMain\\bin\\Release\\net6.0-windows\\publish\\win-x64\\System.Reflection.Extensions.dll"
+            "SourcePath" = "8:..\\RGBJWMain\\bin\\Release\\net10.0-windows\\publish\\win-x64\\System.Reflection.Extensions.dll"
             "TargetName" = "8:"
             "Tag" = "8:"
             "Folder" = "8:_43FFEB8DE0054A8AB0561801704086FA"
@@ -30446,7 +30446,7 @@
                     "Attributes" = "3:512"
                     }
                 }
-            "SourcePath" = "8:..\\RGBJWMain\\bin\\Release\\net6.0-windows\\publish\\win-x64\\Microsoft.Identity.Client.dll"
+            "SourcePath" = "8:..\\RGBJWMain\\bin\\Release\\net10.0-windows\\publish\\win-x64\\Microsoft.Identity.Client.dll"
             "TargetName" = "8:"
             "Tag" = "8:"
             "Folder" = "8:_43FFEB8DE0054A8AB0561801704086FA"
@@ -30477,7 +30477,7 @@
                     "Attributes" = "3:512"
                     }
                 }
-            "SourcePath" = "8:..\\RGBJWMain\\bin\\Release\\net6.0-windows\\publish\\win-x64\\Microsoft.EntityFrameworkCore.Relational.dll"
+            "SourcePath" = "8:..\\RGBJWMain\\bin\\Release\\net10.0-windows\\publish\\win-x64\\Microsoft.EntityFrameworkCore.Relational.dll"
             "TargetName" = "8:"
             "Tag" = "8:"
             "Folder" = "8:_43FFEB8DE0054A8AB0561801704086FA"
@@ -30508,7 +30508,7 @@
                     "Attributes" = "3:512"
                     }
                 }
-            "SourcePath" = "8:..\\RGBJWMain\\bin\\Release\\net6.0-windows\\publish\\win-x64\\Microsoft.EntityFrameworkCore.Abstractions.dll"
+            "SourcePath" = "8:..\\RGBJWMain\\bin\\Release\\net10.0-windows\\publish\\win-x64\\Microsoft.EntityFrameworkCore.Abstractions.dll"
             "TargetName" = "8:"
             "Tag" = "8:"
             "Folder" = "8:_43FFEB8DE0054A8AB0561801704086FA"
@@ -30528,7 +30528,7 @@
             }
             "{1FB2D0AE-D3B9-43D4-B9DD-F88EC61E35DE}:_453A2F53DC7D4124855DF5E5D6BD12AE"
             {
-            "SourcePath" = "8:..\\RGBJWMain\\bin\\Release\\net6.0-windows\\publish\\win-x64\\libwinpthread-1.dll"
+            "SourcePath" = "8:..\\RGBJWMain\\bin\\Release\\net10.0-windows\\publish\\win-x64\\libwinpthread-1.dll"
             "TargetName" = "8:libwinpthread-1.dll"
             "Tag" = "8:"
             "Folder" = "8:_43FFEB8DE0054A8AB0561801704086FA"
@@ -30652,7 +30652,7 @@
                     "Attributes" = "3:512"
                     }
                 }
-            "SourcePath" = "8:..\\RGBJWMain\\bin\\Release\\net6.0-windows\\publish\\win-x64\\System.Globalization.dll"
+            "SourcePath" = "8:..\\RGBJWMain\\bin\\Release\\net10.0-windows\\publish\\win-x64\\System.Globalization.dll"
             "TargetName" = "8:"
             "Tag" = "8:"
             "Folder" = "8:_43FFEB8DE0054A8AB0561801704086FA"
@@ -30703,7 +30703,7 @@
             }
             "{1FB2D0AE-D3B9-43D4-B9DD-F88EC61E35DE}:_46D2B8ED3DB247C38D05140E599256EF"
             {
-            "SourcePath" = "8:..\\RGBJWMain\\bin\\Release\\net6.0-windows\\publish\\win-x64\\RGBJWMain.exe"
+            "SourcePath" = "8:..\\RGBJWMain\\bin\\Release\\net10.0-windows\\publish\\win-x64\\RGBJWMain.exe"
             "TargetName" = "8:RGBJWMain.exe"
             "Tag" = "8:"
             "Folder" = "8:_43FFEB8DE0054A8AB0561801704086FA"
@@ -30765,7 +30765,7 @@
                     "Attributes" = "3:512"
                     }
                 }
-            "SourcePath" = "8:..\\RGBJWMain\\bin\\Release\\net6.0-windows\\publish\\win-x64\\System.Runtime.CompilerServices.Unsafe.dll"
+            "SourcePath" = "8:..\\RGBJWMain\\bin\\Release\\net10.0-windows\\publish\\win-x64\\System.Runtime.CompilerServices.Unsafe.dll"
             "TargetName" = "8:"
             "Tag" = "8:"
             "Folder" = "8:_43FFEB8DE0054A8AB0561801704086FA"
@@ -30827,7 +30827,7 @@
                     "Attributes" = "3:512"
                     }
                 }
-            "SourcePath" = "8:..\\RGBJWMain\\bin\\Release\\net6.0-windows\\publish\\win-x64\\System.IO.Compression.Brotli.dll"
+            "SourcePath" = "8:..\\RGBJWMain\\bin\\Release\\net10.0-windows\\publish\\win-x64\\System.IO.Compression.Brotli.dll"
             "TargetName" = "8:"
             "Tag" = "8:"
             "Folder" = "8:_43FFEB8DE0054A8AB0561801704086FA"
@@ -30858,7 +30858,7 @@
                     "Attributes" = "3:512"
                     }
                 }
-            "SourcePath" = "8:..\\RGBJWMain\\bin\\Release\\net6.0-windows\\publish\\win-x64\\System.Drawing.Common.dll"
+            "SourcePath" = "8:..\\RGBJWMain\\bin\\Release\\net10.0-windows\\publish\\win-x64\\System.Drawing.Common.dll"
             "TargetName" = "8:"
             "Tag" = "8:"
             "Folder" = "8:_43FFEB8DE0054A8AB0561801704086FA"
@@ -30889,7 +30889,7 @@
                     "Attributes" = "3:512"
                     }
                 }
-            "SourcePath" = "8:..\\RGBJWMain\\bin\\Release\\net6.0-windows\\publish\\win-x64\\System.IdentityModel.Tokens.Jwt.dll"
+            "SourcePath" = "8:..\\RGBJWMain\\bin\\Release\\net10.0-windows\\publish\\win-x64\\System.IdentityModel.Tokens.Jwt.dll"
             "TargetName" = "8:"
             "Tag" = "8:"
             "Folder" = "8:_43FFEB8DE0054A8AB0561801704086FA"
@@ -30909,7 +30909,7 @@
             }
             "{1FB2D0AE-D3B9-43D4-B9DD-F88EC61E35DE}:_49FE0937856046A2939457B00AB0FA47"
             {
-            "SourcePath" = "8:..\\RGBJWMain\\bin\\Release\\net6.0-windows\\publish\\win-x64\\mscordbi.dll"
+            "SourcePath" = "8:..\\RGBJWMain\\bin\\Release\\net10.0-windows\\publish\\win-x64\\mscordbi.dll"
             "TargetName" = "8:mscordbi.dll"
             "Tag" = "8:"
             "Folder" = "8:_43FFEB8DE0054A8AB0561801704086FA"
@@ -30960,7 +30960,7 @@
             }
             "{1FB2D0AE-D3B9-43D4-B9DD-F88EC61E35DE}:_4D043A7D2ADA4379922B4BB988027800"
             {
-            "SourcePath" = "8:..\\RGBJWMain\\bin\\Release\\net6.0-windows\\publish\\win-x64\\D3DCompiler_47_cor3.dll"
+            "SourcePath" = "8:..\\RGBJWMain\\bin\\Release\\net10.0-windows\\publish\\win-x64\\D3DCompiler_47_cor3.dll"
             "TargetName" = "8:D3DCompiler_47_cor3.dll"
             "Tag" = "8:"
             "Folder" = "8:_43FFEB8DE0054A8AB0561801704086FA"
@@ -30991,7 +30991,7 @@
                     "Attributes" = "3:512"
                     }
                 }
-            "SourcePath" = "8:..\\RGBJWMain\\bin\\Release\\net6.0-windows\\publish\\win-x64\\System.ServiceProcess.dll"
+            "SourcePath" = "8:..\\RGBJWMain\\bin\\Release\\net10.0-windows\\publish\\win-x64\\System.ServiceProcess.dll"
             "TargetName" = "8:"
             "Tag" = "8:"
             "Folder" = "8:_43FFEB8DE0054A8AB0561801704086FA"
@@ -31022,7 +31022,7 @@
                     "Attributes" = "3:512"
                     }
                 }
-            "SourcePath" = "8:..\\RGBJWMain\\bin\\Release\\net6.0-windows\\publish\\win-x64\\System.Xml.dll"
+            "SourcePath" = "8:..\\RGBJWMain\\bin\\Release\\net10.0-windows\\publish\\win-x64\\System.Xml.dll"
             "TargetName" = "8:"
             "Tag" = "8:"
             "Folder" = "8:_43FFEB8DE0054A8AB0561801704086FA"
@@ -31053,7 +31053,7 @@
                     "Attributes" = "3:512"
                     }
                 }
-            "SourcePath" = "8:..\\RGBJWMain\\bin\\Release\\net6.0-windows\\publish\\win-x64\\System.Collections.Concurrent.dll"
+            "SourcePath" = "8:..\\RGBJWMain\\bin\\Release\\net10.0-windows\\publish\\win-x64\\System.Collections.Concurrent.dll"
             "TargetName" = "8:"
             "Tag" = "8:"
             "Folder" = "8:_43FFEB8DE0054A8AB0561801704086FA"
@@ -31084,7 +31084,7 @@
                     "Attributes" = "3:512"
                     }
                 }
-            "SourcePath" = "8:..\\RGBJWMain\\bin\\Release\\net6.0-windows\\publish\\win-x64\\Microsoft.Win32.Registry.AccessControl.dll"
+            "SourcePath" = "8:..\\RGBJWMain\\bin\\Release\\net10.0-windows\\publish\\win-x64\\Microsoft.Win32.Registry.AccessControl.dll"
             "TargetName" = "8:"
             "Tag" = "8:"
             "Folder" = "8:_43FFEB8DE0054A8AB0561801704086FA"
@@ -31104,7 +31104,7 @@
             }
             "{1FB2D0AE-D3B9-43D4-B9DD-F88EC61E35DE}:_505066F8528C456482ED05639E864B73"
             {
-            "SourcePath" = "8:..\\RGBJWMain\\bin\\Release\\net6.0-windows\\publish\\win-x64\\api-ms-win-core-rtlsupport-l1-1-0.dll"
+            "SourcePath" = "8:..\\RGBJWMain\\bin\\Release\\net10.0-windows\\publish\\win-x64\\api-ms-win-core-rtlsupport-l1-1-0.dll"
             "TargetName" = "8:api-ms-win-core-rtlsupport-l1-1-0.dll"
             "Tag" = "8:"
             "Folder" = "8:_43FFEB8DE0054A8AB0561801704086FA"
@@ -31135,7 +31135,7 @@
                     "Attributes" = "3:512"
                     }
                 }
-            "SourcePath" = "8:..\\RGBJWMain\\bin\\Release\\net6.0-windows\\publish\\win-x64\\Microsoft.Extensions.DependencyModel.dll"
+            "SourcePath" = "8:..\\RGBJWMain\\bin\\Release\\net10.0-windows\\publish\\win-x64\\Microsoft.Extensions.DependencyModel.dll"
             "TargetName" = "8:"
             "Tag" = "8:"
             "Folder" = "8:_43FFEB8DE0054A8AB0561801704086FA"
@@ -31186,7 +31186,7 @@
             }
             "{1FB2D0AE-D3B9-43D4-B9DD-F88EC61E35DE}:_537D279112194C0F9D7CAE347A39400E"
             {
-            "SourcePath" = "8:..\\RGBJWMain\\bin\\Release\\net6.0-windows\\publish\\win-x64\\libgeos_c.dll"
+            "SourcePath" = "8:..\\RGBJWMain\\bin\\Release\\net10.0-windows\\publish\\win-x64\\libgeos_c.dll"
             "TargetName" = "8:libgeos_c.dll"
             "Tag" = "8:"
             "Folder" = "8:_43FFEB8DE0054A8AB0561801704086FA"
@@ -31217,7 +31217,7 @@
                     "Attributes" = "3:512"
                     }
                 }
-            "SourcePath" = "8:..\\RGBJWMain\\bin\\Release\\net6.0-windows\\publish\\win-x64\\System.Net.HttpListener.dll"
+            "SourcePath" = "8:..\\RGBJWMain\\bin\\Release\\net10.0-windows\\publish\\win-x64\\System.Net.HttpListener.dll"
             "TargetName" = "8:"
             "Tag" = "8:"
             "Folder" = "8:_43FFEB8DE0054A8AB0561801704086FA"
@@ -31237,7 +31237,7 @@
             }
             "{1FB2D0AE-D3B9-43D4-B9DD-F88EC61E35DE}:_544936A09E3F41A9AA96C111B4592098"
             {
-            "SourcePath" = "8:..\\RGBJWMain\\bin\\Release\\net6.0-windows\\publish\\win-x64\\api-ms-win-core-console-l1-1-0.dll"
+            "SourcePath" = "8:..\\RGBJWMain\\bin\\Release\\net10.0-windows\\publish\\win-x64\\api-ms-win-core-console-l1-1-0.dll"
             "TargetName" = "8:api-ms-win-core-console-l1-1-0.dll"
             "Tag" = "8:"
             "Folder" = "8:_43FFEB8DE0054A8AB0561801704086FA"
@@ -31268,7 +31268,7 @@
                     "Attributes" = "3:512"
                     }
                 }
-            "SourcePath" = "8:..\\RGBJWMain\\bin\\Release\\net6.0-windows\\publish\\win-x64\\PresentationFramework-SystemDrawing.dll"
+            "SourcePath" = "8:..\\RGBJWMain\\bin\\Release\\net10.0-windows\\publish\\win-x64\\PresentationFramework-SystemDrawing.dll"
             "TargetName" = "8:"
             "Tag" = "8:"
             "Folder" = "8:_43FFEB8DE0054A8AB0561801704086FA"
@@ -31330,7 +31330,7 @@
                     "Attributes" = "3:512"
                     }
                 }
-            "SourcePath" = "8:..\\RGBJWMain\\bin\\Release\\net6.0-windows\\publish\\win-x64\\System.Text.Json.dll"
+            "SourcePath" = "8:..\\RGBJWMain\\bin\\Release\\net10.0-windows\\publish\\win-x64\\System.Text.Json.dll"
             "TargetName" = "8:"
             "Tag" = "8:"
             "Folder" = "8:_43FFEB8DE0054A8AB0561801704086FA"
@@ -31423,7 +31423,7 @@
                     "Attributes" = "3:512"
                     }
                 }
-            "SourcePath" = "8:..\\RGBJWMain\\bin\\Release\\net6.0-windows\\publish\\win-x64\\System.Windows.Input.Manipulations.dll"
+            "SourcePath" = "8:..\\RGBJWMain\\bin\\Release\\net10.0-windows\\publish\\win-x64\\System.Windows.Input.Manipulations.dll"
             "TargetName" = "8:"
             "Tag" = "8:"
             "Folder" = "8:_43FFEB8DE0054A8AB0561801704086FA"
@@ -31505,7 +31505,7 @@
             }
             "{1FB2D0AE-D3B9-43D4-B9DD-F88EC61E35DE}:_57BBE099C1BD4B8DA1BCA35BF49853CE"
             {
-            "SourcePath" = "8:..\\RGBJWMain\\bin\\Release\\net6.0-windows\\publish\\win-x64\\api-ms-win-core-synch-l1-1-0.dll"
+            "SourcePath" = "8:..\\RGBJWMain\\bin\\Release\\net10.0-windows\\publish\\win-x64\\api-ms-win-core-synch-l1-1-0.dll"
             "TargetName" = "8:api-ms-win-core-synch-l1-1-0.dll"
             "Tag" = "8:"
             "Folder" = "8:_43FFEB8DE0054A8AB0561801704086FA"
@@ -31598,7 +31598,7 @@
                     "Attributes" = "3:512"
                     }
                 }
-            "SourcePath" = "8:..\\RGBJWMain\\bin\\Release\\net6.0-windows\\publish\\win-x64\\System.Xml.Serialization.dll"
+            "SourcePath" = "8:..\\RGBJWMain\\bin\\Release\\net10.0-windows\\publish\\win-x64\\System.Xml.Serialization.dll"
             "TargetName" = "8:"
             "Tag" = "8:"
             "Folder" = "8:_43FFEB8DE0054A8AB0561801704086FA"
@@ -31629,7 +31629,7 @@
                     "Attributes" = "3:512"
                     }
                 }
-            "SourcePath" = "8:..\\RGBJWMain\\bin\\Release\\net6.0-windows\\publish\\win-x64\\System.Data.dll"
+            "SourcePath" = "8:..\\RGBJWMain\\bin\\Release\\net10.0-windows\\publish\\win-x64\\System.Data.dll"
             "TargetName" = "8:"
             "Tag" = "8:"
             "Folder" = "8:_43FFEB8DE0054A8AB0561801704086FA"
@@ -31711,7 +31711,7 @@
             }
             "{1FB2D0AE-D3B9-43D4-B9DD-F88EC61E35DE}:_5AC05D32DF594E40979A2E40D69FF0E8"
             {
-            "SourcePath" = "8:..\\RGBJWMain\\bin\\Release\\net6.0-windows\\publish\\win-x64\\coreclr.dll"
+            "SourcePath" = "8:..\\RGBJWMain\\bin\\Release\\net10.0-windows\\publish\\win-x64\\coreclr.dll"
             "TargetName" = "8:coreclr.dll"
             "Tag" = "8:"
             "Folder" = "8:_43FFEB8DE0054A8AB0561801704086FA"
@@ -31742,7 +31742,7 @@
                     "Attributes" = "3:512"
                     }
                 }
-            "SourcePath" = "8:..\\RGBJWMain\\bin\\Release\\net6.0-windows\\publish\\win-x64\\Microsoft.Extensions.Caching.Abstractions.dll"
+            "SourcePath" = "8:..\\RGBJWMain\\bin\\Release\\net10.0-windows\\publish\\win-x64\\Microsoft.Extensions.Caching.Abstractions.dll"
             "TargetName" = "8:"
             "Tag" = "8:"
             "Folder" = "8:_43FFEB8DE0054A8AB0561801704086FA"
@@ -31773,7 +31773,7 @@
                     "Attributes" = "3:512"
                     }
                 }
-            "SourcePath" = "8:..\\RGBJWMain\\bin\\Release\\net6.0-windows\\publish\\win-x64\\System.IO.UnmanagedMemoryStream.dll"
+            "SourcePath" = "8:..\\RGBJWMain\\bin\\Release\\net10.0-windows\\publish\\win-x64\\System.IO.UnmanagedMemoryStream.dll"
             "TargetName" = "8:"
             "Tag" = "8:"
             "Folder" = "8:_43FFEB8DE0054A8AB0561801704086FA"
@@ -31835,7 +31835,7 @@
                     "Attributes" = "3:512"
                     }
                 }
-            "SourcePath" = "8:..\\RGBJWMain\\bin\\Release\\net6.0-windows\\publish\\win-x64\\System.Net.Mail.dll"
+            "SourcePath" = "8:..\\RGBJWMain\\bin\\Release\\net10.0-windows\\publish\\win-x64\\System.Net.Mail.dll"
             "TargetName" = "8:"
             "Tag" = "8:"
             "Folder" = "8:_43FFEB8DE0054A8AB0561801704086FA"
@@ -31897,7 +31897,7 @@
                     "Attributes" = "3:512"
                     }
                 }
-            "SourcePath" = "8:..\\RGBJWMain\\bin\\Release\\net6.0-windows\\publish\\win-x64\\System.Diagnostics.FileVersionInfo.dll"
+            "SourcePath" = "8:..\\RGBJWMain\\bin\\Release\\net10.0-windows\\publish\\win-x64\\System.Diagnostics.FileVersionInfo.dll"
             "TargetName" = "8:"
             "Tag" = "8:"
             "Folder" = "8:_43FFEB8DE0054A8AB0561801704086FA"
@@ -32010,7 +32010,7 @@
             }
             "{1FB2D0AE-D3B9-43D4-B9DD-F88EC61E35DE}:_5F48589603BE476FAC993F940AFE281F"
             {
-            "SourcePath" = "8:..\\RGBJWMain\\bin\\Release\\net6.0-windows\\publish\\win-x64\\msquic.dll"
+            "SourcePath" = "8:..\\RGBJWMain\\bin\\Release\\net10.0-windows\\publish\\win-x64\\msquic.dll"
             "TargetName" = "8:msquic.dll"
             "Tag" = "8:"
             "Folder" = "8:_43FFEB8DE0054A8AB0561801704086FA"
@@ -32030,7 +32030,7 @@
             }
             "{1FB2D0AE-D3B9-43D4-B9DD-F88EC61E35DE}:_5F8AD837576942459EBFFA3ED9DD9004"
             {
-            "SourcePath" = "8:..\\RGBJWMain\\bin\\Release\\net6.0-windows\\publish\\win-x64\\api-ms-win-core-file-l1-1-0.dll"
+            "SourcePath" = "8:..\\RGBJWMain\\bin\\Release\\net10.0-windows\\publish\\win-x64\\api-ms-win-core-file-l1-1-0.dll"
             "TargetName" = "8:api-ms-win-core-file-l1-1-0.dll"
             "Tag" = "8:"
             "Folder" = "8:_43FFEB8DE0054A8AB0561801704086FA"
@@ -32061,7 +32061,7 @@
                     "Attributes" = "3:512"
                     }
                 }
-            "SourcePath" = "8:..\\RGBJWMain\\bin\\Release\\net6.0-windows\\publish\\win-x64\\System.Threading.ThreadPool.dll"
+            "SourcePath" = "8:..\\RGBJWMain\\bin\\Release\\net10.0-windows\\publish\\win-x64\\System.Threading.ThreadPool.dll"
             "TargetName" = "8:"
             "Tag" = "8:"
             "Folder" = "8:_43FFEB8DE0054A8AB0561801704086FA"
@@ -32123,7 +32123,7 @@
                     "Attributes" = "3:512"
                     }
                 }
-            "SourcePath" = "8:..\\RGBJWMain\\bin\\Release\\net6.0-windows\\publish\\win-x64\\System.Private.DataContractSerialization.dll"
+            "SourcePath" = "8:..\\RGBJWMain\\bin\\Release\\net10.0-windows\\publish\\win-x64\\System.Private.DataContractSerialization.dll"
             "TargetName" = "8:"
             "Tag" = "8:"
             "Folder" = "8:_43FFEB8DE0054A8AB0561801704086FA"
@@ -32143,7 +32143,7 @@
             }
             "{1FB2D0AE-D3B9-43D4-B9DD-F88EC61E35DE}:_60974A49368641ABA168E809E4138278"
             {
-            "SourcePath" = "8:..\\RGBJWMain\\bin\\Release\\net6.0-windows\\publish\\win-x64\\api-ms-win-core-file-l2-1-0.dll"
+            "SourcePath" = "8:..\\RGBJWMain\\bin\\Release\\net10.0-windows\\publish\\win-x64\\api-ms-win-core-file-l2-1-0.dll"
             "TargetName" = "8:api-ms-win-core-file-l2-1-0.dll"
             "Tag" = "8:"
             "Folder" = "8:_43FFEB8DE0054A8AB0561801704086FA"
@@ -32163,7 +32163,7 @@
             }
             "{1FB2D0AE-D3B9-43D4-B9DD-F88EC61E35DE}:_616411338F1E46B8BE23BB356ECF2C80"
             {
-            "SourcePath" = "8:..\\RGBJWMain\\bin\\Release\\net6.0-windows\\publish\\win-x64\\api-ms-win-core-interlocked-l1-1-0.dll"
+            "SourcePath" = "8:..\\RGBJWMain\\bin\\Release\\net10.0-windows\\publish\\win-x64\\api-ms-win-core-interlocked-l1-1-0.dll"
             "TargetName" = "8:api-ms-win-core-interlocked-l1-1-0.dll"
             "Tag" = "8:"
             "Folder" = "8:_43FFEB8DE0054A8AB0561801704086FA"
@@ -32194,7 +32194,7 @@
                     "Attributes" = "3:512"
                     }
                 }
-            "SourcePath" = "8:..\\RGBJWMain\\bin\\Release\\net6.0-windows\\publish\\win-x64\\UIAutomationTypes.dll"
+            "SourcePath" = "8:..\\RGBJWMain\\bin\\Release\\net10.0-windows\\publish\\win-x64\\UIAutomationTypes.dll"
             "TargetName" = "8:"
             "Tag" = "8:"
             "Folder" = "8:_43FFEB8DE0054A8AB0561801704086FA"
@@ -32225,7 +32225,7 @@
                     "Attributes" = "3:512"
                     }
                 }
-            "SourcePath" = "8:..\\RGBJWMain\\bin\\Release\\net6.0-windows\\publish\\win-x64\\SixLabors.ImageSharp.dll"
+            "SourcePath" = "8:..\\RGBJWMain\\bin\\Release\\net10.0-windows\\publish\\win-x64\\SixLabors.ImageSharp.dll"
             "TargetName" = "8:"
             "Tag" = "8:"
             "Folder" = "8:_43FFEB8DE0054A8AB0561801704086FA"
@@ -32287,7 +32287,7 @@
                     "Attributes" = "3:512"
                     }
                 }
-            "SourcePath" = "8:..\\RGBJWMain\\bin\\Release\\net6.0-windows\\publish\\win-x64\\System.IO.MemoryMappedFiles.dll"
+            "SourcePath" = "8:..\\RGBJWMain\\bin\\Release\\net10.0-windows\\publish\\win-x64\\System.IO.MemoryMappedFiles.dll"
             "TargetName" = "8:"
             "Tag" = "8:"
             "Folder" = "8:_43FFEB8DE0054A8AB0561801704086FA"
@@ -32349,7 +32349,7 @@
                     "Attributes" = "3:512"
                     }
                 }
-            "SourcePath" = "8:..\\RGBJWMain\\bin\\Release\\net6.0-windows\\publish\\win-x64\\System.Xaml.dll"
+            "SourcePath" = "8:..\\RGBJWMain\\bin\\Release\\net10.0-windows\\publish\\win-x64\\System.Xaml.dll"
             "TargetName" = "8:"
             "Tag" = "8:"
             "Folder" = "8:_43FFEB8DE0054A8AB0561801704086FA"
@@ -32380,7 +32380,7 @@
                     "Attributes" = "3:512"
                     }
                 }
-            "SourcePath" = "8:..\\RGBJWMain\\bin\\Release\\net6.0-windows\\publish\\win-x64\\System.Xml.Linq.dll"
+            "SourcePath" = "8:..\\RGBJWMain\\bin\\Release\\net10.0-windows\\publish\\win-x64\\System.Xml.Linq.dll"
             "TargetName" = "8:"
             "Tag" = "8:"
             "Folder" = "8:_43FFEB8DE0054A8AB0561801704086FA"
@@ -32411,7 +32411,7 @@
                     "Attributes" = "3:512"
                     }
                 }
-            "SourcePath" = "8:..\\RGBJWMain\\bin\\Release\\net6.0-windows\\publish\\win-x64\\PresentationFramework-SystemXml.dll"
+            "SourcePath" = "8:..\\RGBJWMain\\bin\\Release\\net10.0-windows\\publish\\win-x64\\PresentationFramework-SystemXml.dll"
             "TargetName" = "8:"
             "Tag" = "8:"
             "Folder" = "8:_43FFEB8DE0054A8AB0561801704086FA"
@@ -32442,7 +32442,7 @@
                     "Attributes" = "3:512"
                     }
                 }
-            "SourcePath" = "8:..\\RGBJWMain\\bin\\Release\\net6.0-windows\\publish\\win-x64\\System.Memory.dll"
+            "SourcePath" = "8:..\\RGBJWMain\\bin\\Release\\net10.0-windows\\publish\\win-x64\\System.Memory.dll"
             "TargetName" = "8:"
             "Tag" = "8:"
             "Folder" = "8:_43FFEB8DE0054A8AB0561801704086FA"
@@ -32473,7 +32473,7 @@
                     "Attributes" = "3:512"
                     }
                 }
-            "SourcePath" = "8:..\\RGBJWMain\\bin\\Release\\net6.0-windows\\publish\\win-x64\\System.Text.Encodings.Web.dll"
+            "SourcePath" = "8:..\\RGBJWMain\\bin\\Release\\net10.0-windows\\publish\\win-x64\\System.Text.Encodings.Web.dll"
             "TargetName" = "8:"
             "Tag" = "8:"
             "Folder" = "8:_43FFEB8DE0054A8AB0561801704086FA"
@@ -32555,7 +32555,7 @@
             }
             "{1FB2D0AE-D3B9-43D4-B9DD-F88EC61E35DE}:_67394B78374B498B96A655CDFFAF61A1"
             {
-            "SourcePath" = "8:..\\RGBJWMain\\bin\\Release\\net6.0-windows\\publish\\win-x64\\api-ms-win-core-debug-l1-1-0.dll"
+            "SourcePath" = "8:..\\RGBJWMain\\bin\\Release\\net10.0-windows\\publish\\win-x64\\api-ms-win-core-debug-l1-1-0.dll"
             "TargetName" = "8:api-ms-win-core-debug-l1-1-0.dll"
             "Tag" = "8:"
             "Folder" = "8:_43FFEB8DE0054A8AB0561801704086FA"
@@ -32586,7 +32586,7 @@
                     "Attributes" = "3:512"
                     }
                 }
-            "SourcePath" = "8:..\\RGBJWMain\\bin\\Release\\net6.0-windows\\publish\\win-x64\\System.Globalization.Calendars.dll"
+            "SourcePath" = "8:..\\RGBJWMain\\bin\\Release\\net10.0-windows\\publish\\win-x64\\System.Globalization.Calendars.dll"
             "TargetName" = "8:"
             "Tag" = "8:"
             "Folder" = "8:_43FFEB8DE0054A8AB0561801704086FA"
@@ -32741,7 +32741,7 @@
                     "Attributes" = "3:512"
                     }
                 }
-            "SourcePath" = "8:..\\RGBJWMain\\bin\\Release\\net6.0-windows\\publish\\win-x64\\System.Text.RegularExpressions.dll"
+            "SourcePath" = "8:..\\RGBJWMain\\bin\\Release\\net10.0-windows\\publish\\win-x64\\System.Text.RegularExpressions.dll"
             "TargetName" = "8:"
             "Tag" = "8:"
             "Folder" = "8:_43FFEB8DE0054A8AB0561801704086FA"
@@ -32761,7 +32761,7 @@
             }
             "{1FB2D0AE-D3B9-43D4-B9DD-F88EC61E35DE}:_6B06B3A5DD4A405CBCC925EC212F9706"
             {
-            "SourcePath" = "8:..\\RGBJWMain\\bin\\Release\\net6.0-windows\\publish\\win-x64\\api-ms-win-core-util-l1-1-0.dll"
+            "SourcePath" = "8:..\\RGBJWMain\\bin\\Release\\net10.0-windows\\publish\\win-x64\\api-ms-win-core-util-l1-1-0.dll"
             "TargetName" = "8:api-ms-win-core-util-l1-1-0.dll"
             "Tag" = "8:"
             "Folder" = "8:_43FFEB8DE0054A8AB0561801704086FA"
@@ -32792,7 +32792,7 @@
                     "Attributes" = "3:512"
                     }
                 }
-            "SourcePath" = "8:..\\RGBJWMain\\bin\\Release\\net6.0-windows\\publish\\win-x64\\System.ComponentModel.Primitives.dll"
+            "SourcePath" = "8:..\\RGBJWMain\\bin\\Release\\net10.0-windows\\publish\\win-x64\\System.ComponentModel.Primitives.dll"
             "TargetName" = "8:"
             "Tag" = "8:"
             "Folder" = "8:_43FFEB8DE0054A8AB0561801704086FA"
@@ -32823,7 +32823,7 @@
                     "Attributes" = "3:512"
                     }
                 }
-            "SourcePath" = "8:..\\RGBJWMain\\bin\\Release\\net6.0-windows\\publish\\win-x64\\System.Diagnostics.Tools.dll"
+            "SourcePath" = "8:..\\RGBJWMain\\bin\\Release\\net10.0-windows\\publish\\win-x64\\System.Diagnostics.Tools.dll"
             "TargetName" = "8:"
             "Tag" = "8:"
             "Folder" = "8:_43FFEB8DE0054A8AB0561801704086FA"
@@ -32885,7 +32885,7 @@
                     "Attributes" = "3:512"
                     }
                 }
-            "SourcePath" = "8:..\\RGBJWMain\\bin\\Release\\net6.0-windows\\publish\\win-x64\\System.Diagnostics.TextWriterTraceListener.dll"
+            "SourcePath" = "8:..\\RGBJWMain\\bin\\Release\\net10.0-windows\\publish\\win-x64\\System.Diagnostics.TextWriterTraceListener.dll"
             "TargetName" = "8:"
             "Tag" = "8:"
             "Folder" = "8:_43FFEB8DE0054A8AB0561801704086FA"
@@ -32978,7 +32978,7 @@
                     "Attributes" = "3:512"
                     }
                 }
-            "SourcePath" = "8:..\\RGBJWMain\\bin\\Release\\net6.0-windows\\publish\\win-x64\\Microsoft.Extensions.Caching.Memory.dll"
+            "SourcePath" = "8:..\\RGBJWMain\\bin\\Release\\net10.0-windows\\publish\\win-x64\\Microsoft.Extensions.Caching.Memory.dll"
             "TargetName" = "8:"
             "Tag" = "8:"
             "Folder" = "8:_43FFEB8DE0054A8AB0561801704086FA"
@@ -33009,7 +33009,7 @@
                     "Attributes" = "3:512"
                     }
                 }
-            "SourcePath" = "8:..\\RGBJWMain\\bin\\Release\\net6.0-windows\\publish\\win-x64\\Microsoft.Data.Sqlite.dll"
+            "SourcePath" = "8:..\\RGBJWMain\\bin\\Release\\net10.0-windows\\publish\\win-x64\\Microsoft.Data.Sqlite.dll"
             "TargetName" = "8:"
             "Tag" = "8:"
             "Folder" = "8:_43FFEB8DE0054A8AB0561801704086FA"
@@ -33060,7 +33060,7 @@
             }
             "{1FB2D0AE-D3B9-43D4-B9DD-F88EC61E35DE}:_6FC88424C5554B2FA2FD9C8CD79C25E5"
             {
-            "SourcePath" = "8:..\\RGBJWMain\\bin\\Release\\net6.0-windows\\publish\\win-x64\\libxml2-2.dll"
+            "SourcePath" = "8:..\\RGBJWMain\\bin\\Release\\net10.0-windows\\publish\\win-x64\\libxml2-2.dll"
             "TargetName" = "8:libxml2-2.dll"
             "Tag" = "8:"
             "Folder" = "8:_43FFEB8DE0054A8AB0561801704086FA"
@@ -33091,7 +33091,7 @@
                     "Attributes" = "3:512"
                     }
                 }
-            "SourcePath" = "8:..\\RGBJWMain\\bin\\Release\\net6.0-windows\\publish\\win-x64\\mscorlib.dll"
+            "SourcePath" = "8:..\\RGBJWMain\\bin\\Release\\net10.0-windows\\publish\\win-x64\\mscorlib.dll"
             "TargetName" = "8:"
             "Tag" = "8:"
             "Folder" = "8:_43FFEB8DE0054A8AB0561801704086FA"
@@ -33122,7 +33122,7 @@
                     "Attributes" = "3:512"
                     }
                 }
-            "SourcePath" = "8:..\\RGBJWMain\\bin\\Release\\net6.0-windows\\publish\\win-x64\\System.Private.CoreLib.dll"
+            "SourcePath" = "8:..\\RGBJWMain\\bin\\Release\\net10.0-windows\\publish\\win-x64\\System.Private.CoreLib.dll"
             "TargetName" = "8:"
             "Tag" = "8:"
             "Folder" = "8:_43FFEB8DE0054A8AB0561801704086FA"
@@ -33173,7 +33173,7 @@
             }
             "{1FB2D0AE-D3B9-43D4-B9DD-F88EC61E35DE}:_72830287836B4037B71A5216BA251D69"
             {
-            "SourcePath" = "8:..\\RGBJWMain\\bin\\Release\\net6.0-windows\\publish\\win-x64\\JwwHelper.xml"
+            "SourcePath" = "8:..\\RGBJWMain\\bin\\Release\\net10.0-windows\\publish\\win-x64\\JwwHelper.xml"
             "TargetName" = "8:JwwHelper.xml"
             "Tag" = "8:"
             "Folder" = "8:_43FFEB8DE0054A8AB0561801704086FA"
@@ -33204,7 +33204,7 @@
                     "Attributes" = "3:512"
                     }
                 }
-            "SourcePath" = "8:..\\RGBJWMain\\bin\\Release\\net6.0-windows\\publish\\win-x64\\Microsoft.Win32.Primitives.dll"
+            "SourcePath" = "8:..\\RGBJWMain\\bin\\Release\\net10.0-windows\\publish\\win-x64\\Microsoft.Win32.Primitives.dll"
             "TargetName" = "8:"
             "Tag" = "8:"
             "Folder" = "8:_43FFEB8DE0054A8AB0561801704086FA"
@@ -33235,7 +33235,7 @@
                     "Attributes" = "3:512"
                     }
                 }
-            "SourcePath" = "8:..\\RGBJWMain\\bin\\Release\\net6.0-windows\\publish\\win-x64\\System.Dynamic.Runtime.dll"
+            "SourcePath" = "8:..\\RGBJWMain\\bin\\Release\\net10.0-windows\\publish\\win-x64\\System.Dynamic.Runtime.dll"
             "TargetName" = "8:"
             "Tag" = "8:"
             "Folder" = "8:_43FFEB8DE0054A8AB0561801704086FA"
@@ -33266,7 +33266,7 @@
                     "Attributes" = "3:512"
                     }
                 }
-            "SourcePath" = "8:..\\RGBJWMain\\bin\\Release\\net6.0-windows\\publish\\win-x64\\System.Security.Cryptography.ProtectedData.dll"
+            "SourcePath" = "8:..\\RGBJWMain\\bin\\Release\\net10.0-windows\\publish\\win-x64\\System.Security.Cryptography.ProtectedData.dll"
             "TargetName" = "8:"
             "Tag" = "8:"
             "Folder" = "8:_43FFEB8DE0054A8AB0561801704086FA"
@@ -33297,7 +33297,7 @@
                     "Attributes" = "3:512"
                     }
                 }
-            "SourcePath" = "8:..\\RGBJWMain\\bin\\Release\\net6.0-windows\\publish\\win-x64\\SunnyUI.Common.dll"
+            "SourcePath" = "8:..\\RGBJWMain\\bin\\Release\\net10.0-windows\\publish\\win-x64\\SunnyUI.Common.dll"
             "TargetName" = "8:"
             "Tag" = "8:"
             "Folder" = "8:_43FFEB8DE0054A8AB0561801704086FA"
@@ -33328,7 +33328,7 @@
                     "Attributes" = "3:512"
                     }
                 }
-            "SourcePath" = "8:..\\RGBJWMain\\bin\\Release\\net6.0-windows\\publish\\win-x64\\System.Collections.Specialized.dll"
+            "SourcePath" = "8:..\\RGBJWMain\\bin\\Release\\net10.0-windows\\publish\\win-x64\\System.Collections.Specialized.dll"
             "TargetName" = "8:"
             "Tag" = "8:"
             "Folder" = "8:_43FFEB8DE0054A8AB0561801704086FA"
@@ -33441,7 +33441,7 @@
             }
             "{1FB2D0AE-D3B9-43D4-B9DD-F88EC61E35DE}:_75BE85314DD147FDB18D317C6FF2E0CC"
             {
-            "SourcePath" = "8:..\\RGBJWMain\\bin\\Release\\net6.0-windows\\publish\\win-x64\\api-ms-win-crt-conio-l1-1-0.dll"
+            "SourcePath" = "8:..\\RGBJWMain\\bin\\Release\\net10.0-windows\\publish\\win-x64\\api-ms-win-crt-conio-l1-1-0.dll"
             "TargetName" = "8:api-ms-win-crt-conio-l1-1-0.dll"
             "Tag" = "8:"
             "Folder" = "8:_43FFEB8DE0054A8AB0561801704086FA"
@@ -33534,7 +33534,7 @@
                     "Attributes" = "3:512"
                     }
                 }
-            "SourcePath" = "8:..\\RGBJWMain\\bin\\Release\\net6.0-windows\\publish\\win-x64\\System.Windows.Forms.Design.dll"
+            "SourcePath" = "8:..\\RGBJWMain\\bin\\Release\\net10.0-windows\\publish\\win-x64\\System.Windows.Forms.Design.dll"
             "TargetName" = "8:"
             "Tag" = "8:"
             "Folder" = "8:_43FFEB8DE0054A8AB0561801704086FA"
@@ -33565,7 +33565,7 @@
                     "Attributes" = "3:512"
                     }
                 }
-            "SourcePath" = "8:..\\RGBJWMain\\bin\\Release\\net6.0-windows\\publish\\win-x64\\System.Runtime.Intrinsics.dll"
+            "SourcePath" = "8:..\\RGBJWMain\\bin\\Release\\net10.0-windows\\publish\\win-x64\\System.Runtime.Intrinsics.dll"
             "TargetName" = "8:"
             "Tag" = "8:"
             "Folder" = "8:_43FFEB8DE0054A8AB0561801704086FA"
@@ -33627,7 +33627,7 @@
                     "Attributes" = "3:512"
                     }
                 }
-            "SourcePath" = "8:..\\RGBJWMain\\bin\\Release\\net6.0-windows\\publish\\win-x64\\System.Collections.Immutable.dll"
+            "SourcePath" = "8:..\\RGBJWMain\\bin\\Release\\net10.0-windows\\publish\\win-x64\\System.Collections.Immutable.dll"
             "TargetName" = "8:"
             "Tag" = "8:"
             "Folder" = "8:_43FFEB8DE0054A8AB0561801704086FA"
@@ -33689,7 +33689,7 @@
                     "Attributes" = "3:512"
                     }
                 }
-            "SourcePath" = "8:..\\RGBJWMain\\bin\\Release\\net6.0-windows\\publish\\win-x64\\Microsoft.VisualBasic.Core.dll"
+            "SourcePath" = "8:..\\RGBJWMain\\bin\\Release\\net10.0-windows\\publish\\win-x64\\Microsoft.VisualBasic.Core.dll"
             "TargetName" = "8:"
             "Tag" = "8:"
             "Folder" = "8:_43FFEB8DE0054A8AB0561801704086FA"
@@ -33720,7 +33720,7 @@
                     "Attributes" = "3:512"
                     }
                 }
-            "SourcePath" = "8:..\\RGBJWMain\\bin\\Release\\net6.0-windows\\publish\\win-x64\\Microsoft.IdentityModel.Logging.dll"
+            "SourcePath" = "8:..\\RGBJWMain\\bin\\Release\\net10.0-windows\\publish\\win-x64\\Microsoft.IdentityModel.Logging.dll"
             "TargetName" = "8:"
             "Tag" = "8:"
             "Folder" = "8:_43FFEB8DE0054A8AB0561801704086FA"
@@ -33751,7 +33751,7 @@
                     "Attributes" = "3:512"
                     }
                 }
-            "SourcePath" = "8:..\\RGBJWMain\\bin\\Release\\net6.0-windows\\publish\\win-x64\\System.Reflection.Metadata.dll"
+            "SourcePath" = "8:..\\RGBJWMain\\bin\\Release\\net10.0-windows\\publish\\win-x64\\System.Reflection.Metadata.dll"
             "TargetName" = "8:"
             "Tag" = "8:"
             "Folder" = "8:_43FFEB8DE0054A8AB0561801704086FA"
@@ -33782,7 +33782,7 @@
                     "Attributes" = "3:512"
                     }
                 }
-            "SourcePath" = "8:..\\RGBJWMain\\bin\\Release\\net6.0-windows\\publish\\win-x64\\System.DirectoryServices.dll"
+            "SourcePath" = "8:..\\RGBJWMain\\bin\\Release\\net10.0-windows\\publish\\win-x64\\System.DirectoryServices.dll"
             "TargetName" = "8:"
             "Tag" = "8:"
             "Folder" = "8:_43FFEB8DE0054A8AB0561801704086FA"
@@ -33844,7 +33844,7 @@
                     "Attributes" = "3:512"
                     }
                 }
-            "SourcePath" = "8:..\\RGBJWMain\\bin\\Release\\net6.0-windows\\publish\\win-x64\\System.Net.Requests.dll"
+            "SourcePath" = "8:..\\RGBJWMain\\bin\\Release\\net10.0-windows\\publish\\win-x64\\System.Net.Requests.dll"
             "TargetName" = "8:"
             "Tag" = "8:"
             "Folder" = "8:_43FFEB8DE0054A8AB0561801704086FA"
@@ -33875,7 +33875,7 @@
                     "Attributes" = "3:512"
                     }
                 }
-            "SourcePath" = "8:..\\RGBJWMain\\bin\\Release\\net6.0-windows\\publish\\win-x64\\System.Buffers.dll"
+            "SourcePath" = "8:..\\RGBJWMain\\bin\\Release\\net10.0-windows\\publish\\win-x64\\System.Buffers.dll"
             "TargetName" = "8:"
             "Tag" = "8:"
             "Folder" = "8:_43FFEB8DE0054A8AB0561801704086FA"
@@ -33957,7 +33957,7 @@
             }
             "{1FB2D0AE-D3B9-43D4-B9DD-F88EC61E35DE}:_7BCBDE0928974C35916B73AC1786501C"
             {
-            "SourcePath" = "8:..\\RGBJWMain\\bin\\Release\\net6.0-windows\\publish\\win-x64\\ucrtbase.dll"
+            "SourcePath" = "8:..\\RGBJWMain\\bin\\Release\\net10.0-windows\\publish\\win-x64\\ucrtbase.dll"
             "TargetName" = "8:ucrtbase.dll"
             "Tag" = "8:"
             "Folder" = "8:_43FFEB8DE0054A8AB0561801704086FA"
@@ -34019,7 +34019,7 @@
                     "Attributes" = "3:512"
                     }
                 }
-            "SourcePath" = "8:..\\RGBJWMain\\bin\\Release\\net6.0-windows\\publish\\win-x64\\System.Reflection.DispatchProxy.dll"
+            "SourcePath" = "8:..\\RGBJWMain\\bin\\Release\\net10.0-windows\\publish\\win-x64\\System.Reflection.DispatchProxy.dll"
             "TargetName" = "8:"
             "Tag" = "8:"
             "Folder" = "8:_43FFEB8DE0054A8AB0561801704086FA"
@@ -34050,7 +34050,7 @@
                     "Attributes" = "3:512"
                     }
                 }
-            "SourcePath" = "8:..\\RGBJWMain\\bin\\Release\\net6.0-windows\\publish\\win-x64\\System.Net.WebHeaderCollection.dll"
+            "SourcePath" = "8:..\\RGBJWMain\\bin\\Release\\net10.0-windows\\publish\\win-x64\\System.Net.WebHeaderCollection.dll"
             "TargetName" = "8:"
             "Tag" = "8:"
             "Folder" = "8:_43FFEB8DE0054A8AB0561801704086FA"
@@ -34143,7 +34143,7 @@
                     "Attributes" = "3:512"
                     }
                 }
-            "SourcePath" = "8:..\\RGBJWMain\\bin\\Release\\net6.0-windows\\publish\\win-x64\\System.Numerics.Vectors.dll"
+            "SourcePath" = "8:..\\RGBJWMain\\bin\\Release\\net10.0-windows\\publish\\win-x64\\System.Numerics.Vectors.dll"
             "TargetName" = "8:"
             "Tag" = "8:"
             "Folder" = "8:_43FFEB8DE0054A8AB0561801704086FA"
@@ -34225,7 +34225,7 @@
             }
             "{1FB2D0AE-D3B9-43D4-B9DD-F88EC61E35DE}:_7F08CBE07E3E4641B6BE8F4487DE6961"
             {
-            "SourcePath" = "8:..\\RGBJWMain\\bin\\Release\\net6.0-windows\\publish\\win-x64\\api-ms-win-core-profile-l1-1-0.dll"
+            "SourcePath" = "8:..\\RGBJWMain\\bin\\Release\\net10.0-windows\\publish\\win-x64\\api-ms-win-core-profile-l1-1-0.dll"
             "TargetName" = "8:api-ms-win-core-profile-l1-1-0.dll"
             "Tag" = "8:"
             "Folder" = "8:_43FFEB8DE0054A8AB0561801704086FA"
@@ -34256,7 +34256,7 @@
                     "Attributes" = "3:512"
                     }
                 }
-            "SourcePath" = "8:..\\RGBJWMain\\bin\\Release\\net6.0-windows\\publish\\win-x64\\SQLitePCLRaw.batteries_v2.dll"
+            "SourcePath" = "8:..\\RGBJWMain\\bin\\Release\\net10.0-windows\\publish\\win-x64\\SQLitePCLRaw.batteries_v2.dll"
             "TargetName" = "8:"
             "Tag" = "8:"
             "Folder" = "8:_43FFEB8DE0054A8AB0561801704086FA"
@@ -34276,7 +34276,7 @@
             }
             "{1FB2D0AE-D3B9-43D4-B9DD-F88EC61E35DE}:_7FCCE009F5BC4D77848730F419883EF2"
             {
-            "SourcePath" = "8:..\\RGBJWMain\\bin\\Release\\net6.0-windows\\publish\\win-x64\\api-ms-win-crt-private-l1-1-0.dll"
+            "SourcePath" = "8:..\\RGBJWMain\\bin\\Release\\net10.0-windows\\publish\\win-x64\\api-ms-win-crt-private-l1-1-0.dll"
             "TargetName" = "8:api-ms-win-crt-private-l1-1-0.dll"
             "Tag" = "8:"
             "Folder" = "8:_43FFEB8DE0054A8AB0561801704086FA"
@@ -34307,7 +34307,7 @@
                     "Attributes" = "3:512"
                     }
                 }
-            "SourcePath" = "8:..\\RGBJWMain\\bin\\Release\\net6.0-windows\\publish\\win-x64\\System.Runtime.InteropServices.RuntimeInformation.dll"
+            "SourcePath" = "8:..\\RGBJWMain\\bin\\Release\\net10.0-windows\\publish\\win-x64\\System.Runtime.InteropServices.RuntimeInformation.dll"
             "TargetName" = "8:"
             "Tag" = "8:"
             "Folder" = "8:_43FFEB8DE0054A8AB0561801704086FA"
@@ -34338,7 +34338,7 @@
                     "Attributes" = "3:512"
                     }
                 }
-            "SourcePath" = "8:..\\RGBJWMain\\bin\\Release\\net6.0-windows\\publish\\win-x64\\Flurl.Http.dll"
+            "SourcePath" = "8:..\\RGBJWMain\\bin\\Release\\net10.0-windows\\publish\\win-x64\\Flurl.Http.dll"
             "TargetName" = "8:"
             "Tag" = "8:"
             "Folder" = "8:_43FFEB8DE0054A8AB0561801704086FA"
@@ -34431,7 +34431,7 @@
                     "Attributes" = "3:512"
                     }
                 }
-            "SourcePath" = "8:..\\RGBJWMain\\bin\\Release\\net6.0-windows\\publish\\win-x64\\System.Security.Cryptography.Cng.dll"
+            "SourcePath" = "8:..\\RGBJWMain\\bin\\Release\\net10.0-windows\\publish\\win-x64\\System.Security.Cryptography.Cng.dll"
             "TargetName" = "8:"
             "Tag" = "8:"
             "Folder" = "8:_43FFEB8DE0054A8AB0561801704086FA"
@@ -34451,7 +34451,7 @@
             }
             "{1FB2D0AE-D3B9-43D4-B9DD-F88EC61E35DE}:_81550730D4E34106AE2802D75D3992D1"
             {
-            "SourcePath" = "8:..\\RGBJWMain\\bin\\Release\\net6.0-windows\\publish\\win-x64\\e_sqlite3.dll"
+            "SourcePath" = "8:..\\RGBJWMain\\bin\\Release\\net10.0-windows\\publish\\win-x64\\e_sqlite3.dll"
             "TargetName" = "8:e_sqlite3.dll"
             "Tag" = "8:"
             "Folder" = "8:_43FFEB8DE0054A8AB0561801704086FA"
@@ -34544,7 +34544,7 @@
                     "Attributes" = "3:512"
                     }
                 }
-            "SourcePath" = "8:..\\RGBJWMain\\bin\\Release\\net6.0-windows\\publish\\win-x64\\System.Linq.dll"
+            "SourcePath" = "8:..\\RGBJWMain\\bin\\Release\\net10.0-windows\\publish\\win-x64\\System.Linq.dll"
             "TargetName" = "8:"
             "Tag" = "8:"
             "Folder" = "8:_43FFEB8DE0054A8AB0561801704086FA"
@@ -34564,7 +34564,7 @@
             }
             "{1FB2D0AE-D3B9-43D4-B9DD-F88EC61E35DE}:_82BF5BA1B7304AC3BCFB698163D29662"
             {
-            "SourcePath" = "8:..\\RGBJWMain\\bin\\Release\\net6.0-windows\\publish\\win-x64\\api-ms-win-core-errorhandling-l1-1-0.dll"
+            "SourcePath" = "8:..\\RGBJWMain\\bin\\Release\\net10.0-windows\\publish\\win-x64\\api-ms-win-core-errorhandling-l1-1-0.dll"
             "TargetName" = "8:api-ms-win-core-errorhandling-l1-1-0.dll"
             "Tag" = "8:"
             "Folder" = "8:_43FFEB8DE0054A8AB0561801704086FA"
@@ -34595,7 +34595,7 @@
                     "Attributes" = "3:512"
                     }
                 }
-            "SourcePath" = "8:..\\RGBJWMain\\bin\\Release\\net6.0-windows\\publish\\win-x64\\ExtendedNumerics.BigDecimal.dll"
+            "SourcePath" = "8:..\\RGBJWMain\\bin\\Release\\net10.0-windows\\publish\\win-x64\\ExtendedNumerics.BigDecimal.dll"
             "TargetName" = "8:"
             "Tag" = "8:"
             "Folder" = "8:_43FFEB8DE0054A8AB0561801704086FA"
@@ -34657,7 +34657,7 @@
                     "Attributes" = "3:512"
                     }
                 }
-            "SourcePath" = "8:..\\RGBJWMain\\bin\\Release\\net6.0-windows\\publish\\win-x64\\System.Net.NameResolution.dll"
+            "SourcePath" = "8:..\\RGBJWMain\\bin\\Release\\net10.0-windows\\publish\\win-x64\\System.Net.NameResolution.dll"
             "TargetName" = "8:"
             "Tag" = "8:"
             "Folder" = "8:_43FFEB8DE0054A8AB0561801704086FA"
@@ -34781,7 +34781,7 @@
                     "Attributes" = "3:512"
                     }
                 }
-            "SourcePath" = "8:..\\RGBJWMain\\bin\\Release\\net6.0-windows\\publish\\win-x64\\System.Diagnostics.PerformanceCounter.dll"
+            "SourcePath" = "8:..\\RGBJWMain\\bin\\Release\\net10.0-windows\\publish\\win-x64\\System.Diagnostics.PerformanceCounter.dll"
             "TargetName" = "8:"
             "Tag" = "8:"
             "Folder" = "8:_43FFEB8DE0054A8AB0561801704086FA"
@@ -34801,7 +34801,7 @@
             }
             "{1FB2D0AE-D3B9-43D4-B9DD-F88EC61E35DE}:_8617F8CE405342D592B9310AC28CDC9E"
             {
-            "SourcePath" = "8:..\\RGBJWMain\\bin\\Release\\net6.0-windows\\publish\\win-x64\\api-ms-win-core-sysinfo-l1-1-0.dll"
+            "SourcePath" = "8:..\\RGBJWMain\\bin\\Release\\net10.0-windows\\publish\\win-x64\\api-ms-win-core-sysinfo-l1-1-0.dll"
             "TargetName" = "8:api-ms-win-core-sysinfo-l1-1-0.dll"
             "Tag" = "8:"
             "Folder" = "8:_43FFEB8DE0054A8AB0561801704086FA"
@@ -34832,7 +34832,7 @@
                     "Attributes" = "3:512"
                     }
                 }
-            "SourcePath" = "8:..\\RGBJWMain\\bin\\Release\\net6.0-windows\\publish\\win-x64\\Microsoft.CSharp.dll"
+            "SourcePath" = "8:..\\RGBJWMain\\bin\\Release\\net10.0-windows\\publish\\win-x64\\Microsoft.CSharp.dll"
             "TargetName" = "8:"
             "Tag" = "8:"
             "Folder" = "8:_43FFEB8DE0054A8AB0561801704086FA"
@@ -34894,7 +34894,7 @@
                     "Attributes" = "3:512"
                     }
                 }
-            "SourcePath" = "8:..\\RGBJWMain\\bin\\Release\\net6.0-windows\\publish\\win-x64\\System.Design.dll"
+            "SourcePath" = "8:..\\RGBJWMain\\bin\\Release\\net10.0-windows\\publish\\win-x64\\System.Design.dll"
             "TargetName" = "8:"
             "Tag" = "8:"
             "Folder" = "8:_43FFEB8DE0054A8AB0561801704086FA"
@@ -34945,7 +34945,7 @@
             }
             "{1FB2D0AE-D3B9-43D4-B9DD-F88EC61E35DE}:_881DE9537419469D94F9A4686DDD450F"
             {
-            "SourcePath" = "8:..\\RGBJWMain\\bin\\Release\\net6.0-windows\\publish\\win-x64\\wpfgfx_cor3.dll"
+            "SourcePath" = "8:..\\RGBJWMain\\bin\\Release\\net10.0-windows\\publish\\win-x64\\wpfgfx_cor3.dll"
             "TargetName" = "8:wpfgfx_cor3.dll"
             "Tag" = "8:"
             "Folder" = "8:_43FFEB8DE0054A8AB0561801704086FA"
@@ -34976,7 +34976,7 @@
                     "Attributes" = "3:512"
                     }
                 }
-            "SourcePath" = "8:..\\RGBJWMain\\bin\\Release\\net6.0-windows\\publish\\win-x64\\System.Threading.Tasks.Dataflow.dll"
+            "SourcePath" = "8:..\\RGBJWMain\\bin\\Release\\net10.0-windows\\publish\\win-x64\\System.Threading.Tasks.Dataflow.dll"
             "TargetName" = "8:"
             "Tag" = "8:"
             "Folder" = "8:_43FFEB8DE0054A8AB0561801704086FA"
@@ -35007,7 +35007,7 @@
                     "Attributes" = "3:512"
                     }
                 }
-            "SourcePath" = "8:..\\RGBJWMain\\bin\\Release\\net6.0-windows\\publish\\win-x64\\PresentationFramework.dll"
+            "SourcePath" = "8:..\\RGBJWMain\\bin\\Release\\net10.0-windows\\publish\\win-x64\\PresentationFramework.dll"
             "TargetName" = "8:"
             "Tag" = "8:"
             "Folder" = "8:_43FFEB8DE0054A8AB0561801704086FA"
@@ -35038,7 +35038,7 @@
                     "Attributes" = "3:512"
                     }
                 }
-            "SourcePath" = "8:..\\RGBJWMain\\bin\\Release\\net6.0-windows\\publish\\win-x64\\NetTopologySuite.IO.SpatiaLite.dll"
+            "SourcePath" = "8:..\\RGBJWMain\\bin\\Release\\net10.0-windows\\publish\\win-x64\\NetTopologySuite.IO.SpatiaLite.dll"
             "TargetName" = "8:"
             "Tag" = "8:"
             "Folder" = "8:_43FFEB8DE0054A8AB0561801704086FA"
@@ -35069,7 +35069,7 @@
                     "Attributes" = "3:512"
                     }
                 }
-            "SourcePath" = "8:..\\RGBJWMain\\bin\\Release\\net6.0-windows\\publish\\win-x64\\System.Threading.Thread.dll"
+            "SourcePath" = "8:..\\RGBJWMain\\bin\\Release\\net10.0-windows\\publish\\win-x64\\System.Threading.Thread.dll"
             "TargetName" = "8:"
             "Tag" = "8:"
             "Folder" = "8:_43FFEB8DE0054A8AB0561801704086FA"
@@ -35100,7 +35100,7 @@
                     "Attributes" = "3:512"
                     }
                 }
-            "SourcePath" = "8:..\\RGBJWMain\\bin\\Release\\net6.0-windows\\publish\\win-x64\\Microsoft.Extensions.Primitives.dll"
+            "SourcePath" = "8:..\\RGBJWMain\\bin\\Release\\net10.0-windows\\publish\\win-x64\\Microsoft.Extensions.Primitives.dll"
             "TargetName" = "8:"
             "Tag" = "8:"
             "Folder" = "8:_43FFEB8DE0054A8AB0561801704086FA"
@@ -35131,7 +35131,7 @@
                     "Attributes" = "3:512"
                     }
                 }
-            "SourcePath" = "8:..\\RGBJWMain\\bin\\Release\\net6.0-windows\\publish\\win-x64\\System.Runtime.Serialization.Formatters.dll"
+            "SourcePath" = "8:..\\RGBJWMain\\bin\\Release\\net10.0-windows\\publish\\win-x64\\System.Runtime.Serialization.Formatters.dll"
             "TargetName" = "8:"
             "Tag" = "8:"
             "Folder" = "8:_43FFEB8DE0054A8AB0561801704086FA"
@@ -35162,7 +35162,7 @@
                     "Attributes" = "3:512"
                     }
                 }
-            "SourcePath" = "8:..\\RGBJWMain\\bin\\Release\\net6.0-windows\\publish\\win-x64\\PresentationFramework.AeroLite.dll"
+            "SourcePath" = "8:..\\RGBJWMain\\bin\\Release\\net10.0-windows\\publish\\win-x64\\PresentationFramework.AeroLite.dll"
             "TargetName" = "8:"
             "Tag" = "8:"
             "Folder" = "8:_43FFEB8DE0054A8AB0561801704086FA"
@@ -35182,7 +35182,7 @@
             }
             "{1FB2D0AE-D3B9-43D4-B9DD-F88EC61E35DE}:_8AFC35433E6C4D1AA54F2EC6599F307B"
             {
-            "SourcePath" = "8:..\\RGBJWMain\\bin\\Release\\net6.0-windows\\publish\\win-x64\\liblzma-5.dll"
+            "SourcePath" = "8:..\\RGBJWMain\\bin\\Release\\net10.0-windows\\publish\\win-x64\\liblzma-5.dll"
             "TargetName" = "8:liblzma-5.dll"
             "Tag" = "8:"
             "Folder" = "8:_43FFEB8DE0054A8AB0561801704086FA"
@@ -35233,7 +35233,7 @@
             }
             "{1FB2D0AE-D3B9-43D4-B9DD-F88EC61E35DE}:_8C0AE0958E73419FA14B787226E8C5B9"
             {
-            "SourcePath" = "8:..\\RGBJWMain\\bin\\Release\\net6.0-windows\\publish\\win-x64\\RGBJWMain.runtimeconfig.json"
+            "SourcePath" = "8:..\\RGBJWMain\\bin\\Release\\net10.0-windows\\publish\\win-x64\\RGBJWMain.runtimeconfig.json"
             "TargetName" = "8:RGBJWMain.runtimeconfig.json"
             "Tag" = "8:"
             "Folder" = "8:_43FFEB8DE0054A8AB0561801704086FA"
@@ -35264,7 +35264,7 @@
                     "Attributes" = "3:512"
                     }
                 }
-            "SourcePath" = "8:..\\RGBJWMain\\bin\\Release\\net6.0-windows\\publish\\win-x64\\SQLitePCLRaw.core.dll"
+            "SourcePath" = "8:..\\RGBJWMain\\bin\\Release\\net10.0-windows\\publish\\win-x64\\SQLitePCLRaw.core.dll"
             "TargetName" = "8:"
             "Tag" = "8:"
             "Folder" = "8:_43FFEB8DE0054A8AB0561801704086FA"
@@ -35295,7 +35295,7 @@
                     "Attributes" = "3:512"
                     }
                 }
-            "SourcePath" = "8:..\\RGBJWMain\\bin\\Release\\net6.0-windows\\publish\\win-x64\\PresentationFramework-SystemCore.dll"
+            "SourcePath" = "8:..\\RGBJWMain\\bin\\Release\\net10.0-windows\\publish\\win-x64\\PresentationFramework-SystemCore.dll"
             "TargetName" = "8:"
             "Tag" = "8:"
             "Folder" = "8:_43FFEB8DE0054A8AB0561801704086FA"
@@ -35357,7 +35357,7 @@
                     "Attributes" = "3:512"
                     }
                 }
-            "SourcePath" = "8:..\\RGBJWMain\\bin\\Release\\net6.0-windows\\publish\\win-x64\\System.IO.IsolatedStorage.dll"
+            "SourcePath" = "8:..\\RGBJWMain\\bin\\Release\\net10.0-windows\\publish\\win-x64\\System.IO.IsolatedStorage.dll"
             "TargetName" = "8:"
             "Tag" = "8:"
             "Folder" = "8:_43FFEB8DE0054A8AB0561801704086FA"
@@ -35419,7 +35419,7 @@
                     "Attributes" = "3:512"
                     }
                 }
-            "SourcePath" = "8:..\\RGBJWMain\\bin\\Release\\net6.0-windows\\publish\\win-x64\\System.IO.Packaging.dll"
+            "SourcePath" = "8:..\\RGBJWMain\\bin\\Release\\net10.0-windows\\publish\\win-x64\\System.IO.Packaging.dll"
             "TargetName" = "8:"
             "Tag" = "8:"
             "Folder" = "8:_43FFEB8DE0054A8AB0561801704086FA"
@@ -35439,7 +35439,7 @@
             }
             "{1FB2D0AE-D3B9-43D4-B9DD-F88EC61E35DE}:_8E3D3947D68042BF94CACFDD138E72FD"
             {
-            "SourcePath" = "8:..\\RGBJWMain\\bin\\Release\\net6.0-windows\\publish\\win-x64\\clretwrc.dll"
+            "SourcePath" = "8:..\\RGBJWMain\\bin\\Release\\net10.0-windows\\publish\\win-x64\\clretwrc.dll"
             "TargetName" = "8:clretwrc.dll"
             "Tag" = "8:"
             "Folder" = "8:_43FFEB8DE0054A8AB0561801704086FA"
@@ -35470,7 +35470,7 @@
                     "Attributes" = "3:512"
                     }
                 }
-            "SourcePath" = "8:..\\RGBJWMain\\bin\\Release\\net6.0-windows\\publish\\win-x64\\Microsoft.Win32.Registry.dll"
+            "SourcePath" = "8:..\\RGBJWMain\\bin\\Release\\net10.0-windows\\publish\\win-x64\\Microsoft.Win32.Registry.dll"
             "TargetName" = "8:"
             "Tag" = "8:"
             "Folder" = "8:_43FFEB8DE0054A8AB0561801704086FA"
@@ -35490,7 +35490,7 @@
             }
             "{1FB2D0AE-D3B9-43D4-B9DD-F88EC61E35DE}:_8F7C6A5BB1604167A468376EF2F05548"
             {
-            "SourcePath" = "8:..\\RGBJWMain\\bin\\Release\\net6.0-windows\\publish\\win-x64\\Microsoft.DiaSymReader.Native.amd64.dll"
+            "SourcePath" = "8:..\\RGBJWMain\\bin\\Release\\net10.0-windows\\publish\\win-x64\\Microsoft.DiaSymReader.Native.amd64.dll"
             "TargetName" = "8:Microsoft.DiaSymReader.Native.amd64.dll"
             "Tag" = "8:"
             "Folder" = "8:_43FFEB8DE0054A8AB0561801704086FA"
@@ -35510,7 +35510,7 @@
             }
             "{1FB2D0AE-D3B9-43D4-B9DD-F88EC61E35DE}:_8F901803AA2843F9886FF9BDE9A253AC"
             {
-            "SourcePath" = "8:..\\RGBJWMain\\bin\\Release\\net6.0-windows\\publish\\win-x64\\createdump.exe"
+            "SourcePath" = "8:..\\RGBJWMain\\bin\\Release\\net10.0-windows\\publish\\win-x64\\createdump.exe"
             "TargetName" = "8:createdump.exe"
             "Tag" = "8:"
             "Folder" = "8:_43FFEB8DE0054A8AB0561801704086FA"
@@ -35634,7 +35634,7 @@
                     "Attributes" = "3:512"
                     }
                 }
-            "SourcePath" = "8:..\\RGBJWMain\\bin\\Release\\net6.0-windows\\publish\\win-x64\\UIAutomationClient.dll"
+            "SourcePath" = "8:..\\RGBJWMain\\bin\\Release\\net10.0-windows\\publish\\win-x64\\UIAutomationClient.dll"
             "TargetName" = "8:"
             "Tag" = "8:"
             "Folder" = "8:_43FFEB8DE0054A8AB0561801704086FA"
@@ -35665,7 +35665,7 @@
                     "Attributes" = "3:512"
                     }
                 }
-            "SourcePath" = "8:..\\RGBJWMain\\bin\\Release\\net6.0-windows\\publish\\win-x64\\PresentationFramework.Royale.dll"
+            "SourcePath" = "8:..\\RGBJWMain\\bin\\Release\\net10.0-windows\\publish\\win-x64\\PresentationFramework.Royale.dll"
             "TargetName" = "8:"
             "Tag" = "8:"
             "Folder" = "8:_43FFEB8DE0054A8AB0561801704086FA"
@@ -35727,7 +35727,7 @@
                     "Attributes" = "3:512"
                     }
                 }
-            "SourcePath" = "8:..\\RGBJWMain\\bin\\Release\\net6.0-windows\\publish\\win-x64\\System.Runtime.Serialization.Json.dll"
+            "SourcePath" = "8:..\\RGBJWMain\\bin\\Release\\net10.0-windows\\publish\\win-x64\\System.Runtime.Serialization.Json.dll"
             "TargetName" = "8:"
             "Tag" = "8:"
             "Folder" = "8:_43FFEB8DE0054A8AB0561801704086FA"
@@ -35809,7 +35809,7 @@
             }
             "{1FB2D0AE-D3B9-43D4-B9DD-F88EC61E35DE}:_9483D0B024364227A00A0A5B9E839BC5"
             {
-            "SourcePath" = "8:..\\RGBJWMain\\bin\\Release\\net6.0-windows\\publish\\win-x64\\JwData.pdb"
+            "SourcePath" = "8:..\\RGBJWMain\\bin\\Release\\net10.0-windows\\publish\\win-x64\\JwData.pdb"
             "TargetName" = "8:JwData.pdb"
             "Tag" = "8:"
             "Folder" = "8:_43FFEB8DE0054A8AB0561801704086FA"
@@ -35891,7 +35891,7 @@
             }
             "{1FB2D0AE-D3B9-43D4-B9DD-F88EC61E35DE}:_94ECF1DE536742F09BF4CD529F4DCB30"
             {
-            "SourcePath" = "8:..\\RGBJWMain\\bin\\Release\\net6.0-windows\\publish\\win-x64\\JwShapeCommon.pdb"
+            "SourcePath" = "8:..\\RGBJWMain\\bin\\Release\\net10.0-windows\\publish\\win-x64\\JwShapeCommon.pdb"
             "TargetName" = "8:JwShapeCommon.pdb"
             "Tag" = "8:"
             "Folder" = "8:_43FFEB8DE0054A8AB0561801704086FA"
@@ -35922,7 +35922,7 @@
                     "Attributes" = "3:512"
                     }
                 }
-            "SourcePath" = "8:..\\RGBJWMain\\bin\\Release\\net6.0-windows\\publish\\win-x64\\System.Linq.Parallel.dll"
+            "SourcePath" = "8:..\\RGBJWMain\\bin\\Release\\net10.0-windows\\publish\\win-x64\\System.Linq.Parallel.dll"
             "TargetName" = "8:"
             "Tag" = "8:"
             "Folder" = "8:_43FFEB8DE0054A8AB0561801704086FA"
@@ -35984,7 +35984,7 @@
                     "Attributes" = "3:512"
                     }
                 }
-            "SourcePath" = "8:..\\RGBJWMain\\bin\\Release\\net6.0-windows\\publish\\win-x64\\System.Reflection.dll"
+            "SourcePath" = "8:..\\RGBJWMain\\bin\\Release\\net10.0-windows\\publish\\win-x64\\System.Reflection.dll"
             "TargetName" = "8:"
             "Tag" = "8:"
             "Folder" = "8:_43FFEB8DE0054A8AB0561801704086FA"
@@ -36015,7 +36015,7 @@
                     "Attributes" = "3:512"
                     }
                 }
-            "SourcePath" = "8:..\\RGBJWMain\\bin\\Release\\net6.0-windows\\publish\\win-x64\\NPOI.OpenXmlFormats.dll"
+            "SourcePath" = "8:..\\RGBJWMain\\bin\\Release\\net10.0-windows\\publish\\win-x64\\NPOI.OpenXmlFormats.dll"
             "TargetName" = "8:"
             "Tag" = "8:"
             "Folder" = "8:_43FFEB8DE0054A8AB0561801704086FA"
@@ -36046,7 +36046,7 @@
                     "Attributes" = "3:512"
                     }
                 }
-            "SourcePath" = "8:..\\RGBJWMain\\bin\\Release\\net6.0-windows\\publish\\win-x64\\System.Xml.XmlDocument.dll"
+            "SourcePath" = "8:..\\RGBJWMain\\bin\\Release\\net10.0-windows\\publish\\win-x64\\System.Xml.XmlDocument.dll"
             "TargetName" = "8:"
             "Tag" = "8:"
             "Folder" = "8:_43FFEB8DE0054A8AB0561801704086FA"
@@ -36077,7 +36077,7 @@
                     "Attributes" = "3:512"
                     }
                 }
-            "SourcePath" = "8:..\\RGBJWMain\\bin\\Release\\net6.0-windows\\publish\\win-x64\\System.Diagnostics.DiagnosticSource.dll"
+            "SourcePath" = "8:..\\RGBJWMain\\bin\\Release\\net10.0-windows\\publish\\win-x64\\System.Diagnostics.DiagnosticSource.dll"
             "TargetName" = "8:"
             "Tag" = "8:"
             "Folder" = "8:_43FFEB8DE0054A8AB0561801704086FA"
@@ -36108,7 +36108,7 @@
                     "Attributes" = "3:512"
                     }
                 }
-            "SourcePath" = "8:..\\RGBJWMain\\bin\\Release\\net6.0-windows\\publish\\win-x64\\NPOI.OpenXml4Net.dll"
+            "SourcePath" = "8:..\\RGBJWMain\\bin\\Release\\net10.0-windows\\publish\\win-x64\\NPOI.OpenXml4Net.dll"
             "TargetName" = "8:"
             "Tag" = "8:"
             "Folder" = "8:_43FFEB8DE0054A8AB0561801704086FA"
@@ -36159,7 +36159,7 @@
             }
             "{1FB2D0AE-D3B9-43D4-B9DD-F88EC61E35DE}:_9890BA17C98142D59291B741092397FF"
             {
-            "SourcePath" = "8:..\\RGBJWMain\\bin\\Release\\net6.0-windows\\publish\\win-x64\\api-ms-win-core-heap-l1-1-0.dll"
+            "SourcePath" = "8:..\\RGBJWMain\\bin\\Release\\net10.0-windows\\publish\\win-x64\\api-ms-win-core-heap-l1-1-0.dll"
             "TargetName" = "8:api-ms-win-core-heap-l1-1-0.dll"
             "Tag" = "8:"
             "Folder" = "8:_43FFEB8DE0054A8AB0561801704086FA"
@@ -36190,7 +36190,7 @@
                     "Attributes" = "3:512"
                     }
                 }
-            "SourcePath" = "8:..\\RGBJWMain\\bin\\Release\\net6.0-windows\\publish\\win-x64\\System.dll"
+            "SourcePath" = "8:..\\RGBJWMain\\bin\\Release\\net10.0-windows\\publish\\win-x64\\System.dll"
             "TargetName" = "8:"
             "Tag" = "8:"
             "Folder" = "8:_43FFEB8DE0054A8AB0561801704086FA"
@@ -36210,7 +36210,7 @@
             }
             "{1FB2D0AE-D3B9-43D4-B9DD-F88EC61E35DE}:_992666B6B5D84199A5121B30C40D843F"
             {
-            "SourcePath" = "8:..\\RGBJWMain\\bin\\Release\\net6.0-windows\\publish\\win-x64\\api-ms-win-core-libraryloader-l1-1-0.dll"
+            "SourcePath" = "8:..\\RGBJWMain\\bin\\Release\\net10.0-windows\\publish\\win-x64\\api-ms-win-core-libraryloader-l1-1-0.dll"
             "TargetName" = "8:api-ms-win-core-libraryloader-l1-1-0.dll"
             "Tag" = "8:"
             "Folder" = "8:_43FFEB8DE0054A8AB0561801704086FA"
@@ -36241,7 +36241,7 @@
                     "Attributes" = "3:512"
                     }
                 }
-            "SourcePath" = "8:..\\RGBJWMain\\bin\\Release\\net6.0-windows\\publish\\win-x64\\System.Security.Cryptography.X509Certificates.dll"
+            "SourcePath" = "8:..\\RGBJWMain\\bin\\Release\\net10.0-windows\\publish\\win-x64\\System.Security.Cryptography.X509Certificates.dll"
             "TargetName" = "8:"
             "Tag" = "8:"
             "Folder" = "8:_43FFEB8DE0054A8AB0561801704086FA"
@@ -36272,7 +36272,7 @@
                     "Attributes" = "3:512"
                     }
                 }
-            "SourcePath" = "8:..\\RGBJWMain\\bin\\Release\\net6.0-windows\\publish\\win-x64\\System.Runtime.Numerics.dll"
+            "SourcePath" = "8:..\\RGBJWMain\\bin\\Release\\net10.0-windows\\publish\\win-x64\\System.Runtime.Numerics.dll"
             "TargetName" = "8:"
             "Tag" = "8:"
             "Folder" = "8:_43FFEB8DE0054A8AB0561801704086FA"
@@ -36303,7 +36303,7 @@
                     "Attributes" = "3:512"
                     }
                 }
-            "SourcePath" = "8:..\\RGBJWMain\\bin\\Release\\net6.0-windows\\publish\\win-x64\\Microsoft.Extensions.Options.dll"
+            "SourcePath" = "8:..\\RGBJWMain\\bin\\Release\\net10.0-windows\\publish\\win-x64\\Microsoft.Extensions.Options.dll"
             "TargetName" = "8:"
             "Tag" = "8:"
             "Folder" = "8:_43FFEB8DE0054A8AB0561801704086FA"
@@ -36365,7 +36365,7 @@
                     "Attributes" = "3:512"
                     }
                 }
-            "SourcePath" = "8:..\\RGBJWMain\\bin\\Release\\net6.0-windows\\publish\\win-x64\\PresentationFramework.Aero2.dll"
+            "SourcePath" = "8:..\\RGBJWMain\\bin\\Release\\net10.0-windows\\publish\\win-x64\\PresentationFramework.Aero2.dll"
             "TargetName" = "8:"
             "Tag" = "8:"
             "Folder" = "8:_43FFEB8DE0054A8AB0561801704086FA"
@@ -36427,7 +36427,7 @@
                     "Attributes" = "3:512"
                     }
                 }
-            "SourcePath" = "8:..\\RGBJWMain\\bin\\Release\\net6.0-windows\\publish\\win-x64\\System.Windows.dll"
+            "SourcePath" = "8:..\\RGBJWMain\\bin\\Release\\net10.0-windows\\publish\\win-x64\\System.Windows.dll"
             "TargetName" = "8:"
             "Tag" = "8:"
             "Folder" = "8:_43FFEB8DE0054A8AB0561801704086FA"
@@ -36489,7 +36489,7 @@
                     "Attributes" = "3:512"
                     }
                 }
-            "SourcePath" = "8:..\\RGBJWMain\\bin\\Release\\net6.0-windows\\publish\\win-x64\\System.Windows.Forms.Primitives.dll"
+            "SourcePath" = "8:..\\RGBJWMain\\bin\\Release\\net10.0-windows\\publish\\win-x64\\System.Windows.Forms.Primitives.dll"
             "TargetName" = "8:"
             "Tag" = "8:"
             "Folder" = "8:_43FFEB8DE0054A8AB0561801704086FA"
@@ -36602,7 +36602,7 @@
             }
             "{1FB2D0AE-D3B9-43D4-B9DD-F88EC61E35DE}:_9C9A40A3561A4FE5A905815AD425B54E"
             {
-            "SourcePath" = "8:..\\RGBJWMain\\bin\\Release\\net6.0-windows\\publish\\win-x64\\api-ms-win-core-fibers-l1-1-0.dll"
+            "SourcePath" = "8:..\\RGBJWMain\\bin\\Release\\net10.0-windows\\publish\\win-x64\\api-ms-win-core-fibers-l1-1-0.dll"
             "TargetName" = "8:api-ms-win-core-fibers-l1-1-0.dll"
             "Tag" = "8:"
             "Folder" = "8:_43FFEB8DE0054A8AB0561801704086FA"
@@ -36622,7 +36622,7 @@
             }
             "{1FB2D0AE-D3B9-43D4-B9DD-F88EC61E35DE}:_9CA44645DCC940159AA360A2A8B6C7EF"
             {
-            "SourcePath" = "8:..\\RGBJWMain\\bin\\Release\\net6.0-windows\\publish\\win-x64\\api-ms-win-crt-environment-l1-1-0.dll"
+            "SourcePath" = "8:..\\RGBJWMain\\bin\\Release\\net10.0-windows\\publish\\win-x64\\api-ms-win-crt-environment-l1-1-0.dll"
             "TargetName" = "8:api-ms-win-crt-environment-l1-1-0.dll"
             "Tag" = "8:"
             "Folder" = "8:_43FFEB8DE0054A8AB0561801704086FA"
@@ -36684,7 +36684,7 @@
                     "Attributes" = "3:512"
                     }
                 }
-            "SourcePath" = "8:..\\RGBJWMain\\bin\\Release\\net6.0-windows\\publish\\win-x64\\Microsoft.VisualBasic.dll"
+            "SourcePath" = "8:..\\RGBJWMain\\bin\\Release\\net10.0-windows\\publish\\win-x64\\Microsoft.VisualBasic.dll"
             "TargetName" = "8:"
             "Tag" = "8:"
             "Folder" = "8:_43FFEB8DE0054A8AB0561801704086FA"
@@ -36715,7 +36715,7 @@
                     "Attributes" = "3:512"
                     }
                 }
-            "SourcePath" = "8:..\\RGBJWMain\\bin\\Release\\net6.0-windows\\publish\\win-x64\\System.Runtime.Extensions.dll"
+            "SourcePath" = "8:..\\RGBJWMain\\bin\\Release\\net10.0-windows\\publish\\win-x64\\System.Runtime.Extensions.dll"
             "TargetName" = "8:"
             "Tag" = "8:"
             "Folder" = "8:_43FFEB8DE0054A8AB0561801704086FA"
@@ -36735,7 +36735,7 @@
             }
             "{1FB2D0AE-D3B9-43D4-B9DD-F88EC61E35DE}:_9FC1EA40BEAD4D1985CDE5C097AB2287"
             {
-            "SourcePath" = "8:..\\RGBJWMain\\bin\\Release\\net6.0-windows\\publish\\win-x64\\appsetting.json"
+            "SourcePath" = "8:..\\RGBJWMain\\bin\\Release\\net10.0-windows\\publish\\win-x64\\appsetting.json"
             "TargetName" = "8:appsetting.json"
             "Tag" = "8:"
             "Folder" = "8:_43FFEB8DE0054A8AB0561801704086FA"
@@ -36797,7 +36797,7 @@
                     "Attributes" = "3:512"
                     }
                 }
-            "SourcePath" = "8:..\\RGBJWMain\\bin\\Release\\net6.0-windows\\publish\\win-x64\\System.Security.Cryptography.Xml.dll"
+            "SourcePath" = "8:..\\RGBJWMain\\bin\\Release\\net10.0-windows\\publish\\win-x64\\System.Security.Cryptography.Xml.dll"
             "TargetName" = "8:"
             "Tag" = "8:"
             "Folder" = "8:_43FFEB8DE0054A8AB0561801704086FA"
@@ -36828,7 +36828,7 @@
                     "Attributes" = "3:512"
                     }
                 }
-            "SourcePath" = "8:..\\RGBJWMain\\bin\\Release\\net6.0-windows\\publish\\win-x64\\Microsoft.Data.SqlClient.dll"
+            "SourcePath" = "8:..\\RGBJWMain\\bin\\Release\\net10.0-windows\\publish\\win-x64\\Microsoft.Data.SqlClient.dll"
             "TargetName" = "8:"
             "Tag" = "8:"
             "Folder" = "8:_43FFEB8DE0054A8AB0561801704086FA"
@@ -36859,7 +36859,7 @@
                     "Attributes" = "3:512"
                     }
                 }
-            "SourcePath" = "8:..\\RGBJWMain\\bin\\Release\\net6.0-windows\\publish\\win-x64\\PresentationFramework.Luna.dll"
+            "SourcePath" = "8:..\\RGBJWMain\\bin\\Release\\net10.0-windows\\publish\\win-x64\\PresentationFramework.Luna.dll"
             "TargetName" = "8:"
             "Tag" = "8:"
             "Folder" = "8:_43FFEB8DE0054A8AB0561801704086FA"
@@ -36983,7 +36983,7 @@
                     "Attributes" = "3:512"
                     }
                 }
-            "SourcePath" = "8:..\\RGBJWMain\\bin\\Release\\net6.0-windows\\publish\\win-x64\\System.Text.Encoding.dll"
+            "SourcePath" = "8:..\\RGBJWMain\\bin\\Release\\net10.0-windows\\publish\\win-x64\\System.Text.Encoding.dll"
             "TargetName" = "8:"
             "Tag" = "8:"
             "Folder" = "8:_43FFEB8DE0054A8AB0561801704086FA"
@@ -37014,7 +37014,7 @@
                     "Attributes" = "3:512"
                     }
                 }
-            "SourcePath" = "8:..\\RGBJWMain\\bin\\Release\\net6.0-windows\\publish\\win-x64\\System.Net.Http.Json.dll"
+            "SourcePath" = "8:..\\RGBJWMain\\bin\\Release\\net10.0-windows\\publish\\win-x64\\System.Net.Http.Json.dll"
             "TargetName" = "8:"
             "Tag" = "8:"
             "Folder" = "8:_43FFEB8DE0054A8AB0561801704086FA"
@@ -37034,7 +37034,7 @@
             }
             "{1FB2D0AE-D3B9-43D4-B9DD-F88EC61E35DE}:_A2C58F501CD54280B8689D8E8F3AF367"
             {
-            "SourcePath" = "8:..\\RGBJWMain\\bin\\Release\\net6.0-windows\\publish\\win-x64\\hostfxr.dll"
+            "SourcePath" = "8:..\\RGBJWMain\\bin\\Release\\net10.0-windows\\publish\\win-x64\\hostfxr.dll"
             "TargetName" = "8:hostfxr.dll"
             "Tag" = "8:"
             "Folder" = "8:_43FFEB8DE0054A8AB0561801704086FA"
@@ -37096,7 +37096,7 @@
                     "Attributes" = "3:512"
                     }
                 }
-            "SourcePath" = "8:..\\RGBJWMain\\bin\\Release\\net6.0-windows\\publish\\win-x64\\System.Security.Principal.dll"
+            "SourcePath" = "8:..\\RGBJWMain\\bin\\Release\\net10.0-windows\\publish\\win-x64\\System.Security.Principal.dll"
             "TargetName" = "8:"
             "Tag" = "8:"
             "Folder" = "8:_43FFEB8DE0054A8AB0561801704086FA"
@@ -37116,7 +37116,7 @@
             }
             "{1FB2D0AE-D3B9-43D4-B9DD-F88EC61E35DE}:_A34E9E280FF1409CB919826FC912AB97"
             {
-            "SourcePath" = "8:..\\RGBJWMain\\bin\\Release\\net6.0-windows\\publish\\win-x64\\api-ms-win-core-string-l1-1-0.dll"
+            "SourcePath" = "8:..\\RGBJWMain\\bin\\Release\\net10.0-windows\\publish\\win-x64\\api-ms-win-core-string-l1-1-0.dll"
             "TargetName" = "8:api-ms-win-core-string-l1-1-0.dll"
             "Tag" = "8:"
             "Folder" = "8:_43FFEB8DE0054A8AB0561801704086FA"
@@ -37209,7 +37209,7 @@
                     "Attributes" = "3:512"
                     }
                 }
-            "SourcePath" = "8:..\\RGBJWMain\\bin\\Release\\net6.0-windows\\publish\\win-x64\\System.Linq.Queryable.dll"
+            "SourcePath" = "8:..\\RGBJWMain\\bin\\Release\\net10.0-windows\\publish\\win-x64\\System.Linq.Queryable.dll"
             "TargetName" = "8:"
             "Tag" = "8:"
             "Folder" = "8:_43FFEB8DE0054A8AB0561801704086FA"
@@ -37240,7 +37240,7 @@
                     "Attributes" = "3:512"
                     }
                 }
-            "SourcePath" = "8:..\\RGBJWMain\\bin\\Release\\net6.0-windows\\publish\\win-x64\\System.Net.Security.dll"
+            "SourcePath" = "8:..\\RGBJWMain\\bin\\Release\\net10.0-windows\\publish\\win-x64\\System.Net.Security.dll"
             "TargetName" = "8:"
             "Tag" = "8:"
             "Folder" = "8:_43FFEB8DE0054A8AB0561801704086FA"
@@ -37364,7 +37364,7 @@
                     "Attributes" = "3:512"
                     }
                 }
-            "SourcePath" = "8:..\\RGBJWMain\\bin\\Release\\net6.0-windows\\publish\\win-x64\\PresentationFramework-SystemXmlLinq.dll"
+            "SourcePath" = "8:..\\RGBJWMain\\bin\\Release\\net10.0-windows\\publish\\win-x64\\PresentationFramework-SystemXmlLinq.dll"
             "TargetName" = "8:"
             "Tag" = "8:"
             "Folder" = "8:_43FFEB8DE0054A8AB0561801704086FA"
@@ -37384,7 +37384,7 @@
             }
             "{1FB2D0AE-D3B9-43D4-B9DD-F88EC61E35DE}:_A4D177D074684B4F8A9935BA69EB130B"
             {
-            "SourcePath" = "8:..\\RGBJWMain\\bin\\Release\\net6.0-windows\\publish\\win-x64\\api-ms-win-crt-process-l1-1-0.dll"
+            "SourcePath" = "8:..\\RGBJWMain\\bin\\Release\\net10.0-windows\\publish\\win-x64\\api-ms-win-crt-process-l1-1-0.dll"
             "TargetName" = "8:api-ms-win-crt-process-l1-1-0.dll"
             "Tag" = "8:"
             "Folder" = "8:_43FFEB8DE0054A8AB0561801704086FA"
@@ -37404,7 +37404,7 @@
             }
             "{1FB2D0AE-D3B9-43D4-B9DD-F88EC61E35DE}:_A4DC0B5F296C4E4E94EC0FB87A9B626B"
             {
-            "SourcePath" = "8:..\\RGBJWMain\\bin\\Debug\\net6.0-windows\\template.jww"
+            "SourcePath" = "8:..\\RGBJWMain\\bin\\Debug\\net10.0-windows\\template.jww"
             "TargetName" = "8:template.jww"
             "Tag" = "8:"
             "Folder" = "8:_43FFEB8DE0054A8AB0561801704086FA"
@@ -37497,7 +37497,7 @@
                     "Attributes" = "3:512"
                     }
                 }
-            "SourcePath" = "8:..\\RGBJWMain\\bin\\Release\\net6.0-windows\\publish\\win-x64\\System.Linq.Expressions.dll"
+            "SourcePath" = "8:..\\RGBJWMain\\bin\\Release\\net10.0-windows\\publish\\win-x64\\System.Linq.Expressions.dll"
             "TargetName" = "8:"
             "Tag" = "8:"
             "Folder" = "8:_43FFEB8DE0054A8AB0561801704086FA"
@@ -37528,7 +37528,7 @@
                     "Attributes" = "3:512"
                     }
                 }
-            "SourcePath" = "8:..\\RGBJWMain\\bin\\Release\\net6.0-windows\\publish\\win-x64\\Microsoft.Extensions.Configuration.dll"
+            "SourcePath" = "8:..\\RGBJWMain\\bin\\Release\\net10.0-windows\\publish\\win-x64\\Microsoft.Extensions.Configuration.dll"
             "TargetName" = "8:"
             "Tag" = "8:"
             "Folder" = "8:_43FFEB8DE0054A8AB0561801704086FA"
@@ -37559,7 +37559,7 @@
                     "Attributes" = "3:512"
                     }
                 }
-            "SourcePath" = "8:..\\RGBJWMain\\bin\\Release\\net6.0-windows\\publish\\win-x64\\NetTopologySuite.dll"
+            "SourcePath" = "8:..\\RGBJWMain\\bin\\Release\\net10.0-windows\\publish\\win-x64\\NetTopologySuite.dll"
             "TargetName" = "8:"
             "Tag" = "8:"
             "Folder" = "8:_43FFEB8DE0054A8AB0561801704086FA"
@@ -37590,7 +37590,7 @@
                     "Attributes" = "3:512"
                     }
                 }
-            "SourcePath" = "8:..\\RGBJWMain\\bin\\Release\\net6.0-windows\\publish\\win-x64\\System.IO.Compression.dll"
+            "SourcePath" = "8:..\\RGBJWMain\\bin\\Release\\net10.0-windows\\publish\\win-x64\\System.IO.Compression.dll"
             "TargetName" = "8:"
             "Tag" = "8:"
             "Folder" = "8:_43FFEB8DE0054A8AB0561801704086FA"
@@ -37652,7 +37652,7 @@
                     "Attributes" = "3:512"
                     }
                 }
-            "SourcePath" = "8:..\\RGBJWMain\\bin\\Release\\net6.0-windows\\publish\\win-x64\\System.Runtime.Serialization.Primitives.dll"
+            "SourcePath" = "8:..\\RGBJWMain\\bin\\Release\\net10.0-windows\\publish\\win-x64\\System.Runtime.Serialization.Primitives.dll"
             "TargetName" = "8:"
             "Tag" = "8:"
             "Folder" = "8:_43FFEB8DE0054A8AB0561801704086FA"
@@ -37745,7 +37745,7 @@
                     "Attributes" = "3:512"
                     }
                 }
-            "SourcePath" = "8:..\\RGBJWMain\\bin\\Release\\net6.0-windows\\publish\\win-x64\\EntityFramework.dll"
+            "SourcePath" = "8:..\\RGBJWMain\\bin\\Release\\net10.0-windows\\publish\\win-x64\\EntityFramework.dll"
             "TargetName" = "8:"
             "Tag" = "8:"
             "Folder" = "8:_43FFEB8DE0054A8AB0561801704086FA"
@@ -37796,7 +37796,7 @@
             }
             "{1FB2D0AE-D3B9-43D4-B9DD-F88EC61E35DE}:_A963DE3D41C64648B7557D05236EECBF"
             {
-            "SourcePath" = "8:..\\RGBJWMain\\bin\\Debug\\net6.0-windows\\jwdata.db"
+            "SourcePath" = "8:..\\RGBJWMain\\bin\\Debug\\net10.0-windows\\jwdata.db"
             "TargetName" = "8:jwdata.db"
             "Tag" = "8:"
             "Folder" = "8:_43FFEB8DE0054A8AB0561801704086FA"
@@ -37858,7 +37858,7 @@
                     "Attributes" = "3:512"
                     }
                 }
-            "SourcePath" = "8:..\\RGBJWMain\\bin\\Release\\net6.0-windows\\publish\\win-x64\\System.Private.Xml.Linq.dll"
+            "SourcePath" = "8:..\\RGBJWMain\\bin\\Release\\net10.0-windows\\publish\\win-x64\\System.Private.Xml.Linq.dll"
             "TargetName" = "8:"
             "Tag" = "8:"
             "Folder" = "8:_43FFEB8DE0054A8AB0561801704086FA"
@@ -37940,7 +37940,7 @@
             }
             "{1FB2D0AE-D3B9-43D4-B9DD-F88EC61E35DE}:_AC39CA8BE6C440EEA66F73B9D16269A5"
             {
-            "SourcePath" = "8:..\\RGBJWMain\\bin\\Release\\net6.0-windows\\publish\\win-x64\\api-ms-win-crt-utility-l1-1-0.dll"
+            "SourcePath" = "8:..\\RGBJWMain\\bin\\Release\\net10.0-windows\\publish\\win-x64\\api-ms-win-crt-utility-l1-1-0.dll"
             "TargetName" = "8:api-ms-win-crt-utility-l1-1-0.dll"
             "Tag" = "8:"
             "Folder" = "8:_43FFEB8DE0054A8AB0561801704086FA"
@@ -37960,7 +37960,7 @@
             }
             "{1FB2D0AE-D3B9-43D4-B9DD-F88EC61E35DE}:_ACAF1F95E8A7467B9C8B5C0B71139148"
             {
-            "SourcePath" = "8:..\\RGBJWMain\\bin\\Release\\net6.0-windows\\publish\\win-x64\\api-ms-win-core-processthreads-l1-1-0.dll"
+            "SourcePath" = "8:..\\RGBJWMain\\bin\\Release\\net10.0-windows\\publish\\win-x64\\api-ms-win-core-processthreads-l1-1-0.dll"
             "TargetName" = "8:api-ms-win-core-processthreads-l1-1-0.dll"
             "Tag" = "8:"
             "Folder" = "8:_43FFEB8DE0054A8AB0561801704086FA"
@@ -37991,7 +37991,7 @@
                     "Attributes" = "3:512"
                     }
                 }
-            "SourcePath" = "8:..\\RGBJWMain\\bin\\Release\\net6.0-windows\\publish\\win-x64\\System.Windows.Forms.dll"
+            "SourcePath" = "8:..\\RGBJWMain\\bin\\Release\\net10.0-windows\\publish\\win-x64\\System.Windows.Forms.dll"
             "TargetName" = "8:"
             "Tag" = "8:"
             "Folder" = "8:_43FFEB8DE0054A8AB0561801704086FA"
@@ -38053,7 +38053,7 @@
                     "Attributes" = "3:512"
                     }
                 }
-            "SourcePath" = "8:..\\RGBJWMain\\bin\\Release\\net6.0-windows\\publish\\win-x64\\PresentationUI.dll"
+            "SourcePath" = "8:..\\RGBJWMain\\bin\\Release\\net10.0-windows\\publish\\win-x64\\PresentationUI.dll"
             "TargetName" = "8:"
             "Tag" = "8:"
             "Folder" = "8:_43FFEB8DE0054A8AB0561801704086FA"
@@ -38084,7 +38084,7 @@
                     "Attributes" = "3:512"
                     }
                 }
-            "SourcePath" = "8:..\\RGBJWMain\\bin\\Release\\net6.0-windows\\publish\\win-x64\\System.Net.Http.dll"
+            "SourcePath" = "8:..\\RGBJWMain\\bin\\Release\\net10.0-windows\\publish\\win-x64\\System.Net.Http.dll"
             "TargetName" = "8:"
             "Tag" = "8:"
             "Folder" = "8:_43FFEB8DE0054A8AB0561801704086FA"
@@ -38146,7 +38146,7 @@
                     "Attributes" = "3:512"
                     }
                 }
-            "SourcePath" = "8:..\\RGBJWMain\\bin\\Release\\net6.0-windows\\publish\\win-x64\\WindowsBase.dll"
+            "SourcePath" = "8:..\\RGBJWMain\\bin\\Release\\net10.0-windows\\publish\\win-x64\\WindowsBase.dll"
             "TargetName" = "8:"
             "Tag" = "8:"
             "Folder" = "8:_43FFEB8DE0054A8AB0561801704086FA"
@@ -38177,7 +38177,7 @@
                     "Attributes" = "3:512"
                     }
                 }
-            "SourcePath" = "8:..\\RGBJWMain\\bin\\Release\\net6.0-windows\\publish\\win-x64\\System.Drawing.dll"
+            "SourcePath" = "8:..\\RGBJWMain\\bin\\Release\\net10.0-windows\\publish\\win-x64\\System.Drawing.dll"
             "TargetName" = "8:"
             "Tag" = "8:"
             "Folder" = "8:_43FFEB8DE0054A8AB0561801704086FA"
@@ -38239,7 +38239,7 @@
                     "Attributes" = "3:512"
                     }
                 }
-            "SourcePath" = "8:..\\RGBJWMain\\bin\\Release\\net6.0-windows\\publish\\win-x64\\System.ValueTuple.dll"
+            "SourcePath" = "8:..\\RGBJWMain\\bin\\Release\\net10.0-windows\\publish\\win-x64\\System.ValueTuple.dll"
             "TargetName" = "8:"
             "Tag" = "8:"
             "Folder" = "8:_43FFEB8DE0054A8AB0561801704086FA"
@@ -38259,7 +38259,7 @@
             }
             "{1FB2D0AE-D3B9-43D4-B9DD-F88EC61E35DE}:_B0AEB60389704B71992E7846C4BDEF98"
             {
-            "SourcePath" = "8:..\\RGBJWMain\\bin\\Release\\net6.0-windows\\publish\\win-x64\\mscorrc.dll"
+            "SourcePath" = "8:..\\RGBJWMain\\bin\\Release\\net10.0-windows\\publish\\win-x64\\mscorrc.dll"
             "TargetName" = "8:mscorrc.dll"
             "Tag" = "8:"
             "Folder" = "8:_43FFEB8DE0054A8AB0561801704086FA"
@@ -38290,7 +38290,7 @@
                     "Attributes" = "3:512"
                     }
                 }
-            "SourcePath" = "8:..\\RGBJWMain\\bin\\Release\\net6.0-windows\\publish\\win-x64\\System.Printing.dll"
+            "SourcePath" = "8:..\\RGBJWMain\\bin\\Release\\net10.0-windows\\publish\\win-x64\\System.Printing.dll"
             "TargetName" = "8:"
             "Tag" = "8:"
             "Folder" = "8:_43FFEB8DE0054A8AB0561801704086FA"
@@ -38352,7 +38352,7 @@
                     "Attributes" = "3:512"
                     }
                 }
-            "SourcePath" = "8:..\\RGBJWMain\\bin\\Release\\net6.0-windows\\publish\\win-x64\\Microsoft.Extensions.Logging.dll"
+            "SourcePath" = "8:..\\RGBJWMain\\bin\\Release\\net10.0-windows\\publish\\win-x64\\Microsoft.Extensions.Logging.dll"
             "TargetName" = "8:"
             "Tag" = "8:"
             "Folder" = "8:_43FFEB8DE0054A8AB0561801704086FA"
@@ -38383,7 +38383,7 @@
                     "Attributes" = "3:512"
                     }
                 }
-            "SourcePath" = "8:..\\RGBJWMain\\bin\\Release\\net6.0-windows\\publish\\win-x64\\Microsoft.EntityFrameworkCore.SqlServer.dll"
+            "SourcePath" = "8:..\\RGBJWMain\\bin\\Release\\net10.0-windows\\publish\\win-x64\\Microsoft.EntityFrameworkCore.SqlServer.dll"
             "TargetName" = "8:"
             "Tag" = "8:"
             "Folder" = "8:_43FFEB8DE0054A8AB0561801704086FA"
@@ -38414,7 +38414,7 @@
                     "Attributes" = "3:512"
                     }
                 }
-            "SourcePath" = "8:..\\RGBJWMain\\bin\\Release\\net6.0-windows\\publish\\win-x64\\System.Numerics.dll"
+            "SourcePath" = "8:..\\RGBJWMain\\bin\\Release\\net10.0-windows\\publish\\win-x64\\System.Numerics.dll"
             "TargetName" = "8:"
             "Tag" = "8:"
             "Folder" = "8:_43FFEB8DE0054A8AB0561801704086FA"
@@ -38445,7 +38445,7 @@
                     "Attributes" = "3:512"
                     }
                 }
-            "SourcePath" = "8:..\\RGBJWMain\\bin\\Release\\net6.0-windows\\publish\\win-x64\\System.Drawing.Design.dll"
+            "SourcePath" = "8:..\\RGBJWMain\\bin\\Release\\net10.0-windows\\publish\\win-x64\\System.Drawing.Design.dll"
             "TargetName" = "8:"
             "Tag" = "8:"
             "Folder" = "8:_43FFEB8DE0054A8AB0561801704086FA"
@@ -38476,7 +38476,7 @@
                     "Attributes" = "3:512"
                     }
                 }
-            "SourcePath" = "8:..\\RGBJWMain\\bin\\Release\\net6.0-windows\\publish\\win-x64\\System.Configuration.ConfigurationManager.dll"
+            "SourcePath" = "8:..\\RGBJWMain\\bin\\Release\\net10.0-windows\\publish\\win-x64\\System.Configuration.ConfigurationManager.dll"
             "TargetName" = "8:"
             "Tag" = "8:"
             "Folder" = "8:_43FFEB8DE0054A8AB0561801704086FA"
@@ -38600,7 +38600,7 @@
                     "Attributes" = "3:512"
                     }
                 }
-            "SourcePath" = "8:..\\RGBJWMain\\bin\\Release\\net6.0-windows\\publish\\win-x64\\System.Runtime.Serialization.Xml.dll"
+            "SourcePath" = "8:..\\RGBJWMain\\bin\\Release\\net10.0-windows\\publish\\win-x64\\System.Runtime.Serialization.Xml.dll"
             "TargetName" = "8:"
             "Tag" = "8:"
             "Folder" = "8:_43FFEB8DE0054A8AB0561801704086FA"
@@ -38620,7 +38620,7 @@
             }
             "{1FB2D0AE-D3B9-43D4-B9DD-F88EC61E35DE}:_B3FE718828C84E47A6D64E4CD905C1A1"
             {
-            "SourcePath" = "8:..\\RGBJWMain\\bin\\Release\\net6.0-windows\\publish\\win-x64\\api-ms-win-core-console-l1-2-0.dll"
+            "SourcePath" = "8:..\\RGBJWMain\\bin\\Release\\net10.0-windows\\publish\\win-x64\\api-ms-win-core-console-l1-2-0.dll"
             "TargetName" = "8:api-ms-win-core-console-l1-2-0.dll"
             "Tag" = "8:"
             "Folder" = "8:_43FFEB8DE0054A8AB0561801704086FA"
@@ -38713,7 +38713,7 @@
                     "Attributes" = "3:512"
                     }
                 }
-            "SourcePath" = "8:..\\RGBJWMain\\bin\\Release\\net6.0-windows\\publish\\win-x64\\System.Collections.dll"
+            "SourcePath" = "8:..\\RGBJWMain\\bin\\Release\\net10.0-windows\\publish\\win-x64\\System.Collections.dll"
             "TargetName" = "8:"
             "Tag" = "8:"
             "Folder" = "8:_43FFEB8DE0054A8AB0561801704086FA"
@@ -38764,7 +38764,7 @@
             }
             "{1FB2D0AE-D3B9-43D4-B9DD-F88EC61E35DE}:_B61CA4741BAF4233A20968D843B3E104"
             {
-            "SourcePath" = "8:..\\RGBJWMain\\bin\\Release\\net6.0-windows\\publish\\win-x64\\RGBJWMain.pdb"
+            "SourcePath" = "8:..\\RGBJWMain\\bin\\Release\\net10.0-windows\\publish\\win-x64\\RGBJWMain.pdb"
             "TargetName" = "8:RGBJWMain.pdb"
             "Tag" = "8:"
             "Folder" = "8:_43FFEB8DE0054A8AB0561801704086FA"
@@ -38857,7 +38857,7 @@
                     "Attributes" = "3:512"
                     }
                 }
-            "SourcePath" = "8:..\\RGBJWMain\\bin\\Release\\net6.0-windows\\publish\\win-x64\\UIAutomationProvider.dll"
+            "SourcePath" = "8:..\\RGBJWMain\\bin\\Release\\net10.0-windows\\publish\\win-x64\\UIAutomationProvider.dll"
             "TargetName" = "8:"
             "Tag" = "8:"
             "Folder" = "8:_43FFEB8DE0054A8AB0561801704086FA"
@@ -38877,7 +38877,7 @@
             }
             "{1FB2D0AE-D3B9-43D4-B9DD-F88EC61E35DE}:_B7F8FE30608844899D8745F3906C09AD"
             {
-            "SourcePath" = "8:..\\RGBJWMain\\bin\\Release\\net6.0-windows\\publish\\win-x64\\api-ms-win-core-datetime-l1-1-0.dll"
+            "SourcePath" = "8:..\\RGBJWMain\\bin\\Release\\net10.0-windows\\publish\\win-x64\\api-ms-win-core-datetime-l1-1-0.dll"
             "TargetName" = "8:api-ms-win-core-datetime-l1-1-0.dll"
             "Tag" = "8:"
             "Folder" = "8:_43FFEB8DE0054A8AB0561801704086FA"
@@ -38908,7 +38908,7 @@
                     "Attributes" = "3:512"
                     }
                 }
-            "SourcePath" = "8:..\\RGBJWMain\\bin\\Release\\net6.0-windows\\publish\\win-x64\\NPOI.OOXML.dll"
+            "SourcePath" = "8:..\\RGBJWMain\\bin\\Release\\net10.0-windows\\publish\\win-x64\\NPOI.OOXML.dll"
             "TargetName" = "8:"
             "Tag" = "8:"
             "Folder" = "8:_43FFEB8DE0054A8AB0561801704086FA"
@@ -38928,7 +38928,7 @@
             }
             "{1FB2D0AE-D3B9-43D4-B9DD-F88EC61E35DE}:_B912EDEEEC7748FA8DF6951DFCE6FA07"
             {
-            "SourcePath" = "8:..\\RGBJWMain\\bin\\Release\\net6.0-windows\\publish\\win-x64\\libgcc_s_seh-1.dll"
+            "SourcePath" = "8:..\\RGBJWMain\\bin\\Release\\net10.0-windows\\publish\\win-x64\\libgcc_s_seh-1.dll"
             "TargetName" = "8:libgcc_s_seh-1.dll"
             "Tag" = "8:"
             "Folder" = "8:_43FFEB8DE0054A8AB0561801704086FA"
@@ -38979,7 +38979,7 @@
             }
             "{1FB2D0AE-D3B9-43D4-B9DD-F88EC61E35DE}:_B970F2D70F7D454DBE296505CD680C5E"
             {
-            "SourcePath" = "8:..\\RGBJWMain\\bin\\Release\\net6.0-windows\\publish\\win-x64\\api-ms-win-core-synch-l1-2-0.dll"
+            "SourcePath" = "8:..\\RGBJWMain\\bin\\Release\\net10.0-windows\\publish\\win-x64\\api-ms-win-core-synch-l1-2-0.dll"
             "TargetName" = "8:api-ms-win-core-synch-l1-2-0.dll"
             "Tag" = "8:"
             "Folder" = "8:_43FFEB8DE0054A8AB0561801704086FA"
@@ -39072,7 +39072,7 @@
                     "Attributes" = "3:512"
                     }
                 }
-            "SourcePath" = "8:..\\RGBJWMain\\bin\\Release\\net6.0-windows\\publish\\win-x64\\System.IO.dll"
+            "SourcePath" = "8:..\\RGBJWMain\\bin\\Release\\net10.0-windows\\publish\\win-x64\\System.IO.dll"
             "TargetName" = "8:"
             "Tag" = "8:"
             "Folder" = "8:_43FFEB8DE0054A8AB0561801704086FA"
@@ -39103,7 +39103,7 @@
                     "Attributes" = "3:512"
                     }
                 }
-            "SourcePath" = "8:..\\RGBJWMain\\bin\\Release\\net6.0-windows\\publish\\win-x64\\System.Xml.XPath.dll"
+            "SourcePath" = "8:..\\RGBJWMain\\bin\\Release\\net10.0-windows\\publish\\win-x64\\System.Xml.XPath.dll"
             "TargetName" = "8:"
             "Tag" = "8:"
             "Folder" = "8:_43FFEB8DE0054A8AB0561801704086FA"
@@ -39134,7 +39134,7 @@
                     "Attributes" = "3:512"
                     }
                 }
-            "SourcePath" = "8:..\\RGBJWMain\\bin\\Release\\net6.0-windows\\publish\\win-x64\\BouncyCastle.Cryptography.dll"
+            "SourcePath" = "8:..\\RGBJWMain\\bin\\Release\\net10.0-windows\\publish\\win-x64\\BouncyCastle.Cryptography.dll"
             "TargetName" = "8:"
             "Tag" = "8:"
             "Folder" = "8:_43FFEB8DE0054A8AB0561801704086FA"
@@ -39154,7 +39154,7 @@
             }
             "{1FB2D0AE-D3B9-43D4-B9DD-F88EC61E35DE}:_BB6CBF9044EE4BB6911A366599627174"
             {
-            "SourcePath" = "8:..\\RGBJWMain\\bin\\Release\\net6.0-windows\\publish\\win-x64\\api-ms-win-core-localization-l1-2-0.dll"
+            "SourcePath" = "8:..\\RGBJWMain\\bin\\Release\\net10.0-windows\\publish\\win-x64\\api-ms-win-core-localization-l1-2-0.dll"
             "TargetName" = "8:api-ms-win-core-localization-l1-2-0.dll"
             "Tag" = "8:"
             "Folder" = "8:_43FFEB8DE0054A8AB0561801704086FA"
@@ -39185,7 +39185,7 @@
                     "Attributes" = "3:512"
                     }
                 }
-            "SourcePath" = "8:..\\RGBJWMain\\bin\\Release\\net6.0-windows\\publish\\win-x64\\PresentationFramework.Classic.dll"
+            "SourcePath" = "8:..\\RGBJWMain\\bin\\Release\\net10.0-windows\\publish\\win-x64\\PresentationFramework.Classic.dll"
             "TargetName" = "8:"
             "Tag" = "8:"
             "Folder" = "8:_43FFEB8DE0054A8AB0561801704086FA"
@@ -39216,7 +39216,7 @@
                     "Attributes" = "3:512"
                     }
                 }
-            "SourcePath" = "8:..\\RGBJWMain\\bin\\Release\\net6.0-windows\\publish\\win-x64\\System.Security.Cryptography.Csp.dll"
+            "SourcePath" = "8:..\\RGBJWMain\\bin\\Release\\net10.0-windows\\publish\\win-x64\\System.Security.Cryptography.Csp.dll"
             "TargetName" = "8:"
             "Tag" = "8:"
             "Folder" = "8:_43FFEB8DE0054A8AB0561801704086FA"
@@ -39236,7 +39236,7 @@
             }
             "{1FB2D0AE-D3B9-43D4-B9DD-F88EC61E35DE}:_BC7AF76E2EDF4087ABAD69DB860AF967"
             {
-            "SourcePath" = "8:..\\RGBJWMain\\bin\\Release\\net6.0-windows\\publish\\win-x64\\api-ms-win-crt-locale-l1-1-0.dll"
+            "SourcePath" = "8:..\\RGBJWMain\\bin\\Release\\net10.0-windows\\publish\\win-x64\\api-ms-win-crt-locale-l1-1-0.dll"
             "TargetName" = "8:api-ms-win-crt-locale-l1-1-0.dll"
             "Tag" = "8:"
             "Folder" = "8:_43FFEB8DE0054A8AB0561801704086FA"
@@ -39318,7 +39318,7 @@
             }
             "{1FB2D0AE-D3B9-43D4-B9DD-F88EC61E35DE}:_BE2F71E79C384E3ABD53680B95AC81BF"
             {
-            "SourcePath" = "8:..\\RGBJWMain\\bin\\Release\\net6.0-windows\\publish\\win-x64\\RGBJWMain.dll.config"
+            "SourcePath" = "8:..\\RGBJWMain\\bin\\Release\\net10.0-windows\\publish\\win-x64\\RGBJWMain.dll.config"
             "TargetName" = "8:RGBJWMain.dll.config"
             "Tag" = "8:"
             "Folder" = "8:_43FFEB8DE0054A8AB0561801704086FA"
@@ -39349,7 +39349,7 @@
                     "Attributes" = "3:512"
                     }
                 }
-            "SourcePath" = "8:..\\RGBJWMain\\bin\\Release\\net6.0-windows\\publish\\win-x64\\System.Net.dll"
+            "SourcePath" = "8:..\\RGBJWMain\\bin\\Release\\net10.0-windows\\publish\\win-x64\\System.Net.dll"
             "TargetName" = "8:"
             "Tag" = "8:"
             "Folder" = "8:_43FFEB8DE0054A8AB0561801704086FA"
@@ -39431,7 +39431,7 @@
             }
             "{1FB2D0AE-D3B9-43D4-B9DD-F88EC61E35DE}:_BF1EF60778184B91AC0F90ED80EB2988"
             {
-            "SourcePath" = "8:..\\RGBJWMain\\bin\\Release\\net6.0-windows\\publish\\win-x64\\api-ms-win-crt-string-l1-1-0.dll"
+            "SourcePath" = "8:..\\RGBJWMain\\bin\\Release\\net10.0-windows\\publish\\win-x64\\api-ms-win-crt-string-l1-1-0.dll"
             "TargetName" = "8:api-ms-win-crt-string-l1-1-0.dll"
             "Tag" = "8:"
             "Folder" = "8:_43FFEB8DE0054A8AB0561801704086FA"
@@ -39451,7 +39451,7 @@
             }
             "{1FB2D0AE-D3B9-43D4-B9DD-F88EC61E35DE}:_BFEDFD1E348644889708DB2F8623352A"
             {
-            "SourcePath" = "8:..\\RGBJWMain\\bin\\Debug\\net6.0-windows\\lianjietemplate.xls"
+            "SourcePath" = "8:..\\RGBJWMain\\bin\\Debug\\net10.0-windows\\lianjietemplate.xls"
             "TargetName" = "8:lianjietemplate.xls"
             "Tag" = "8:"
             "Folder" = "8:_43FFEB8DE0054A8AB0561801704086FA"
@@ -39513,7 +39513,7 @@
                     "Attributes" = "3:512"
                     }
                 }
-            "SourcePath" = "8:..\\RGBJWMain\\bin\\Release\\net6.0-windows\\publish\\win-x64\\Accessibility.dll"
+            "SourcePath" = "8:..\\RGBJWMain\\bin\\Release\\net10.0-windows\\publish\\win-x64\\Accessibility.dll"
             "TargetName" = "8:"
             "Tag" = "8:"
             "Folder" = "8:_43FFEB8DE0054A8AB0561801704086FA"
@@ -39544,7 +39544,7 @@
                     "Attributes" = "3:512"
                     }
                 }
-            "SourcePath" = "8:..\\RGBJWMain\\bin\\Release\\net6.0-windows\\publish\\win-x64\\Microsoft.EntityFrameworkCore.Sqlite.NetTopologySuite.dll"
+            "SourcePath" = "8:..\\RGBJWMain\\bin\\Release\\net10.0-windows\\publish\\win-x64\\Microsoft.EntityFrameworkCore.Sqlite.NetTopologySuite.dll"
             "TargetName" = "8:"
             "Tag" = "8:"
             "Folder" = "8:_43FFEB8DE0054A8AB0561801704086FA"
@@ -39606,7 +39606,7 @@
                     "Attributes" = "3:512"
                     }
                 }
-            "SourcePath" = "8:..\\RGBJWMain\\bin\\Release\\net6.0-windows\\publish\\win-x64\\System.Net.ServicePoint.dll"
+            "SourcePath" = "8:..\\RGBJWMain\\bin\\Release\\net10.0-windows\\publish\\win-x64\\System.Net.ServicePoint.dll"
             "TargetName" = "8:"
             "Tag" = "8:"
             "Folder" = "8:_43FFEB8DE0054A8AB0561801704086FA"
@@ -39668,7 +39668,7 @@
                     "Attributes" = "3:512"
                     }
                 }
-            "SourcePath" = "8:..\\RGBJWMain\\bin\\Release\\net6.0-windows\\publish\\win-x64\\Flurl.dll"
+            "SourcePath" = "8:..\\RGBJWMain\\bin\\Release\\net10.0-windows\\publish\\win-x64\\Flurl.dll"
             "TargetName" = "8:"
             "Tag" = "8:"
             "Folder" = "8:_43FFEB8DE0054A8AB0561801704086FA"
@@ -39699,7 +39699,7 @@
                     "Attributes" = "3:512"
                     }
                 }
-            "SourcePath" = "8:..\\RGBJWMain\\bin\\Release\\net6.0-windows\\publish\\win-x64\\System.Runtime.InteropServices.dll"
+            "SourcePath" = "8:..\\RGBJWMain\\bin\\Release\\net10.0-windows\\publish\\win-x64\\System.Runtime.InteropServices.dll"
             "TargetName" = "8:"
             "Tag" = "8:"
             "Folder" = "8:_43FFEB8DE0054A8AB0561801704086FA"
@@ -39730,7 +39730,7 @@
                     "Attributes" = "3:512"
                     }
                 }
-            "SourcePath" = "8:..\\RGBJWMain\\bin\\Release\\net6.0-windows\\publish\\win-x64\\Microsoft.Win32.SystemEvents.dll"
+            "SourcePath" = "8:..\\RGBJWMain\\bin\\Release\\net10.0-windows\\publish\\win-x64\\Microsoft.Win32.SystemEvents.dll"
             "TargetName" = "8:"
             "Tag" = "8:"
             "Folder" = "8:_43FFEB8DE0054A8AB0561801704086FA"
@@ -39761,7 +39761,7 @@
                     "Attributes" = "3:512"
                     }
                 }
-            "SourcePath" = "8:..\\RGBJWMain\\bin\\Release\\net6.0-windows\\publish\\win-x64\\System.Diagnostics.Contracts.dll"
+            "SourcePath" = "8:..\\RGBJWMain\\bin\\Release\\net10.0-windows\\publish\\win-x64\\System.Diagnostics.Contracts.dll"
             "TargetName" = "8:"
             "Tag" = "8:"
             "Folder" = "8:_43FFEB8DE0054A8AB0561801704086FA"
@@ -39854,7 +39854,7 @@
                     "Attributes" = "3:512"
                     }
                 }
-            "SourcePath" = "8:..\\RGBJWMain\\bin\\Release\\net6.0-windows\\publish\\win-x64\\System.Xml.XPath.XDocument.dll"
+            "SourcePath" = "8:..\\RGBJWMain\\bin\\Release\\net10.0-windows\\publish\\win-x64\\System.Xml.XPath.XDocument.dll"
             "TargetName" = "8:"
             "Tag" = "8:"
             "Folder" = "8:_43FFEB8DE0054A8AB0561801704086FA"
@@ -39885,7 +39885,7 @@
                     "Attributes" = "3:512"
                     }
                 }
-            "SourcePath" = "8:..\\RGBJWMain\\bin\\Release\\net6.0-windows\\publish\\win-x64\\System.Transactions.Local.dll"
+            "SourcePath" = "8:..\\RGBJWMain\\bin\\Release\\net10.0-windows\\publish\\win-x64\\System.Transactions.Local.dll"
             "TargetName" = "8:"
             "Tag" = "8:"
             "Folder" = "8:_43FFEB8DE0054A8AB0561801704086FA"
@@ -39905,7 +39905,7 @@
             }
             "{1FB2D0AE-D3B9-43D4-B9DD-F88EC61E35DE}:_C663610DB369499A926E3C3311E423DF"
             {
-            "SourcePath" = "8:..\\RGBJWMain\\bin\\Release\\net6.0-windows\\publish\\win-x64\\api-ms-win-crt-multibyte-l1-1-0.dll"
+            "SourcePath" = "8:..\\RGBJWMain\\bin\\Release\\net10.0-windows\\publish\\win-x64\\api-ms-win-crt-multibyte-l1-1-0.dll"
             "TargetName" = "8:api-ms-win-crt-multibyte-l1-1-0.dll"
             "Tag" = "8:"
             "Folder" = "8:_43FFEB8DE0054A8AB0561801704086FA"
@@ -39936,7 +39936,7 @@
                     "Attributes" = "3:512"
                     }
                 }
-            "SourcePath" = "8:..\\RGBJWMain\\bin\\Release\\net6.0-windows\\publish\\win-x64\\System.Net.Primitives.dll"
+            "SourcePath" = "8:..\\RGBJWMain\\bin\\Release\\net10.0-windows\\publish\\win-x64\\System.Net.Primitives.dll"
             "TargetName" = "8:"
             "Tag" = "8:"
             "Folder" = "8:_43FFEB8DE0054A8AB0561801704086FA"
@@ -40018,7 +40018,7 @@
                     "Attributes" = "3:512"
                     }
                 }
-            "SourcePath" = "8:..\\RGBJWMain\\bin\\Release\\net6.0-windows\\publish\\win-x64\\System.Threading.Channels.dll"
+            "SourcePath" = "8:..\\RGBJWMain\\bin\\Release\\net10.0-windows\\publish\\win-x64\\System.Threading.Channels.dll"
             "TargetName" = "8:"
             "Tag" = "8:"
             "Folder" = "8:_43FFEB8DE0054A8AB0561801704086FA"
@@ -40049,7 +40049,7 @@
                     "Attributes" = "3:512"
                     }
                 }
-            "SourcePath" = "8:..\\RGBJWMain\\bin\\Release\\net6.0-windows\\publish\\win-x64\\Microsoft.Extensions.FileSystemGlobbing.dll"
+            "SourcePath" = "8:..\\RGBJWMain\\bin\\Release\\net10.0-windows\\publish\\win-x64\\Microsoft.Extensions.FileSystemGlobbing.dll"
             "TargetName" = "8:"
             "Tag" = "8:"
             "Folder" = "8:_43FFEB8DE0054A8AB0561801704086FA"
@@ -40069,7 +40069,7 @@
             }
             "{1FB2D0AE-D3B9-43D4-B9DD-F88EC61E35DE}:_C8753F793A3148E2AA479A0B8293F4D0"
             {
-            "SourcePath" = "8:..\\RGBJWMain\\bin\\Release\\net6.0-windows\\publish\\win-x64\\api-ms-win-crt-time-l1-1-0.dll"
+            "SourcePath" = "8:..\\RGBJWMain\\bin\\Release\\net10.0-windows\\publish\\win-x64\\api-ms-win-crt-time-l1-1-0.dll"
             "TargetName" = "8:api-ms-win-crt-time-l1-1-0.dll"
             "Tag" = "8:"
             "Folder" = "8:_43FFEB8DE0054A8AB0561801704086FA"
@@ -40286,7 +40286,7 @@
                     "Attributes" = "3:512"
                     }
                 }
-            "SourcePath" = "8:..\\RGBJWMain\\bin\\Release\\net6.0-windows\\publish\\win-x64\\AutoMapper.dll"
+            "SourcePath" = "8:..\\RGBJWMain\\bin\\Release\\net10.0-windows\\publish\\win-x64\\AutoMapper.dll"
             "TargetName" = "8:"
             "Tag" = "8:"
             "Folder" = "8:_43FFEB8DE0054A8AB0561801704086FA"
@@ -40306,7 +40306,7 @@
             }
             "{1FB2D0AE-D3B9-43D4-B9DD-F88EC61E35DE}:_CD7FEDB9E8CF49A884DEA3D8178BE5B7"
             {
-            "SourcePath" = "8:..\\RGBJWMain\\bin\\Release\\net6.0-windows\\publish\\win-x64\\libfreexl-1.dll"
+            "SourcePath" = "8:..\\RGBJWMain\\bin\\Release\\net10.0-windows\\publish\\win-x64\\libfreexl-1.dll"
             "TargetName" = "8:libfreexl-1.dll"
             "Tag" = "8:"
             "Folder" = "8:_43FFEB8DE0054A8AB0561801704086FA"
@@ -40357,7 +40357,7 @@
             }
             "{1FB2D0AE-D3B9-43D4-B9DD-F88EC61E35DE}:_CE563C5F55F1494EBFAA84043E2BF864"
             {
-            "SourcePath" = "8:..\\RGBJWMain\\bin\\Release\\net6.0-windows\\publish\\win-x64\\zlib1.dll"
+            "SourcePath" = "8:..\\RGBJWMain\\bin\\Release\\net10.0-windows\\publish\\win-x64\\zlib1.dll"
             "TargetName" = "8:zlib1.dll"
             "Tag" = "8:"
             "Folder" = "8:_43FFEB8DE0054A8AB0561801704086FA"
@@ -40419,7 +40419,7 @@
                     "Attributes" = "3:512"
                     }
                 }
-            "SourcePath" = "8:..\\RGBJWMain\\bin\\Release\\net6.0-windows\\publish\\win-x64\\System.Reflection.TypeExtensions.dll"
+            "SourcePath" = "8:..\\RGBJWMain\\bin\\Release\\net10.0-windows\\publish\\win-x64\\System.Reflection.TypeExtensions.dll"
             "TargetName" = "8:"
             "Tag" = "8:"
             "Folder" = "8:_43FFEB8DE0054A8AB0561801704086FA"
@@ -40450,7 +40450,7 @@
                     "Attributes" = "3:512"
                     }
                 }
-            "SourcePath" = "8:..\\RGBJWMain\\bin\\Release\\net6.0-windows\\publish\\win-x64\\System.Security.Cryptography.OpenSsl.dll"
+            "SourcePath" = "8:..\\RGBJWMain\\bin\\Release\\net10.0-windows\\publish\\win-x64\\System.Security.Cryptography.OpenSsl.dll"
             "TargetName" = "8:"
             "Tag" = "8:"
             "Folder" = "8:_43FFEB8DE0054A8AB0561801704086FA"
@@ -40501,7 +40501,7 @@
             }
             "{1FB2D0AE-D3B9-43D4-B9DD-F88EC61E35DE}:_D0A4182456AC4CAB933F1F51B6508A49"
             {
-            "SourcePath" = "8:..\\RGBJWMain\\bin\\Release\\net6.0-windows\\publish\\win-x64\\api-ms-win-core-handle-l1-1-0.dll"
+            "SourcePath" = "8:..\\RGBJWMain\\bin\\Release\\net10.0-windows\\publish\\win-x64\\api-ms-win-core-handle-l1-1-0.dll"
             "TargetName" = "8:api-ms-win-core-handle-l1-1-0.dll"
             "Tag" = "8:"
             "Folder" = "8:_43FFEB8DE0054A8AB0561801704086FA"
@@ -40625,7 +40625,7 @@
                     "Attributes" = "3:512"
                     }
                 }
-            "SourcePath" = "8:..\\RGBJWMain\\bin\\Release\\net6.0-windows\\publish\\win-x64\\System.Web.HttpUtility.dll"
+            "SourcePath" = "8:..\\RGBJWMain\\bin\\Release\\net10.0-windows\\publish\\win-x64\\System.Web.HttpUtility.dll"
             "TargetName" = "8:"
             "Tag" = "8:"
             "Folder" = "8:_43FFEB8DE0054A8AB0561801704086FA"
@@ -40687,7 +40687,7 @@
                     "Attributes" = "3:512"
                     }
                 }
-            "SourcePath" = "8:..\\RGBJWMain\\bin\\Release\\net6.0-windows\\publish\\win-x64\\System.Formats.Asn1.dll"
+            "SourcePath" = "8:..\\RGBJWMain\\bin\\Release\\net10.0-windows\\publish\\win-x64\\System.Formats.Asn1.dll"
             "TargetName" = "8:"
             "Tag" = "8:"
             "Folder" = "8:_43FFEB8DE0054A8AB0561801704086FA"
@@ -40749,7 +40749,7 @@
                     "Attributes" = "3:512"
                     }
                 }
-            "SourcePath" = "8:..\\RGBJWMain\\bin\\Release\\net6.0-windows\\publish\\win-x64\\Microsoft.Extensions.FileProviders.Abstractions.dll"
+            "SourcePath" = "8:..\\RGBJWMain\\bin\\Release\\net10.0-windows\\publish\\win-x64\\Microsoft.Extensions.FileProviders.Abstractions.dll"
             "TargetName" = "8:"
             "Tag" = "8:"
             "Folder" = "8:_43FFEB8DE0054A8AB0561801704086FA"
@@ -40780,7 +40780,7 @@
                     "Attributes" = "3:512"
                     }
                 }
-            "SourcePath" = "8:..\\RGBJWMain\\bin\\Release\\net6.0-windows\\publish\\win-x64\\System.ComponentModel.Annotations.dll"
+            "SourcePath" = "8:..\\RGBJWMain\\bin\\Release\\net10.0-windows\\publish\\win-x64\\System.ComponentModel.Annotations.dll"
             "TargetName" = "8:"
             "Tag" = "8:"
             "Folder" = "8:_43FFEB8DE0054A8AB0561801704086FA"
@@ -40811,7 +40811,7 @@
                     "Attributes" = "3:512"
                     }
                 }
-            "SourcePath" = "8:..\\RGBJWMain\\bin\\Release\\net6.0-windows\\publish\\win-x64\\ICSharpCode.SharpZipLib.dll"
+            "SourcePath" = "8:..\\RGBJWMain\\bin\\Release\\net10.0-windows\\publish\\win-x64\\ICSharpCode.SharpZipLib.dll"
             "TargetName" = "8:"
             "Tag" = "8:"
             "Folder" = "8:_43FFEB8DE0054A8AB0561801704086FA"
@@ -40842,7 +40842,7 @@
                     "Attributes" = "3:512"
                     }
                 }
-            "SourcePath" = "8:..\\RGBJWMain\\bin\\Release\\net6.0-windows\\publish\\win-x64\\System.Net.Ping.dll"
+            "SourcePath" = "8:..\\RGBJWMain\\bin\\Release\\net10.0-windows\\publish\\win-x64\\System.Net.Ping.dll"
             "TargetName" = "8:"
             "Tag" = "8:"
             "Folder" = "8:_43FFEB8DE0054A8AB0561801704086FA"
@@ -40873,7 +40873,7 @@
                     "Attributes" = "3:512"
                     }
                 }
-            "SourcePath" = "8:..\\RGBJWMain\\bin\\Release\\net6.0-windows\\publish\\win-x64\\Microsoft.IO.RecyclableMemoryStream.dll"
+            "SourcePath" = "8:..\\RGBJWMain\\bin\\Release\\net10.0-windows\\publish\\win-x64\\Microsoft.IO.RecyclableMemoryStream.dll"
             "TargetName" = "8:"
             "Tag" = "8:"
             "Folder" = "8:_43FFEB8DE0054A8AB0561801704086FA"
@@ -40955,7 +40955,7 @@
             }
             "{1FB2D0AE-D3B9-43D4-B9DD-F88EC61E35DE}:_D67210DE750F46439EF0742D96BF3EF1"
             {
-            "SourcePath" = "8:..\\RGBJWMain\\bin\\Release\\net6.0-windows\\publish\\win-x64\\vcruntime140_cor3.dll"
+            "SourcePath" = "8:..\\RGBJWMain\\bin\\Release\\net10.0-windows\\publish\\win-x64\\vcruntime140_cor3.dll"
             "TargetName" = "8:vcruntime140_cor3.dll"
             "Tag" = "8:"
             "Folder" = "8:_43FFEB8DE0054A8AB0561801704086FA"
@@ -41048,7 +41048,7 @@
                     "Attributes" = "3:512"
                     }
                 }
-            "SourcePath" = "8:..\\RGBJWMain\\bin\\Release\\net6.0-windows\\publish\\win-x64\\Microsoft.IdentityModel.JsonWebTokens.dll"
+            "SourcePath" = "8:..\\RGBJWMain\\bin\\Release\\net10.0-windows\\publish\\win-x64\\Microsoft.IdentityModel.JsonWebTokens.dll"
             "TargetName" = "8:"
             "Tag" = "8:"
             "Folder" = "8:_43FFEB8DE0054A8AB0561801704086FA"
@@ -41079,7 +41079,7 @@
                     "Attributes" = "3:512"
                     }
                 }
-            "SourcePath" = "8:..\\RGBJWMain\\bin\\Release\\net6.0-windows\\publish\\win-x64\\System.CodeDom.dll"
+            "SourcePath" = "8:..\\RGBJWMain\\bin\\Release\\net10.0-windows\\publish\\win-x64\\System.CodeDom.dll"
             "TargetName" = "8:"
             "Tag" = "8:"
             "Folder" = "8:_43FFEB8DE0054A8AB0561801704086FA"
@@ -41099,7 +41099,7 @@
             }
             "{1FB2D0AE-D3B9-43D4-B9DD-F88EC61E35DE}:_D928C0CD4D974D108FDF95D3CF3AF793"
             {
-            "SourcePath" = "8:..\\RGBJWMain\\bin\\Release\\net6.0-windows\\publish\\win-x64\\PresentationNative_cor3.dll"
+            "SourcePath" = "8:..\\RGBJWMain\\bin\\Release\\net10.0-windows\\publish\\win-x64\\PresentationNative_cor3.dll"
             "TargetName" = "8:PresentationNative_cor3.dll"
             "Tag" = "8:"
             "Folder" = "8:_43FFEB8DE0054A8AB0561801704086FA"
@@ -41161,7 +41161,7 @@
                     "Attributes" = "3:512"
                     }
                 }
-            "SourcePath" = "8:..\\RGBJWMain\\bin\\Release\\net6.0-windows\\publish\\win-x64\\Microsoft.EntityFrameworkCore.dll"
+            "SourcePath" = "8:..\\RGBJWMain\\bin\\Release\\net10.0-windows\\publish\\win-x64\\Microsoft.EntityFrameworkCore.dll"
             "TargetName" = "8:"
             "Tag" = "8:"
             "Folder" = "8:_43FFEB8DE0054A8AB0561801704086FA"
@@ -41192,7 +41192,7 @@
                     "Attributes" = "3:512"
                     }
                 }
-            "SourcePath" = "8:..\\RGBJWMain\\bin\\Release\\net6.0-windows\\publish\\win-x64\\System.AppContext.dll"
+            "SourcePath" = "8:..\\RGBJWMain\\bin\\Release\\net10.0-windows\\publish\\win-x64\\System.AppContext.dll"
             "TargetName" = "8:"
             "Tag" = "8:"
             "Folder" = "8:_43FFEB8DE0054A8AB0561801704086FA"
@@ -41243,7 +41243,7 @@
             }
             "{1FB2D0AE-D3B9-43D4-B9DD-F88EC61E35DE}:_DCC4BD4A97F84735803225FD19477416"
             {
-            "SourcePath" = "8:..\\RGBJWMain\\bin\\Debug\\net6.0-windows\\lianjietemplate.xlsx"
+            "SourcePath" = "8:..\\RGBJWMain\\bin\\Debug\\net10.0-windows\\lianjietemplate.xlsx"
             "TargetName" = "8:lianjietemplate.xlsx"
             "Tag" = "8:"
             "Folder" = "8:_43FFEB8DE0054A8AB0561801704086FA"
@@ -41336,7 +41336,7 @@
                     "Attributes" = "3:512"
                     }
                 }
-            "SourcePath" = "8:..\\RGBJWMain\\bin\\Release\\net6.0-windows\\publish\\win-x64\\Microsoft.VisualBasic.Forms.dll"
+            "SourcePath" = "8:..\\RGBJWMain\\bin\\Release\\net10.0-windows\\publish\\win-x64\\Microsoft.VisualBasic.Forms.dll"
             "TargetName" = "8:"
             "Tag" = "8:"
             "Folder" = "8:_43FFEB8DE0054A8AB0561801704086FA"
@@ -41367,7 +41367,7 @@
                     "Attributes" = "3:512"
                     }
                 }
-            "SourcePath" = "8:..\\RGBJWMain\\bin\\Release\\net6.0-windows\\publish\\win-x64\\System.Threading.AccessControl.dll"
+            "SourcePath" = "8:..\\RGBJWMain\\bin\\Release\\net10.0-windows\\publish\\win-x64\\System.Threading.AccessControl.dll"
             "TargetName" = "8:"
             "Tag" = "8:"
             "Folder" = "8:_43FFEB8DE0054A8AB0561801704086FA"
@@ -41491,7 +41491,7 @@
                     "Attributes" = "3:512"
                     }
                 }
-            "SourcePath" = "8:..\\RGBJWMain\\bin\\Release\\net6.0-windows\\publish\\win-x64\\System.Security.Cryptography.Pkcs.dll"
+            "SourcePath" = "8:..\\RGBJWMain\\bin\\Release\\net10.0-windows\\publish\\win-x64\\System.Security.Cryptography.Pkcs.dll"
             "TargetName" = "8:"
             "Tag" = "8:"
             "Folder" = "8:_43FFEB8DE0054A8AB0561801704086FA"
@@ -41615,7 +41615,7 @@
                     "Attributes" = "3:512"
                     }
                 }
-            "SourcePath" = "8:..\\RGBJWMain\\bin\\Release\\net6.0-windows\\publish\\win-x64\\System.Diagnostics.Process.dll"
+            "SourcePath" = "8:..\\RGBJWMain\\bin\\Release\\net10.0-windows\\publish\\win-x64\\System.Diagnostics.Process.dll"
             "TargetName" = "8:"
             "Tag" = "8:"
             "Folder" = "8:_43FFEB8DE0054A8AB0561801704086FA"
@@ -41677,7 +41677,7 @@
                     "Attributes" = "3:512"
                     }
                 }
-            "SourcePath" = "8:..\\RGBJWMain\\bin\\Release\\net6.0-windows\\publish\\win-x64\\System.ServiceModel.Web.dll"
+            "SourcePath" = "8:..\\RGBJWMain\\bin\\Release\\net10.0-windows\\publish\\win-x64\\System.ServiceModel.Web.dll"
             "TargetName" = "8:"
             "Tag" = "8:"
             "Folder" = "8:_43FFEB8DE0054A8AB0561801704086FA"
@@ -41708,7 +41708,7 @@
                     "Attributes" = "3:512"
                     }
                 }
-            "SourcePath" = "8:..\\RGBJWMain\\bin\\Release\\net6.0-windows\\publish\\win-x64\\System.Threading.Tasks.dll"
+            "SourcePath" = "8:..\\RGBJWMain\\bin\\Release\\net10.0-windows\\publish\\win-x64\\System.Threading.Tasks.dll"
             "TargetName" = "8:"
             "Tag" = "8:"
             "Folder" = "8:_43FFEB8DE0054A8AB0561801704086FA"
@@ -41770,7 +41770,7 @@
                     "Attributes" = "3:512"
                     }
                 }
-            "SourcePath" = "8:..\\RGBJWMain\\bin\\Release\\net6.0-windows\\publish\\win-x64\\Microsoft.EntityFrameworkCore.SqlServer.NetTopologySuite.dll"
+            "SourcePath" = "8:..\\RGBJWMain\\bin\\Release\\net10.0-windows\\publish\\win-x64\\Microsoft.EntityFrameworkCore.SqlServer.NetTopologySuite.dll"
             "TargetName" = "8:"
             "Tag" = "8:"
             "Folder" = "8:_43FFEB8DE0054A8AB0561801704086FA"
@@ -41790,7 +41790,7 @@
             }
             "{1FB2D0AE-D3B9-43D4-B9DD-F88EC61E35DE}:_E50CE02162B148FC9456D34DD981663D"
             {
-            "SourcePath" = "8:..\\RGBJWMain\\bin\\Release\\net6.0-windows\\publish\\win-x64\\api-ms-win-crt-heap-l1-1-0.dll"
+            "SourcePath" = "8:..\\RGBJWMain\\bin\\Release\\net10.0-windows\\publish\\win-x64\\api-ms-win-crt-heap-l1-1-0.dll"
             "TargetName" = "8:api-ms-win-crt-heap-l1-1-0.dll"
             "Tag" = "8:"
             "Folder" = "8:_43FFEB8DE0054A8AB0561801704086FA"
@@ -41914,7 +41914,7 @@
                     "Attributes" = "3:512"
                     }
                 }
-            "SourcePath" = "8:..\\RGBJWMain\\bin\\Release\\net6.0-windows\\publish\\win-x64\\NPOI.Core.dll"
+            "SourcePath" = "8:..\\RGBJWMain\\bin\\Release\\net10.0-windows\\publish\\win-x64\\NPOI.Core.dll"
             "TargetName" = "8:"
             "Tag" = "8:"
             "Folder" = "8:_43FFEB8DE0054A8AB0561801704086FA"
@@ -41945,7 +41945,7 @@
                     "Attributes" = "3:512"
                     }
                 }
-            "SourcePath" = "8:..\\RGBJWMain\\bin\\Release\\net6.0-windows\\publish\\win-x64\\System.Configuration.dll"
+            "SourcePath" = "8:..\\RGBJWMain\\bin\\Release\\net10.0-windows\\publish\\win-x64\\System.Configuration.dll"
             "TargetName" = "8:"
             "Tag" = "8:"
             "Folder" = "8:_43FFEB8DE0054A8AB0561801704086FA"
@@ -41976,7 +41976,7 @@
                     "Attributes" = "3:512"
                     }
                 }
-            "SourcePath" = "8:..\\RGBJWMain\\bin\\Release\\net6.0-windows\\publish\\win-x64\\Microsoft.EntityFrameworkCore.Sqlite.dll"
+            "SourcePath" = "8:..\\RGBJWMain\\bin\\Release\\net10.0-windows\\publish\\win-x64\\Microsoft.EntityFrameworkCore.Sqlite.dll"
             "TargetName" = "8:"
             "Tag" = "8:"
             "Folder" = "8:_43FFEB8DE0054A8AB0561801704086FA"
@@ -42007,7 +42007,7 @@
                     "Attributes" = "3:512"
                     }
                 }
-            "SourcePath" = "8:..\\RGBJWMain\\bin\\Release\\net6.0-windows\\publish\\win-x64\\System.Threading.Overlapped.dll"
+            "SourcePath" = "8:..\\RGBJWMain\\bin\\Release\\net10.0-windows\\publish\\win-x64\\System.Threading.Overlapped.dll"
             "TargetName" = "8:"
             "Tag" = "8:"
             "Folder" = "8:_43FFEB8DE0054A8AB0561801704086FA"
@@ -42038,7 +42038,7 @@
                     "Attributes" = "3:512"
                     }
                 }
-            "SourcePath" = "8:..\\RGBJWMain\\bin\\Release\\net6.0-windows\\publish\\win-x64\\Newtonsoft.Json.dll"
+            "SourcePath" = "8:..\\RGBJWMain\\bin\\Release\\net10.0-windows\\publish\\win-x64\\Newtonsoft.Json.dll"
             "TargetName" = "8:"
             "Tag" = "8:"
             "Folder" = "8:_43FFEB8DE0054A8AB0561801704086FA"
@@ -42100,7 +42100,7 @@
                     "Attributes" = "3:512"
                     }
                 }
-            "SourcePath" = "8:..\\RGBJWMain\\bin\\Release\\net6.0-windows\\publish\\win-x64\\System.Resources.Reader.dll"
+            "SourcePath" = "8:..\\RGBJWMain\\bin\\Release\\net10.0-windows\\publish\\win-x64\\System.Resources.Reader.dll"
             "TargetName" = "8:"
             "Tag" = "8:"
             "Folder" = "8:_43FFEB8DE0054A8AB0561801704086FA"
@@ -42131,7 +42131,7 @@
                     "Attributes" = "3:512"
                     }
                 }
-            "SourcePath" = "8:..\\RGBJWMain\\bin\\Release\\net6.0-windows\\publish\\win-x64\\JwwHelper.dll"
+            "SourcePath" = "8:..\\RGBJWMain\\bin\\Release\\net10.0-windows\\publish\\win-x64\\JwwHelper.dll"
             "TargetName" = "8:"
             "Tag" = "8:"
             "Folder" = "8:_43FFEB8DE0054A8AB0561801704086FA"
@@ -42162,7 +42162,7 @@
                     "Attributes" = "3:512"
                     }
                 }
-            "SourcePath" = "8:..\\RGBJWMain\\bin\\Release\\net6.0-windows\\publish\\win-x64\\System.Private.Xml.dll"
+            "SourcePath" = "8:..\\RGBJWMain\\bin\\Release\\net10.0-windows\\publish\\win-x64\\System.Private.Xml.dll"
             "TargetName" = "8:"
             "Tag" = "8:"
             "Folder" = "8:_43FFEB8DE0054A8AB0561801704086FA"
@@ -42224,7 +42224,7 @@
                     "Attributes" = "3:512"
                     }
                 }
-            "SourcePath" = "8:..\\RGBJWMain\\bin\\Release\\net6.0-windows\\publish\\win-x64\\System.Text.Encoding.Extensions.dll"
+            "SourcePath" = "8:..\\RGBJWMain\\bin\\Release\\net10.0-windows\\publish\\win-x64\\System.Text.Encoding.Extensions.dll"
             "TargetName" = "8:"
             "Tag" = "8:"
             "Folder" = "8:_43FFEB8DE0054A8AB0561801704086FA"
@@ -42317,7 +42317,7 @@
                     "Attributes" = "3:512"
                     }
                 }
-            "SourcePath" = "8:..\\RGBJWMain\\bin\\Release\\net6.0-windows\\publish\\win-x64\\System.IO.Compression.ZipFile.dll"
+            "SourcePath" = "8:..\\RGBJWMain\\bin\\Release\\net10.0-windows\\publish\\win-x64\\System.IO.Compression.ZipFile.dll"
             "TargetName" = "8:"
             "Tag" = "8:"
             "Folder" = "8:_43FFEB8DE0054A8AB0561801704086FA"
@@ -42348,7 +42348,7 @@
                     "Attributes" = "3:512"
                     }
                 }
-            "SourcePath" = "8:..\\RGBJWMain\\bin\\Release\\net6.0-windows\\publish\\win-x64\\Microsoft.Extensions.Configuration.FileExtensions.dll"
+            "SourcePath" = "8:..\\RGBJWMain\\bin\\Release\\net10.0-windows\\publish\\win-x64\\Microsoft.Extensions.Configuration.FileExtensions.dll"
             "TargetName" = "8:"
             "Tag" = "8:"
             "Folder" = "8:_43FFEB8DE0054A8AB0561801704086FA"
@@ -42379,7 +42379,7 @@
                     "Attributes" = "3:512"
                     }
                 }
-            "SourcePath" = "8:..\\RGBJWMain\\bin\\Release\\net6.0-windows\\publish\\win-x64\\SQLitePCLRaw.provider.e_sqlite3.dll"
+            "SourcePath" = "8:..\\RGBJWMain\\bin\\Release\\net10.0-windows\\publish\\win-x64\\SQLitePCLRaw.provider.e_sqlite3.dll"
             "TargetName" = "8:"
             "Tag" = "8:"
             "Folder" = "8:_43FFEB8DE0054A8AB0561801704086FA"
@@ -42399,7 +42399,7 @@
             }
             "{1FB2D0AE-D3B9-43D4-B9DD-F88EC61E35DE}:_EC94A5944A644EADB151C4D089C82F73"
             {
-            "SourcePath" = "8:..\\RGBJWMain\\bin\\Release\\net6.0-windows\\publish\\win-x64\\JwwHelper.pdb"
+            "SourcePath" = "8:..\\RGBJWMain\\bin\\Release\\net10.0-windows\\publish\\win-x64\\JwwHelper.pdb"
             "TargetName" = "8:JwwHelper.pdb"
             "Tag" = "8:"
             "Folder" = "8:_43FFEB8DE0054A8AB0561801704086FA"
@@ -42419,7 +42419,7 @@
             }
             "{1FB2D0AE-D3B9-43D4-B9DD-F88EC61E35DE}:_ED26EB5641B8484ABEFB76B5EB55BAA6"
             {
-            "SourcePath" = "8:..\\RGBJWMain\\bin\\Release\\net6.0-windows\\publish\\win-x64\\api-ms-win-crt-math-l1-1-0.dll"
+            "SourcePath" = "8:..\\RGBJWMain\\bin\\Release\\net10.0-windows\\publish\\win-x64\\api-ms-win-crt-math-l1-1-0.dll"
             "TargetName" = "8:api-ms-win-crt-math-l1-1-0.dll"
             "Tag" = "8:"
             "Folder" = "8:_43FFEB8DE0054A8AB0561801704086FA"
@@ -42481,7 +42481,7 @@
                     "Attributes" = "3:512"
                     }
                 }
-            "SourcePath" = "8:..\\RGBJWMain\\bin\\Release\\net6.0-windows\\publish\\win-x64\\System.Reflection.Emit.dll"
+            "SourcePath" = "8:..\\RGBJWMain\\bin\\Release\\net10.0-windows\\publish\\win-x64\\System.Reflection.Emit.dll"
             "TargetName" = "8:"
             "Tag" = "8:"
             "Folder" = "8:_43FFEB8DE0054A8AB0561801704086FA"
@@ -42512,7 +42512,7 @@
                     "Attributes" = "3:512"
                     }
                 }
-            "SourcePath" = "8:..\\RGBJWMain\\bin\\Release\\net6.0-windows\\publish\\win-x64\\System.IO.FileSystem.Primitives.dll"
+            "SourcePath" = "8:..\\RGBJWMain\\bin\\Release\\net10.0-windows\\publish\\win-x64\\System.IO.FileSystem.Primitives.dll"
             "TargetName" = "8:"
             "Tag" = "8:"
             "Folder" = "8:_43FFEB8DE0054A8AB0561801704086FA"
@@ -42532,7 +42532,7 @@
             }
             "{1FB2D0AE-D3B9-43D4-B9DD-F88EC61E35DE}:_EE180B340634467594FDB0FEE29B5751"
             {
-            "SourcePath" = "8:..\\RGBJWMain\\bin\\Release\\net6.0-windows\\publish\\win-x64\\api-ms-win-core-memory-l1-1-0.dll"
+            "SourcePath" = "8:..\\RGBJWMain\\bin\\Release\\net10.0-windows\\publish\\win-x64\\api-ms-win-core-memory-l1-1-0.dll"
             "TargetName" = "8:api-ms-win-core-memory-l1-1-0.dll"
             "Tag" = "8:"
             "Folder" = "8:_43FFEB8DE0054A8AB0561801704086FA"
@@ -42594,7 +42594,7 @@
                     "Attributes" = "3:512"
                     }
                 }
-            "SourcePath" = "8:..\\RGBJWMain\\bin\\Release\\net6.0-windows\\publish\\win-x64\\System.Diagnostics.TraceSource.dll"
+            "SourcePath" = "8:..\\RGBJWMain\\bin\\Release\\net10.0-windows\\publish\\win-x64\\System.Diagnostics.TraceSource.dll"
             "TargetName" = "8:"
             "Tag" = "8:"
             "Folder" = "8:_43FFEB8DE0054A8AB0561801704086FA"
@@ -42687,7 +42687,7 @@
                     "Attributes" = "3:512"
                     }
                 }
-            "SourcePath" = "8:..\\RGBJWMain\\bin\\Release\\net6.0-windows\\publish\\win-x64\\Enums.NET.dll"
+            "SourcePath" = "8:..\\RGBJWMain\\bin\\Release\\net10.0-windows\\publish\\win-x64\\Enums.NET.dll"
             "TargetName" = "8:"
             "Tag" = "8:"
             "Folder" = "8:_43FFEB8DE0054A8AB0561801704086FA"
@@ -42738,7 +42738,7 @@
             }
             "{1FB2D0AE-D3B9-43D4-B9DD-F88EC61E35DE}:_F0D0FCBC2A3047D8B5C870F0A7049CC5"
             {
-            "SourcePath" = "8:..\\RGBJWMain\\bin\\Release\\net6.0-windows\\publish\\win-x64\\api-ms-win-core-processthreads-l1-1-1.dll"
+            "SourcePath" = "8:..\\RGBJWMain\\bin\\Release\\net10.0-windows\\publish\\win-x64\\api-ms-win-core-processthreads-l1-1-1.dll"
             "TargetName" = "8:api-ms-win-core-processthreads-l1-1-1.dll"
             "Tag" = "8:"
             "Folder" = "8:_43FFEB8DE0054A8AB0561801704086FA"
@@ -42769,7 +42769,7 @@
                     "Attributes" = "3:512"
                     }
                 }
-            "SourcePath" = "8:..\\RGBJWMain\\bin\\Release\\net6.0-windows\\publish\\win-x64\\System.Resources.Extensions.dll"
+            "SourcePath" = "8:..\\RGBJWMain\\bin\\Release\\net10.0-windows\\publish\\win-x64\\System.Resources.Extensions.dll"
             "TargetName" = "8:"
             "Tag" = "8:"
             "Folder" = "8:_43FFEB8DE0054A8AB0561801704086FA"
@@ -42789,7 +42789,7 @@
             }
             "{1FB2D0AE-D3B9-43D4-B9DD-F88EC61E35DE}:_F238934E9C9B46328C574AB19F76BD3A"
             {
-            "SourcePath" = "8:..\\RGBJWMain\\bin\\Release\\net6.0-windows\\publish\\win-x64\\api-ms-win-crt-convert-l1-1-0.dll"
+            "SourcePath" = "8:..\\RGBJWMain\\bin\\Release\\net10.0-windows\\publish\\win-x64\\api-ms-win-crt-convert-l1-1-0.dll"
             "TargetName" = "8:api-ms-win-crt-convert-l1-1-0.dll"
             "Tag" = "8:"
             "Folder" = "8:_43FFEB8DE0054A8AB0561801704086FA"
@@ -42820,7 +42820,7 @@
                     "Attributes" = "3:512"
                     }
                 }
-            "SourcePath" = "8:..\\RGBJWMain\\bin\\Release\\net6.0-windows\\publish\\win-x64\\System.Net.WebClient.dll"
+            "SourcePath" = "8:..\\RGBJWMain\\bin\\Release\\net10.0-windows\\publish\\win-x64\\System.Net.WebClient.dll"
             "TargetName" = "8:"
             "Tag" = "8:"
             "Folder" = "8:_43FFEB8DE0054A8AB0561801704086FA"
@@ -42851,7 +42851,7 @@
                     "Attributes" = "3:512"
                     }
                 }
-            "SourcePath" = "8:..\\RGBJWMain\\bin\\Release\\net6.0-windows\\publish\\win-x64\\SixLabors.Fonts.dll"
+            "SourcePath" = "8:..\\RGBJWMain\\bin\\Release\\net10.0-windows\\publish\\win-x64\\SixLabors.Fonts.dll"
             "TargetName" = "8:"
             "Tag" = "8:"
             "Folder" = "8:_43FFEB8DE0054A8AB0561801704086FA"
@@ -42871,7 +42871,7 @@
             }
             "{1FB2D0AE-D3B9-43D4-B9DD-F88EC61E35DE}:_F2AFDCB3A7CF4C99A6FC82AADB44CE05"
             {
-            "SourcePath" = "8:..\\RGBJWMain\\bin\\Release\\net6.0-windows\\publish\\win-x64\\hostpolicy.dll"
+            "SourcePath" = "8:..\\RGBJWMain\\bin\\Release\\net10.0-windows\\publish\\win-x64\\hostpolicy.dll"
             "TargetName" = "8:hostpolicy.dll"
             "Tag" = "8:"
             "Folder" = "8:_43FFEB8DE0054A8AB0561801704086FA"
@@ -42902,7 +42902,7 @@
                     "Attributes" = "3:512"
                     }
                 }
-            "SourcePath" = "8:..\\RGBJWMain\\bin\\Release\\net6.0-windows\\publish\\win-x64\\System.Data.Common.dll"
+            "SourcePath" = "8:..\\RGBJWMain\\bin\\Release\\net10.0-windows\\publish\\win-x64\\System.Data.Common.dll"
             "TargetName" = "8:"
             "Tag" = "8:"
             "Folder" = "8:_43FFEB8DE0054A8AB0561801704086FA"
@@ -42933,7 +42933,7 @@
                     "Attributes" = "3:512"
                     }
                 }
-            "SourcePath" = "8:..\\RGBJWMain\\bin\\Release\\net6.0-windows\\publish\\win-x64\\System.Diagnostics.Debug.dll"
+            "SourcePath" = "8:..\\RGBJWMain\\bin\\Release\\net10.0-windows\\publish\\win-x64\\System.Diagnostics.Debug.dll"
             "TargetName" = "8:"
             "Tag" = "8:"
             "Folder" = "8:_43FFEB8DE0054A8AB0561801704086FA"
@@ -42953,7 +42953,7 @@
             }
             "{1FB2D0AE-D3B9-43D4-B9DD-F88EC61E35DE}:_F33AF9A7D9E5465BA0EF7EBC66B61044"
             {
-            "SourcePath" = "8:..\\RGBJWMain\\bin\\Release\\net6.0-windows\\publish\\win-x64\\api-ms-win-core-namedpipe-l1-1-0.dll"
+            "SourcePath" = "8:..\\RGBJWMain\\bin\\Release\\net10.0-windows\\publish\\win-x64\\api-ms-win-core-namedpipe-l1-1-0.dll"
             "TargetName" = "8:api-ms-win-core-namedpipe-l1-1-0.dll"
             "Tag" = "8:"
             "Folder" = "8:_43FFEB8DE0054A8AB0561801704086FA"
@@ -42984,7 +42984,7 @@
                     "Attributes" = "3:512"
                     }
                 }
-            "SourcePath" = "8:..\\RGBJWMain\\bin\\Release\\net6.0-windows\\publish\\win-x64\\System.Diagnostics.Tracing.dll"
+            "SourcePath" = "8:..\\RGBJWMain\\bin\\Release\\net10.0-windows\\publish\\win-x64\\System.Diagnostics.Tracing.dll"
             "TargetName" = "8:"
             "Tag" = "8:"
             "Folder" = "8:_43FFEB8DE0054A8AB0561801704086FA"
@@ -43046,7 +43046,7 @@
                     "Attributes" = "3:512"
                     }
                 }
-            "SourcePath" = "8:..\\RGBJWMain\\bin\\Release\\net6.0-windows\\publish\\win-x64\\RestSharp.dll"
+            "SourcePath" = "8:..\\RGBJWMain\\bin\\Release\\net10.0-windows\\publish\\win-x64\\RestSharp.dll"
             "TargetName" = "8:"
             "Tag" = "8:"
             "Folder" = "8:_43FFEB8DE0054A8AB0561801704086FA"
@@ -43077,7 +43077,7 @@
                     "Attributes" = "3:512"
                     }
                 }
-            "SourcePath" = "8:..\\RGBJWMain\\bin\\Release\\net6.0-windows\\publish\\win-x64\\System.Collections.NonGeneric.dll"
+            "SourcePath" = "8:..\\RGBJWMain\\bin\\Release\\net10.0-windows\\publish\\win-x64\\System.Collections.NonGeneric.dll"
             "TargetName" = "8:"
             "Tag" = "8:"
             "Folder" = "8:_43FFEB8DE0054A8AB0561801704086FA"
@@ -43108,7 +43108,7 @@
                     "Attributes" = "3:512"
                     }
                 }
-            "SourcePath" = "8:..\\RGBJWMain\\bin\\Release\\net6.0-windows\\publish\\win-x64\\System.Net.Quic.dll"
+            "SourcePath" = "8:..\\RGBJWMain\\bin\\Release\\net10.0-windows\\publish\\win-x64\\System.Net.Quic.dll"
             "TargetName" = "8:"
             "Tag" = "8:"
             "Folder" = "8:_43FFEB8DE0054A8AB0561801704086FA"
@@ -43201,7 +43201,7 @@
                     "Attributes" = "3:512"
                     }
                 }
-            "SourcePath" = "8:..\\RGBJWMain\\bin\\Release\\net6.0-windows\\publish\\win-x64\\System.Text.Encoding.CodePages.dll"
+            "SourcePath" = "8:..\\RGBJWMain\\bin\\Release\\net10.0-windows\\publish\\win-x64\\System.Text.Encoding.CodePages.dll"
             "TargetName" = "8:"
             "Tag" = "8:"
             "Folder" = "8:_43FFEB8DE0054A8AB0561801704086FA"
@@ -43232,7 +43232,7 @@
                     "Attributes" = "3:512"
                     }
                 }
-            "SourcePath" = "8:..\\RGBJWMain\\bin\\Release\\net6.0-windows\\publish\\win-x64\\System.Windows.Extensions.dll"
+            "SourcePath" = "8:..\\RGBJWMain\\bin\\Release\\net10.0-windows\\publish\\win-x64\\System.Windows.Extensions.dll"
             "TargetName" = "8:"
             "Tag" = "8:"
             "Folder" = "8:_43FFEB8DE0054A8AB0561801704086FA"
@@ -43263,7 +43263,7 @@
                     "Attributes" = "3:512"
                     }
                 }
-            "SourcePath" = "8:..\\RGBJWMain\\bin\\Release\\net6.0-windows\\publish\\win-x64\\System.Security.dll"
+            "SourcePath" = "8:..\\RGBJWMain\\bin\\Release\\net10.0-windows\\publish\\win-x64\\System.Security.dll"
             "TargetName" = "8:"
             "Tag" = "8:"
             "Folder" = "8:_43FFEB8DE0054A8AB0561801704086FA"
@@ -43345,7 +43345,7 @@
             }
             "{1FB2D0AE-D3B9-43D4-B9DD-F88EC61E35DE}:_F9CC931E45BC4B9DA31A504D1D016537"
             {
-            "SourcePath" = "8:..\\RGBJWMain\\bin\\Release\\net6.0-windows\\publish\\win-x64\\mod_spatialite.dll"
+            "SourcePath" = "8:..\\RGBJWMain\\bin\\Release\\net10.0-windows\\publish\\win-x64\\mod_spatialite.dll"
             "TargetName" = "8:mod_spatialite.dll"
             "Tag" = "8:"
             "Folder" = "8:_43FFEB8DE0054A8AB0561801704086FA"
@@ -43427,7 +43427,7 @@
             }
             "{1FB2D0AE-D3B9-43D4-B9DD-F88EC61E35DE}:_FB3A25A9741045AFA5E58EE6281D78F0"
             {
-            "SourcePath" = "8:..\\RGBJWMain\\bin\\Release\\net6.0-windows\\publish\\win-x64\\Microsoft.Data.SqlClient.SNI.dll"
+            "SourcePath" = "8:..\\RGBJWMain\\bin\\Release\\net10.0-windows\\publish\\win-x64\\Microsoft.Data.SqlClient.SNI.dll"
             "TargetName" = "8:Microsoft.Data.SqlClient.SNI.dll"
             "Tag" = "8:"
             "Folder" = "8:_43FFEB8DE0054A8AB0561801704086FA"
@@ -43489,7 +43489,7 @@
                     "Attributes" = "3:512"
                     }
                 }
-            "SourcePath" = "8:..\\RGBJWMain\\bin\\Release\\net6.0-windows\\publish\\win-x64\\ReachFramework.dll"
+            "SourcePath" = "8:..\\RGBJWMain\\bin\\Release\\net10.0-windows\\publish\\win-x64\\ReachFramework.dll"
             "TargetName" = "8:"
             "Tag" = "8:"
             "Folder" = "8:_43FFEB8DE0054A8AB0561801704086FA"
@@ -43520,7 +43520,7 @@
                     "Attributes" = "3:512"
                     }
                 }
-            "SourcePath" = "8:..\\RGBJWMain\\bin\\Release\\net6.0-windows\\publish\\win-x64\\System.IO.Pipes.AccessControl.dll"
+            "SourcePath" = "8:..\\RGBJWMain\\bin\\Release\\net10.0-windows\\publish\\win-x64\\System.IO.Pipes.AccessControl.dll"
             "TargetName" = "8:"
             "Tag" = "8:"
             "Folder" = "8:_43FFEB8DE0054A8AB0561801704086FA"
@@ -43571,7 +43571,7 @@
             }
             "{1FB2D0AE-D3B9-43D4-B9DD-F88EC61E35DE}:_FF01AF820BEF4B1A9E716E134EDF4D50"
             {
-            "SourcePath" = "8:..\\RGBJWMain\\bin\\Release\\net6.0-windows\\publish\\win-x64\\mscordaccore_amd64_amd64_6.0.3624.51421.dll"
+            "SourcePath" = "8:..\\RGBJWMain\\bin\\Release\\net10.0-windows\\publish\\win-x64\\mscordaccore_amd64_amd64_6.0.3624.51421.dll"
             "TargetName" = "8:mscordaccore_amd64_amd64_6.0.3624.51421.dll"
             "Tag" = "8:"
             "Folder" = "8:_43FFEB8DE0054A8AB0561801704086FA"

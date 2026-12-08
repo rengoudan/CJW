@@ -1,0 +1,17 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- JwwHelper 的纯 C# 实现（原 C++/CLI + MFC 版在 ..\JwwHelper）。
+       程序集名和命名空间保持 JwwHelper，调用方代码无需修改。 -->
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <AssemblyName>JwwHelper</AssemblyName>
+    <RootNamespace>JwwHelper</RootNamespace>
+    <ImplicitUsings>disable</ImplicitUsings>
+    <Nullable>disable</Nullable>
+    <!-- 成员名沿用 Jw_cad 的 m_xxx 命名，与旧 API 保持一致 -->
+    <NoWarn>$(NoWarn);IDE1006;CS1591</NoWarn>
+    <!-- 安装工程(.vdproj)里登记了 JwwHelper.xml，继续生成 -->
+    <GenerateDocumentationFile>true</GenerateDocumentationFile>
+  </PropertyGroup>
+
+</Project>

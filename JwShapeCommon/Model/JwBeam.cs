@@ -1487,7 +1487,7 @@ namespace JwShapeCommon
                 var S = xh.ToString("D4");
                 StringBuilder sb = new StringBuilder();
                 sb.Append("START\r\n");
-                sb.Append(string.Format("{0},{1},{2},{3},,, {4}, 0.0, {5}, {6}, 0, 0.0, 0.0\r\n", xh.ToString("D4"), this.GongQu, this.BeamCode, jiebie, CsvSteelName(), Length, "1"));
+                sb.Append(string.Format("{0},{1}-,{2},{3},,, {4}, 0.0, {5}, {6}, 0, 0.0, 0.0\r\n", xh.ToString("D4"), this.GongQu, this.BeamCode, jiebie, CsvSteelName(), Length, "1"));
                 sb.Append("0, 0, 0, , 0, 0\r\n");
                 var rights = JwHoleMachinings.Where(t => t.HasRight).OrderBy(t => t.RelativeStartDistance).ToList();
 

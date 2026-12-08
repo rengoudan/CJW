@@ -21,6 +21,7 @@ namespace RGBControls.Classes
         public static async Task<int> ImportFilesAsync(IWin32Window owner, JwProjectMainData main, IReadOnlyList<string> paths)
         {
             if (paths.Count == 0) return 0;
+            if (!LicenseGate.Require(JwLicense.Features.Parse)) return 0; // 2026年12月8日 ライセンス
             var service = ServiceFactory.GetInstance().CreateJwProjectMainService();
             var (parsed, planned) = await service.GetFloorCapacityAsync(main.Id);
             int remaining = Math.Max(0, JwProjectMainService.MaxImportableFloors(planned) - parsed);

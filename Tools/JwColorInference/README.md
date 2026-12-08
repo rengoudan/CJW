@@ -16,8 +16,8 @@ JwColorInference trial --db <jwdata.db> --case <工事名>/<階名>=<図面.jww>
 例（在项目根目录执行）：
 
 ```
-Tools\JwColorInference\bin\x64\Debug\net6.0-windows\JwColorInference.exe check ^
-  --db RGBJWMain\bin\Debug\net6.0-windows\jwdata.db ^
+Tools\JwColorInference\bin\x64\Debug\net10.0-windows\JwColorInference.exe check ^
+  --db RGBJWMain\bin\Debug\net10.0-windows\jwdata.db ^
   --case A/2FC3=2FC.jww --case E/1伏図=1伏図.jww --case E/2伏図=2伏図.jww
 ```
 

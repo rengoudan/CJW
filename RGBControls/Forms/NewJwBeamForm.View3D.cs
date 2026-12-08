@@ -53,6 +53,11 @@ namespace RGBJWMain.Forms
         private void ApplyViewMode()
         {
             bool show3D = _radio3D?.Checked == true;
+            if (show3D && !RGBControls.Classes.LicenseGate.Require(JwLicense.Features.View3D)) // 2026年12月8日 ライセンス
+            {
+                _radio2D!.Checked = true; // 2D に戻す（_radio3D の CheckedChanged でもう一度ここに来る）
+                return;
+            }
             if (show3D && _beam3D == null)
             {
                 // 2D 図と同じく、CSV 1 行（縦穴数1）を EllipseSpacing ピッチの 2 穴で表示する

@@ -1,0 +1,12 @@
+<Project>
+
+  <!-- 全工程共通设置（在各工程文件之后导入）。
+
+       WFO1000：.NET 9 起，控件上的公开属性若没有标注 DesignerSerializationVisibility，
+       WinForms 分析器会报错。这里先关掉，行为与 .NET 6 时完全相同（设计器照旧序列化这些属性）。
+       以后要逐个标注时，把这一项删掉即可看到全部位置。 -->
+  <PropertyGroup>
+    <NoWarn>$(NoWarn);WFO1000</NoWarn>
+  </PropertyGroup>
+
+</Project>

@@ -281,7 +281,7 @@ namespace RGBControls.Pages
             }
             if (e.Text.Equals("梁製造CSV"))
             {
-                if (selectedsubData != null)
+                if (selectedsubData != null && LicenseGate.Require(JwLicense.Features.Csv)) // 2026年12月8日 ライセンス
                 {
                     if (selectedsubData.JwBeamDatas.Count > 0)
                     {
@@ -357,7 +357,7 @@ namespace RGBControls.Pages
             }
             if (e.Text.Equals("3D 表示（建物全体）")) // 2026年11月27日
             {
-                if (_selectedMainData != null)
+                if (_selectedMainData != null && LicenseGate.Require(JwLicense.Features.View3D)) // 2026年12月8日 ライセンス
                 {
                     using var f = new Building3DForm(_selectedMainData);
                     f.ShowDialog(this);
