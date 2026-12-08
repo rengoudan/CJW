@@ -3,7 +3,7 @@
   <!-- JwwHelper 的纯 C# 实现（原 C++/CLI + MFC 版在 ..\JwwHelper）。
        程序集名和命名空间保持 JwwHelper，调用方代码无需修改。 -->
   <PropertyGroup>
-    <TargetFramework>net6.0</TargetFramework>
+    <TargetFramework>net10.0</TargetFramework>
     <AssemblyName>JwwHelper</AssemblyName>
     <RootNamespace>JwwHelper</RootNamespace>
     <ImplicitUsings>disable</ImplicitUsings>

@@ -12,10 +12,10 @@ JwRegressionCheck --db <jwdata.db> --project <工事名> --floor <階名>
 例（项目根目录下执行）：
 
 ```
-Tools\JwRegressionCheck\bin\x64\Debug\net6.0-windows\JwRegressionCheck.exe ^
-  --db RGBJWMain\bin\Debug\net6.0-windows\jwdata.db --project A --floor 2FC3 ^
+Tools\JwRegressionCheck\bin\x64\Debug\net10.0-windows\JwRegressionCheck.exe ^
+  --db RGBJWMain\bin\Debug\net10.0-windows\jwdata.db --project A --floor 2FC3 ^
   --jww 2FC.jww --csv 2FC-3015-2.csv ^
-  --appconfig RGBJWMain\bin\Debug\net6.0-windows\appconfig.json --repeat 5
+  --appconfig RGBJWMain\bin\Debug\net10.0-windows\appconfig.json --repeat 5
 ```
 
 - 数据库会先复制再打开，**不会修改原数据库**。

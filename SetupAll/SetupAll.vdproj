@@ -723,7 +723,7 @@
         {
             "{5259A561-127C-4D43-A0A1-72F10C7B3BF8}:_61B557D28BD94756BD5E91701E8E5F4A"
             {
-            "SourcePath" = "8:..\\RGBJWMain\\obj\\Release\\net6.0-windows\\win-x64\\apphost.exe"
+            "SourcePath" = "8:..\\RGBJWMain\\obj\\Release\\net10.0-windows\\win-x64\\apphost.exe"
             "TargetName" = "8:"
             "Tag" = "8:"
             "Folder" = "8:_0223F81A815B421194A1AF8066F40ABF"
