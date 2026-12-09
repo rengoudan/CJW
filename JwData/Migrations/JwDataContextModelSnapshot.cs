@@ -556,6 +556,9 @@ namespace JwData.Migrations
                     b.Property<Point>("Location")
                         .HasColumnType("POINT");
 
+                    b.Property<double>("PairPitch")
+                        .HasColumnType("REAL");
+
                     b.Property<double>("Scale")
                         .HasColumnType("REAL");
 

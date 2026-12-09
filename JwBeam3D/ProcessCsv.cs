@@ -20,6 +20,12 @@ namespace JwBeam3D
         public double Y { get; init; }
         /// <summary>この穴を生成した CSV 行の縦穴数（表示側で対の穴に展開するかの判定に使う）</summary>
         public int VerticalCount { get; init; } = 1;
+        /// <summary>
+        /// 2026年12月10日 この穴を生成した CSV 行の横穴数・横ピッチ。横穴数 1 で横ピッチ &gt; 0 のフランジ行は、
+        /// 対の穴を Y + 横ピッチ に置く（200 勝方の連結端点孔：Y = -(78+調整量)、横ピッチ 156）。
+        /// </summary>
+        public int HorizontalCount { get; init; } = 1;
+        public double HorizontalPitch { get; init; }
         /// <summary>元の CSV 行（ツールチップ表示用）</summary>
         public string SourceLine { get; init; } = "";
         public int LineNumber { get; init; }
@@ -184,8 +190,8 @@ namespace JwBeam3D
                     for (int iy = 0; iy < Math.Max(1, ny); iy++)
                     {
                         double dx = bx + ix * px, y = by + iy * py;
-                        if (head) cur.Holes.Add(new CsvHole { Face = face.Value, Diameter = dia.Value, X = dx, Y = y, VerticalCount = ny, SourceLine = line, LineNumber = lineNo });
-                        if (tail) cur.Holes.Add(new CsvHole { Face = face.Value, Diameter = dia.Value, X = cur.Length - dx, Y = y, VerticalCount = ny, SourceLine = line, LineNumber = lineNo });
+                        if (head) cur.Holes.Add(new CsvHole { Face = face.Value, Diameter = dia.Value, X = dx, Y = y, VerticalCount = ny, HorizontalCount = nx, HorizontalPitch = px, SourceLine = line, LineNumber = lineNo });
+                        if (tail) cur.Holes.Add(new CsvHole { Face = face.Value, Diameter = dia.Value, X = cur.Length - dx, Y = y, VerticalCount = ny, HorizontalCount = nx, HorizontalPitch = px, SourceLine = line, LineNumber = lineNo });
                     }
             }
             return products;

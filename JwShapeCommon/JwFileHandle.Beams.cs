@@ -301,6 +301,10 @@ namespace JwShapeCommon
 
             // 2026年12月1日 胜方中心线 → 败方端面的距离由胜方宽度决定：100 胜方 = 50 + 5 = 55，200 胜方 = 100 + 设定间隙（默认 5）= 105
             double winnerOffset = JwFileConsts.WinnerGOffset(winner.WidthType);
+            // 2026年12月10日 记录该端的胜方是否为 200 梁（只用于梁符号计算）
+            bool winnerIs200 = winner.WidthType == BeamWidthType.W200;
+            if (loserIsStart) loser.StartWinnerIs200 = winnerIs200;
+            else loser.EndWinnerIs200 = winnerIs200;
 
             // 败方端部延伸到胜方中心线，记录延伸前的端部坐标
             double initialEnd;

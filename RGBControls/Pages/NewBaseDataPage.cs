@@ -132,6 +132,12 @@ namespace RGBControls.Pages
                 using var f = new RGBControls.Forms.HoleFlagRuleForm();
                 f.ShowDialog(FindForm());
             }, _k, ghost: true));
+            // 2026年12月10日 連結（BR8）取付点の位置（勝方・敗方の幅ごと、RGBControls/Forms/LianjieOffsetForm.cs）
+            actions.Controls.Add(WorkbenchTheme.ActionButton("連結の設定", AntdUI.TTypeMini.Default, () =>
+            {
+                using var f = new RGBControls.Forms.LianjieOffsetForm();
+                f.ShowDialog(FindForm());
+            }, _k, ghost: true));
             actions.Controls.Add(WorkbenchTheme.ActionButton("更新", AntdUI.TTypeMini.Default, () => { _ = ReloadAsync(); }, _k, ghost: true));
             panel.Controls.Add(actions);
 

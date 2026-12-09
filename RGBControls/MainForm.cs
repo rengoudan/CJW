@@ -60,6 +60,7 @@ namespace RGBControls
             JwFileConsts.CsvAllowDecimal = config.Csv.AllowDecimal; // 2026年12月1日
             JwFileConsts.ExcludeDegenerateRectangles = config.Parse.ExcludeDegenerateRectangles;
             RGBControls.Classes.HoleRuleConfig.ApplyFromConfig(); // 2026年12月1日 穴の由来ごとの上・中・下
+            RGBControls.Classes.LianjieOffsetConfig.ApplyFromConfig(); // 2026年12月10日 連結（BR8）取付点の位置
         }
 
         /// <summary>画面を切り替える。Home はホーム（毎回読み直す）。</summary>

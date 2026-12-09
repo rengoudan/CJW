@@ -50,6 +50,8 @@ static class Program
         {
             using var ctx = new JwDataContext(new DbContextOptionsBuilder<JwDataContext>()
                 .UseSqlite($"Data Source={dbCopy}", x => x.UseNetTopologySuite()).Options);
+            // 2026年12月10日 コピーに未適用のマイグレーションを適用する（列が増えたとき旧 DB のままでは読めないため）
+            if (ctx.Database.GetPendingMigrations().Any()) ctx.Database.Migrate();
             var svc = new JwProjectMainService(ctx);
 
             var main = ctx.JwProjectMainDatas.Include(m => m.JwCustomerData).SingleOrDefault(m => m.ProjectName == a["project"]);

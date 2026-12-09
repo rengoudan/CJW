@@ -181,6 +181,7 @@ namespace JwShapeCommon
                 KongNum = data.KongNum,
                 Location = new JWPoint(data.Location.X, data.Location.Y),
                 IsMachining = data.IsMachining,
+                PairPitch = data.PairPitch > 0 ? data.PairPitch : JwFileConsts.EllipseSpacing, // 2026年12月10日
             };
             return hole;
         }

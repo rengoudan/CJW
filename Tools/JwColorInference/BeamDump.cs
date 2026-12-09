@@ -46,6 +46,12 @@ static class BeamDump
         foreach (var t in h.Touchs.OrderBy(t => Math.Round(t.JieChuPoint.X, 4)).ThenBy(t => Math.Round(t.JieChuPoint.Y, 4)))
             sb.AppendLine($"T ({F(t.JieChuPoint.X)},{F(t.JieChuPoint.Y)}) win={Desc(t.WinnerBeam)} lose={Desc(t.LoserBeam)} " +
                           $"g=({F(t.BFJwHoleG.Location.X)},{F(t.BFJwHoleG.Location.Y)})");
+        // 2026年12月10日 連結（BR8）の取付点と連結孔（勝方・敗方の幅も出す）
+        string Pt(JWPoint? p) => p == null ? "-" : $"({F(p.X)},{F(p.Y)})";
+        string Ep(JwPointBeam? e) => e == null ? "-" : $"{Pt(e.RealPoint)} hole={Pt(e.Hole?.Location)} hb={Desc(e.Hole?.Beam)} p={Pitch(e.Hole)}";
+        foreach (var lj in h.LianjieSingles.Where(l => l.IsCreateSuccess)
+                     .OrderBy(l => Math.Round(l.Start?.RealPoint?.X ?? 0, 3)).ThenBy(l => Math.Round(l.Start?.RealPoint?.Y ?? 0, 3)))
+            sb.AppendLine($"L len={lj.Length:0} S={Ep(lj.Start)} E={Ep(lj.End)}");
         foreach (var bd in h._beamdatas.OrderBy(x => x.BeamCode))
             sb.AppendLine($"D {bd.BeamCode} len={bd.Length:0.0} {WidthOfData(bd)}");
 
@@ -63,6 +69,40 @@ static class BeamDump
             catch (Exception ex) { sb.AppendLine($"== W={(int)b.WidthType} {b.BeamCode} error {ex.Message}"); }
         }
 
+        // 2026年12月10日 連結孔のある 200 幅の梁（勝方 200）の CSV と伏図（下F）の孔
+        foreach (var b in h.Beams.Where(b => !b.IsParentBeam && b.WidthType == BeamWidthType.W200
+                                             && b.Holes.Any(x => x.FirstCreateFrom == HoleCreateFrom.Lianjie)))
+        {
+            try
+            {
+                b.holeorder();
+                sb.AppendLine($"== CSV200 {b.DirectionType} c={F(b.Center)}");
+                sb.Append(b.ToProcessCsv());
+                foreach (var e in b.DrawBeamWithHoleToJww(false).OfType<JwwHelper.JwwEnko>().OrderBy(e => Math.Round(e.m_start_y, 3)).ThenBy(e => Math.Round(e.m_start_x, 3)))
+                    sb.AppendLine($"   F ({F(e.m_start_x)},{F(e.m_start_y)})");
+            }
+            catch (Exception ex) { sb.AppendLine($"== CSV200 error {ex.Message}"); }
+        }
+
+        // 2026年12月10日 階の CSV の序号：CSV 対象外の梁があっても連続していること（2 本目を対象外にして確認）
+        try
+        {
+            var canvas = h.jwCanvas ?? h.CreateCanvas();
+            canvas.JwProjectSubData ??= new JwProjectSubData { FloorName = "T" };
+            var csvBeams = canvas.Beams.Where(b => !b.IsParentBeam).ToList();
+            foreach (var b in canvas.Beams) b.holeorder();
+            if (csvBeams.Count > 1) csvBeams[1].HasCsv = false;
+            var nums = canvas.ToProcessCsv().Split("\r\n")
+                .Where(l => l.Length > 5 && l[..4].All(char.IsDigit) && l[4] == ',').Select(l => l[..4]).ToList();
+            sb.AppendLine($"== SEQ beams={canvas.Beams.Count} rows={nums.Count} {string.Join(" ", nums)}");
+            // 一括出力「まとめる／続ける」：同じ階を 2 回つないで、連番が続き・ファイル頭が 1 回だけであること
+            var joined = canvas.ToProcessCsv(1, true, out int n1) + canvas.ToProcessCsv(n1, false, out int n2);
+            var jn = joined.Split("\r\n").Where(l => l.Length > 5 && l[..4].All(char.IsDigit) && l[4] == ',').Select(l => int.Parse(l[..4])).ToList();
+            bool seqOk = jn.SequenceEqual(Enumerable.Range(1, jn.Count));
+            sb.AppendLine($"== SEQ2 next={n1},{n2} rows={jn.Count} first={jn.FirstOrDefault()} last={jn.LastOrDefault()} continuous={seqOk} headers={joined.Split("\r\n").Count(l => l == "CBF V2.0")}");
+        }
+        catch (Exception ex) { sb.AppendLine($"== SEQ error {ex.Message}"); }
+
         if (outPath != null) File.WriteAllText(outPath, sb.ToString());
         Console.Write(sb.ToString().Split('\n')[0] + "\n");
         var widths = h.Beams.GroupBy(Desc).Select(g => $"{g.Key}:{g.Count()}");
@@ -70,8 +110,16 @@ static class BeamDump
     }
 
     // 変更前は幅のプロパティが無いので、反射で読む（あれば）
-    static string Desc(JwBeam b)
+    // 変更前は PairPitch が無いので反射で読む
+    static string Pitch(JwHole? h)
     {
+        var p = h == null ? null : typeof(JwHole).GetProperty("PairPitch");
+        return p == null ? "-" : Convert.ToDouble(p.GetValue(h)).ToString("0");
+    }
+
+    static string Desc(JwBeam? b)
+    {
+        if (b == null) return "-";
         var p = typeof(JwBeam).GetProperty("SectionWidth") ?? (System.Reflection.MemberInfo?)typeof(JwBeam).GetField("SectionWidth") as System.Reflection.PropertyInfo;
         var f = typeof(JwBeam).GetField("SectionWidth");
         object? v = p?.GetValue(b) ?? f?.GetValue(b);

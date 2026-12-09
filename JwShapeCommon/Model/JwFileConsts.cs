@@ -187,6 +187,28 @@ namespace JwShapeCommon
         public static double PianchaLianjieValue = 84;
 
         /// <summary>
+        /// 2026年12月10日 連結（BR8）取付点の位置（mm）。[勝方, 敗方]（0 = 幅 100、1 = 幅 200）。
+        ///   LianjieSide：勝方の中心線 → 取付点（勝方の幅方向）
+        ///   LianjieAlong：敗方の孔組中心（G 孔）→ 連結孔・取付点（勝方の長さ方向）
+        /// 「連結の設定」（LianjieOffsetForm）で変更、appconfig.json（LianjieOffsets）に保存、起動時に読み込む。
+        /// 既定の 100/100 は従来と同じ（Side = EllipseSpacing/2 = 28、Along = PianchaLianjieValue = 84）。
+        /// </summary>
+        public static readonly double[,] LianjieSideDefault = { { 28, 28 }, { 78, 78 } };
+        public static readonly double[,] LianjieAlongDefault = { { 84, 134 }, { 84, 134 } };
+        public static double[,] LianjieSide = (double[,])LianjieSideDefault.Clone();
+        public static double[,] LianjieAlong = (double[,])LianjieAlongDefault.Clone();
+
+        private static int WidthIndex(BeamWidthType? t) => t == BeamWidthType.W200 ? 1 : 0;
+
+        /// <summary>勝方中心線から連結取付点までの距離（mm）</summary>
+        public static double LianjieSideMm(BeamWidthType? winner, BeamWidthType? loser) =>
+            LianjieSide[WidthIndex(winner), WidthIndex(loser)];
+
+        /// <summary>敗方の孔組中心から連結孔・取付点までの距離（mm）</summary>
+        public static double LianjieAlongMm(BeamWidthType? winner, BeamWidthType? loser) =>
+            LianjieAlong[WidthIndex(winner), WidthIndex(loser)];
+
+        /// <summary>
         /// 2026年12月1日 G 端上下（翼缘）的追加孔列与 K柱・下階柱的翼缘孔列的最小中心距（mm）。
         /// 小于此值时去掉 G 端的追加孔列（优先保留柱的上下孔），该梁作为「要確認」提示。0 = 不去掉。
         /// 可在「穴の設定」（HoleFlagRuleForm）中修改，保存在 appconfig.json（HoleRules.GExtraPillarMinGap），启动时读入。

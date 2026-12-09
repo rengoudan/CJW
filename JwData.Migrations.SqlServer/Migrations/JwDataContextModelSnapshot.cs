@@ -660,6 +660,9 @@ namespace JwData.Migrations.SqlServer.Migrations
                     b.Property<Point>("Location")
                         .HasColumnType("geometry");
 
+                    b.Property<double>("PairPitch")
+                        .HasColumnType("float");
+
                     b.Property<long>("RowNo")
                         .ValueGeneratedOnAdd()
                         .HasColumnType("bigint");

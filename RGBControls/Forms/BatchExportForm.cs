@@ -27,8 +27,25 @@ namespace RGBControls.Forms
         private readonly List<JwProjectSubData> _subs;
 
         public List<Kind> SelectedKinds => _kinds.CheckedIndices.Cast<int>().Select(i => Kinds[i].Kind).ToList();
-        public List<JwProjectSubData> SelectedFloors => _floors.CheckedIndices.Cast<int>().Select(i => _subs[i]).ToList();
+
+        /// <summary>2026年12月10日 勾选的楼层，按勾选的顺序（出力顺・CSV 序号的顺序）。初始全选时为列表顺序。</summary>
+        public List<JwProjectSubData> SelectedFloors => _checkOrder.Select(i => _subs[i]).ToList();
         public string Folder => _folder.Text;
+
+        /// <summary>2026年12月10日 CSV：多个楼层写到同一个文件（序号跨楼层连续）。仅 CSV 勾选且 2 个以上楼层时有效。</summary>
+        public bool CsvSingleFile => CsvOptionsActive && _rbSingle.Checked;
+
+        /// <summary>2026年12月10日 CSV：分文件时序号跨文件延续（只计实际导出的楼层）。</summary>
+        public bool CsvContinueNumbering => CsvOptionsActive && _rbSeparate.Checked && _chkContinue.Checked;
+
+        private bool CsvOptionsActive => SelectedKinds.Contains(Kind.Csv) && _checkOrder.Count >= 2;
+
+        private readonly List<int> _checkOrder = new();
+        private readonly Label _orderLabel;
+        private readonly GroupBox _csvBox;
+        private readonly RadioButton _rbSeparate = new() { Text = "階ごとに別ファイル", AutoSize = true, Checked = true };
+        private readonly RadioButton _rbSingle = new() { Text = "1 つのファイルにまとめる（連番は階をまたいで続く）", AutoSize = true };
+        private readonly CheckBox _chkContinue = new() { Text = "連番を前の階のファイルから続ける", AutoSize = true };
 
         /// <summary>2026年12月5日 出力する工事フォルダ（作業フォルダのときはそのもの、従来の選択なら「選んだフォルダ\工事名」）。</summary>
         public string ProjectFolder => _workFolderMode ? Folder : Path.Combine(Folder, _projectName);
@@ -49,7 +66,7 @@ namespace RGBControls.Forms
             MaximizeBox = MinimizeBox = false;
             ShowInTaskbar = false;
             Font = new Font("Microsoft Sans Serif", 10.5f); // UiFont が日本語 UI フォントへ置き換える
-            ClientSize = new Size((int)(620 * k), (int)(470 * k));
+            ClientSize = new Size((int)(620 * k), (int)(590 * k));
 
             _kinds = new CheckedListBox { CheckOnClick = true, IntegralHeight = false, Dock = DockStyle.Fill };
             foreach (var (_, name) in Kinds) _kinds.Items.Add(name, true);
@@ -64,8 +81,18 @@ namespace RGBControls.Forms
             allOff.LinkClicked += (s, e) => { for (int i = 0; i < _floors.Items.Count; i++) _floors.SetItemChecked(i, false); };
             var floorLinks = new FlowLayoutPanel { Dock = DockStyle.Bottom, Height = (int)(26 * k) };
             floorLinks.Controls.AddRange(new Control[] { allOn, allOff });
-            var floorBox = new GroupBox { Text = "出力する階", Dock = DockStyle.Fill, Padding = new Padding(6) };
+            // 2026年12月10日 出力順＝勾选的顺序（CSV の連番もこの順）。初始全选时为列表顺序
+            for (int i = 0; i < _subs.Count; i++) _checkOrder.Add(i);
+            _orderLabel = new Label { Dock = DockStyle.Bottom, Height = (int)(40 * k), ForeColor = Color.DimGray, AutoEllipsis = true };
+            _floors.ItemCheck += (s, e) =>
+            {
+                _checkOrder.Remove(e.Index);
+                if (e.NewValue == CheckState.Checked) _checkOrder.Add(e.Index);
+                UpdateOrderAndCsvOptions();
+            };
+            var floorBox = new GroupBox { Text = "出力する階（チェックした順に出力）", Dock = DockStyle.Fill, Padding = new Padding(6) };
             floorBox.Controls.Add(_floors);
+            floorBox.Controls.Add(_orderLabel);
             floorBox.Controls.Add(floorLinks);
 
             var lists = new Panel { Dock = DockStyle.Fill, Padding = new Padding(10, 8, 10, 0) };
@@ -96,6 +123,18 @@ namespace RGBControls.Forms
                 Text = (_workFolderMode ? "工事の作業フォルダへ" : $"出力先の下に「{main.ProjectName}」フォルダを作り、")
                      + "階ごとに jww／csv フォルダへ出力します（同名のファイルがあれば開始前に確認します。それ以外のファイルは消しません）。",
             };
+            // 2026年12月10日 梁製造CSV の出力方法（CSV を選び、階を 2 つ以上選んだときだけ有効）
+            var csvRows = new FlowLayoutPanel { Dock = DockStyle.Fill, FlowDirection = FlowDirection.TopDown, WrapContents = false };
+            _chkContinue.Margin = new Padding((int)(24 * k), 0, 3, 3);
+            csvRows.Controls.AddRange(new Control[] { _rbSeparate, _chkContinue, _rbSingle });
+            _csvBox = new GroupBox { Text = "梁製造CSV の出力方法（複数の階）", Dock = DockStyle.Fill, Padding = new Padding(8, 4, 8, 4) };
+            _csvBox.Controls.Add(csvRows);
+            var csvPanel = new Panel { Dock = DockStyle.Bottom, Height = (int)(110 * k), Padding = new Padding(10, 6, 10, 0) };
+            csvPanel.Controls.Add(_csvBox);
+            _rbSeparate.CheckedChanged += (s, e) => _chkContinue.Enabled = _csvBox.Enabled && _rbSeparate.Checked;
+            // ItemCheck は変更前に呼ばれるので、反映後に更新する
+            _kinds.ItemCheck += (s, e) => BeginInvoke(new Action(UpdateOrderAndCsvOptions));
+
             var folderPanel = new Panel { Dock = DockStyle.Bottom, Height = (int)(84 * k), Padding = new Padding(10, 6, 10, 0) };
             folderPanel.Controls.Add(note);
             folderPanel.Controls.Add(folderRow);
@@ -121,8 +160,20 @@ namespace RGBControls.Forms
             CancelButton = cancel;
 
             Controls.Add(lists);
+            Controls.Add(csvPanel);
             Controls.Add(folderPanel);
             Controls.Add(bottom);
+            UpdateOrderAndCsvOptions();
+        }
+
+        /// <summary>2026年12月10日 出力順の表示と、CSV 出力方法の有効／無効を更新する。</summary>
+        private void UpdateOrderAndCsvOptions()
+        {
+            _orderLabel.Text = _checkOrder.Count == 0 ? "出力順：（階が選ばれていません）"
+                : "出力順：" + string.Join(" → ", _checkOrder.Select(i => _subs[i].FloorName));
+            bool active = CsvOptionsActive;
+            _csvBox.Enabled = active;
+            _chkContinue.Enabled = active && _rbSeparate.Checked;
         }
     }
 }

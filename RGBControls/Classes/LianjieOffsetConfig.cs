@@ -1,0 +1,54 @@
+using JwShapeCommon;
+using JwSharedConfig.Config;
+using JwSharedConfig.Models;
+
+namespace RGBControls.Classes
+{
+    /// <summary>
+    /// 2026年12月10日 appconfig.json の LianjieOffsets（連結 BR8 取付点の位置）と JwFileConsts.LianjieSide / LianjieAlong の受け渡し。
+    /// 配列の添字：[勝方, 敗方]（0 = 幅 100、1 = 幅 200）。
+    /// </summary>
+    public static class LianjieOffsetConfig
+    {
+        public const double MaxValue = 1000;
+
+        /// <summary>設定ファイルの値を解析用の表に反映する（起動時・保存後）。</summary>
+        public static void ApplyFromConfig()
+        {
+            var s = AppConfigManager.Current.LianjieOffsets ?? new LianjieOffsetSettings();
+            var side = new double[2, 2];
+            var along = new double[2, 2];
+            Set(side, 0, 0, s.W100L100Side, true); Set(along, 0, 0, s.W100L100Along, false);
+            Set(side, 1, 0, s.W200L100Side, true); Set(along, 1, 0, s.W200L100Along, false);
+            Set(side, 0, 1, s.W100L200Side, true); Set(along, 0, 1, s.W100L200Along, false);
+            Set(side, 1, 1, s.W200L200Side, true); Set(along, 1, 1, s.W200L200Along, false);
+            JwFileConsts.LianjieSide = side;
+            JwFileConsts.LianjieAlong = along;
+        }
+
+        private static void Set(double[,] table, int w, int l, double v, bool isSide)
+        {
+            var def = isSide ? JwFileConsts.LianjieSideDefault : JwFileConsts.LianjieAlongDefault;
+            table[w, l] = Normalize(v, def[w, l]);
+        }
+
+        /// <summary>負数・NaN・大きすぎる値は既定値にする。</summary>
+        public static double Normalize(double v, double def) =>
+            double.IsNaN(v) || v <= 0 || v > MaxValue ? def : v;
+
+        /// <summary>保存して解析用の表に反映する。side / along は [勝方, 敗方]。</summary>
+        public static void Save(double[,] side, double[,] along)
+        {
+            var cfg = AppConfigManager.Current;
+            cfg.LianjieOffsets = new LianjieOffsetSettings
+            {
+                W100L100Side = side[0, 0], W100L100Along = along[0, 0],
+                W200L100Side = side[1, 0], W200L100Along = along[1, 0],
+                W100L200Side = side[0, 1], W100L200Along = along[0, 1],
+                W200L200Side = side[1, 1], W200L200Along = along[1, 1],
+            };
+            AppConfigManager.Save();
+            ApplyFromConfig();
+        }
+    }
+}

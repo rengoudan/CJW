@@ -883,6 +883,14 @@ namespace JwShapeCommon
         /// <summary>終点が G 端のときの同上</summary>
         public double EndGOffset = 55;
 
+        /// <summary>
+        /// 2026年12月10日 起点が G 端で、勝方が 200 幅の梁か（梁符号の計算だけに使う。芯々長・描画・CSV には影響しない）
+        /// </summary>
+        public bool StartWinnerIs200;
+
+        /// <summary>終点の同上</summary>
+        public bool EndWinnerIs200;
+
         /// <summary>幅の情報（幅・区分・G 端の距離）を写す（切断した子梁、DB からの復元用）</summary>
         public void CopyWidthFrom(JwBeam other)
         {
@@ -890,6 +898,8 @@ namespace JwShapeCommon
             WidthType = other.WidthType;
             StartGOffset = other.StartGOffset;
             EndGOffset = other.EndGOffset;
+            StartWinnerIs200 = other.StartWinnerIs200;
+            EndWinnerIs200 = other.EndWinnerIs200;
         }
 
         public void CopyWidthFrom(JwBeamData other)
@@ -1379,7 +1389,9 @@ namespace JwShapeCommon
             }
             if (jwHoleMachining.RealLocation < maxb && jwHoleMachining.RealLocation > minb)
             {
-                var z = JwHoleMachinings.Find(t => Math.Round(t.RealLocation, 2) == Math.Round(jwHoleMachining.RealLocation,2));
+                // 2026年12月10日 孔距不同的列（200 胜方的连结端点孔）不与其他列合流，各自保留
+                var z = JwHoleMachinings.Find(t => Math.Round(t.RealLocation, 2) == Math.Round(jwHoleMachining.RealLocation,2)
+                                                   && Math.Abs(t.PairPitch - jwHoleMachining.PairPitch) < 1e-6);
                 if (z == null)
                 {
                     this.JwHoleMachinings.Add(jwHoleMachining);
@@ -1427,7 +1439,8 @@ namespace JwShapeCommon
                     HasLeft = true,
                     HasRight=false,
                     HasTop= false,
-                    HoleCreateFrom = hole.FirstCreateFrom
+                    HoleCreateFrom = hole.FirstCreateFrom,
+                    PairPitch = hole.PairPitch, // 2026年12月10日 200 胜方时 156
                 };
                 //JwHoleMachinings.Add(preleft);
                 reifneedaddm(preleft);
@@ -1470,12 +1483,15 @@ namespace JwShapeCommon
         /// 2026年11月21日 输出某一面的孔行，并去掉完全相同的行（同一位置不重复钻孔）。
         /// 原来的 Distinct(JwHoleMachiningComparint) 按 Id(GUID) 比较，实际不会去掉任何重复。
         /// </summary>
-        private static void AppendCsvHoleLines(StringBuilder sb, IEnumerable<JwHoleMachining> holes, double y)
+        private static void AppendCsvHoleLines(StringBuilder sb, IEnumerable<JwHoleMachining> holes, double y, bool flange = false)
         {
             var seen = new HashSet<string>(StringComparer.Ordinal);
             foreach (var h in holes)
             {
-                var line = h.ToCsvString(y);
+                // 2026年12月10日 非标准孔距（200 胜方的连结端点孔，只在翼缘）：Y = -(孔距/2 + 调整量)、横ピッチ = 孔距
+                var line = flange && h.HasCustomPitch
+                    ? h.ToCsvString(-(h.PairPitch / 2 + JwFileConsts.CsvYTiaozheng), h.PairPitch)
+                    : h.ToCsvString(y);
                 if (seen.Add(line)) sb.Append(line);
             }
         }
@@ -1487,7 +1503,7 @@ namespace JwShapeCommon
                 var S = xh.ToString("D4");
                 StringBuilder sb = new StringBuilder();
                 sb.Append("START\r\n");
-                sb.Append(string.Format("{0},{1}-,{2},{3},,, {4}, 0.0, {5}, {6}, 0, 0.0, 0.0\r\n", xh.ToString("D4"), this.GongQu, this.BeamCode, jiebie, CsvSteelName(), Length, "1"));
+                sb.Append(string.Format("{0},{1}-,{2}-,{3},,, {4}, 0.0, {5}, {6}, 0, 0.0, 0.0\r\n", xh.ToString("D4"), this.GongQu, this.BeamCode, jiebie, CsvSteelName(), Length, "1"));
                 sb.Append("0, 0, 0, , 0, 0\r\n");
                 var rights = JwHoleMachinings.Where(t => t.HasRight).OrderBy(t => t.RelativeStartDistance).ToList();
 
@@ -1502,7 +1518,7 @@ namespace JwShapeCommon
                 sb.Append("右面穴\r\n");
                 if (rights.Count > 0)
                 {
-                    AppendCsvHoleLines(sb, rights, -ry);
+                    AppendCsvHoleLines(sb, rights, -ry, flange: true);
                 }
                 sb.Append("上面穴\r\n");
                 if (tops.Count > 0)
@@ -1512,7 +1528,7 @@ namespace JwShapeCommon
                 sb.Append("左面穴\r\n");
                 if (lefts.Count > 0)
                 {
-                    AppendCsvHoleLines(sb, lefts, -ry);
+                    AppendCsvHoleLines(sb, lefts, -ry, flange: true);
                 }
                 sb.Append("END\r\n");
                 sb.Append("\r\n");
@@ -1649,13 +1665,13 @@ namespace JwShapeCommon
                     {
                         if (this.DirectionType == BeamDirectionType.Horizontal)
                         {
-                            jd.Add(createhole(th.RealLocation, Center + JwFileConsts.Kongjing / (2 * JwFileConsts.JwScale)));
-                            jd.Add(createhole(th.RealLocation, Center - JwFileConsts.Kongjing / (2 * JwFileConsts.JwScale)));
+                            jd.Add(createhole(th.RealLocation, Center + PairHalf(th)));
+                            jd.Add(createhole(th.RealLocation, Center - PairHalf(th)));
                         }
                         else if (this.DirectionType == BeamDirectionType.Vertical)
                         {
-                            jd.Add(createhole(Center + JwFileConsts.Kongjing / (2 * JwFileConsts.JwScale), th.RealLocation));
-                            jd.Add(createhole(Center - JwFileConsts.Kongjing / (2 * JwFileConsts.JwScale), th.RealLocation));
+                            jd.Add(createhole(Center + PairHalf(th), th.RealLocation));
+                            jd.Add(createhole(Center - PairHalf(th), th.RealLocation));
                         }
                     }
                 }   
@@ -1669,19 +1685,26 @@ namespace JwShapeCommon
                     {
                         if (this.DirectionType == BeamDirectionType.Horizontal)
                         {
-                            jd.Add(createhole(bh.RealLocation, Center - JwFileConsts.Kongjing / (2 * JwFileConsts.JwScale)));
-                            jd.Add(createhole(bh.RealLocation, Center + JwFileConsts.Kongjing / (2 * JwFileConsts.JwScale)));
+                            jd.Add(createhole(bh.RealLocation, Center - PairHalf(bh)));
+                            jd.Add(createhole(bh.RealLocation, Center + PairHalf(bh)));
                         }
                         else if (this.DirectionType == BeamDirectionType.Vertical)
                         {
-                            jd.Add(createhole(Center - JwFileConsts.Kongjing / (2 * JwFileConsts.JwScale), bh.RealLocation));
-                            jd.Add(createhole(Center + JwFileConsts.Kongjing / (2 * JwFileConsts.JwScale), bh.RealLocation));
+                            jd.Add(createhole(Center - PairHalf(bh), bh.RealLocation));
+                            jd.Add(createhole(Center + PairHalf(bh), bh.RealLocation));
                         }
                     }
                 }
             }
             return jd;
         }
+
+        /// <summary>
+        /// 2026年12月10日 一对孔的半间距（图面单位）：标准列为原来的 Kongjing/2，
+        /// 非标准孔距（200 胜方的连结端点孔）为 PairPitch/2（默认 78）。
+        /// </summary>
+        private static double PairHalf(JwHoleMachining m) =>
+            (m.HasCustomPitch ? m.PairPitch : JwFileConsts.Kongjing) / (2 * JwFileConsts.JwScale);
 
         private JwwEnko createhole(double x, double y)
         {

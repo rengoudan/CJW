@@ -304,19 +304,27 @@ namespace JwShapeCommon.Model
         public void createTBLF()
         {
             double half = JwFileConsts.EllipseSpacing / (2 * JwFileConsts.JwScale);
+            // 2026年12月10日 上下一对孔的半间距用 PairPitch（连结端点孔 + 200 胜方时为 78，其他与原来相同）
+            double halfY = PairPitch / (2 * JwFileConsts.JwScale);
             if (KongNum == 2)
             {
-                TopLeft = new JWPoint(Location.X, Location.Y + half);
-                BottomLeft = new JWPoint(Location.X, Location.Y - half);
+                TopLeft = new JWPoint(Location.X, Location.Y + halfY);
+                BottomLeft = new JWPoint(Location.X, Location.Y - halfY);
             }
             else
             {
-                TopLeft = new JWPoint(Location.X - half, Location.Y + half);
-                BottomLeft = new JWPoint(Location.X - half, Location.Y - half);
-                TopRight = new JWPoint(Location.X + half, Location.Y + half);
-                BottomRight = new JWPoint(Location.X + half, Location.Y - half);
+                TopLeft = new JWPoint(Location.X - half, Location.Y + halfY);
+                BottomLeft = new JWPoint(Location.X - half, Location.Y - halfY);
+                TopRight = new JWPoint(Location.X + half, Location.Y + halfY);
+                BottomRight = new JWPoint(Location.X + half, Location.Y - halfY);
             }
         }
+
+        /// <summary>
+        /// 2026年12月10日 一对孔（胜方宽度方向）的间距 mm。只有连结（BR8）端点的孔且胜方为 200 时不同（默认 156 = ±78），
+        /// 其他孔都为原来的 EllipseSpacing（56）。保存到 JwHoleData.PairPitch。
+        /// </summary>
+        public double PairPitch { get; set; } = JwFileConsts.EllipseSpacing;
 
         public JwHoleData ToData()
         {
@@ -335,8 +343,8 @@ namespace JwShapeCommon.Model
                 HoleType = HoleType,
                 KongNum = KongNum,
                 Location = new NetTopologySuite.Geometries.Point(Location.X, Location.Y),
-                IsMachining=IsMachining
-
+                IsMachining=IsMachining,
+                PairPitch = PairPitch,
             };
             return holeData;
         }
@@ -377,8 +385,10 @@ namespace JwShapeCommon.Model
         /// </summary>
         /// <param name="ispre"></param>
         /// <returns></returns>
-        public JwHole AppendHole(bool ispre,JwBeam _beam)
+        public JwHole AppendHole(bool ispre,JwBeam _beam, double alongMm = double.NaN)
         {
+            // 2026年12月10日 连结孔离 G 孔的距离：按胜方・败方宽度传入（未指定时为原来的 PianchaLianjieValue）
+            double d = (double.IsNaN(alongMm) ? JwFileConsts.PianchaLianjieValue : alongMm) / JwFileConsts.JwScale;
             JwHole hole = new JwHole();
             hole.Id = Guid.NewGuid().ToString();
             hole.IsMachining = true;
@@ -388,14 +398,14 @@ namespace JwShapeCommon.Model
             {
                 if(_beam.DirectionType== BeamDirectionType.Horizontal)
                 {
-                    x = Location.X - JwFileConsts.PianchaLianjieValue / JwFileConsts.JwScale;
+                    x = Location.X - d;
                     y = Location.Y ;
                     hole.HoleCenter = x;
                 }
                 else
                 {
                     x = Location.X ;
-                    y = Location.Y - JwFileConsts.PianchaLianjieValue / JwFileConsts.JwScale;
+                    y = Location.Y - d;
                     hole.HoleCenter = y;
                 }
             }
@@ -403,14 +413,14 @@ namespace JwShapeCommon.Model
             {
                 if(_beam.DirectionType== BeamDirectionType.Horizontal)
                 {
-                    x = Location.X+ JwFileConsts.PianchaLianjieValue / JwFileConsts.JwScale;
+                    x = Location.X+ d;
                     y = Location.Y;
                     hole.HoleCenter = x;
                 }
                 else
                 {
                     x = Location.X ;
-                    y = Location.Y+ JwFileConsts.PianchaLianjieValue / JwFileConsts.JwScale;
+                    y = Location.Y+ d;
                     hole.HoleCenter = y;
                 }
             }

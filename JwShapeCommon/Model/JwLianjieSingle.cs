@@ -292,7 +292,9 @@ namespace JwShapeCommon.Model
         {
             if(!isjs)
             {
-                double banjing = JwFileConsts.EllipseSpacing / (2 * JwFileConsts.JwScale);
+                SideOffset = JwFileConsts.LianjieSideMm(Touch.WinnerBeam?.WidthType, Touch.LoserBeam?.WidthType);
+                double banjing = SideOffset / JwFileConsts.JwScale;
+                double along = JwFileConsts.LianjieAlongMm(Touch.WinnerBeam?.WidthType, Touch.LoserBeam?.WidthType) / JwFileConsts.JwScale;
                 if (this.LianjieType == BeamDirectionType.Horizontal)
                 {
                     double pinayix = (int)this.Direct;
@@ -309,7 +311,7 @@ namespace JwShapeCommon.Model
                     //double realy = Touch.WinnerBeam.Center + ((int)Direct) * 50;
 
                     //double realx = Touch.LoserBeam.Center + pinayix * (100 / JwFileConsts.JwScale);
-                    double realx = Touch.LoserBeam.Center + pinayix * (84 / JwFileConsts.JwScale);
+                    double realx = Touch.LoserBeam.Center + pinayix * along;
                     this.RealPoint = new JWPoint(realx, realy);
                 }
                 else
@@ -328,7 +330,7 @@ namespace JwShapeCommon.Model
                     //realx = Touch.WinnerBeam.Center + ((int)Direct) * 50;
 
                     //realy= Touch.LoserBeam.Center + pinayix * (100 / JwFileConsts.JwScale);
-                    realy = Touch.LoserBeam.Center + pinayix * (84 / JwFileConsts.JwScale);
+                    realy = Touch.LoserBeam.Center + pinayix * along;
 
                     this.RealPoint = new JWPoint(realx, realy);
                 }
@@ -343,7 +345,7 @@ namespace JwShapeCommon.Model
             this.RealPointOriginal = this.RealPoint;
             double x=Hole.Location.X;
             double y=Hole.Location.Y;
-            double banjing = JwFileConsts.EllipseSpacing / (2 * JwFileConsts.JwScale);
+            double banjing = SideOffset / JwFileConsts.JwScale;
             switch (Position)
             {
                 case LianjiePosition.Up:
@@ -363,6 +365,12 @@ namespace JwShapeCommon.Model
             }
             RealPoint=new JWPoint(x, y);
         }
+
+        /// <summary>
+        /// 2026年12月10日 取付点离胜方中心线的距离（mm）。按胜方・败方宽度取值（JwFileConsts.LianjieSideMm），
+        /// 孔被替换后 Recalculate 也用它。默认 = 原来的 EllipseSpacing/2。
+        /// </summary>
+        public double SideOffset { get; set; } = JwFileConsts.EllipseSpacing / 2;
 
         /// <summary>
         /// 设计图里表示的 接触点

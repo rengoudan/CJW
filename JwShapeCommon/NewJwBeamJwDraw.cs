@@ -848,9 +848,9 @@ namespace JwShapeCommon
             double bcy = -_jiangeY - 2 - 0.5;
             double halfbj = JwFileConsts.Kongjing / (2 * JwFileConsts.JwScale);
             var drawn = new HashSet<(double, double)>();
-            void Column(double x, double y)
+            void Column(double x, double y, double half)
             {
-                foreach (var cy in new[] { y + halfbj, y - halfbj })
+                foreach (var cy in new[] { y + half, y - half })
                 {
                     if (drawn.Add((Math.Round(x, 4), Math.Round(cy, 4)))) createhole(x, cy);
                 }
@@ -858,9 +858,11 @@ namespace JwShapeCommon
             foreach (var mc in _beam.JwHoleMachinings.OrderBy(t => t.RealLocation))
             {
                 double x = Math.Round(mc.RealLocation + offsetX, 2);
-                if (mc.HasRight) Column(x, tcy);
-                if (mc.HasTop) Column(x, ccy);
-                if (mc.HasLeft) Column(x, bcy);
+                // 2026年12月10日 200 胜方的连结端点孔：翼缘上的一对孔按 PairPitch（默认 ±78）
+                double flangeHalf = mc.HasCustomPitch ? mc.PairPitch / (2 * JwFileConsts.JwScale) : halfbj;
+                if (mc.HasRight) Column(x, tcy, flangeHalf);
+                if (mc.HasTop) Column(x, ccy, halfbj);
+                if (mc.HasLeft) Column(x, bcy, flangeHalf);
             }
         }
 

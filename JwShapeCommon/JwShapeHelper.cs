@@ -85,7 +85,8 @@ namespace JwShapeCommon
                             HasPreLinkHole=hole.HasPreLinkHole,
                             IsMachining=hole.IsMachining,
                             IsBias=hole.IsBias,
-                            HoleCenter=hole.HoleCenter
+                            HoleCenter=hole.HoleCenter,
+                            PairPitch=hole.PairPitch, // 2026年12月10日
                         };
                         if(jh.HasLocationCenter)
                         {

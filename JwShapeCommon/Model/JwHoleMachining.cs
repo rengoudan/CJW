@@ -54,16 +54,27 @@ namespace JwShapeCommon.Model
         public bool ManualRight { get; set; }
         public bool ManualTop { get; set; }
 
+        /// <summary>
+        /// 2026年12月10日 这一列在面宽方向的一对孔的间距 mm（来自 JwHole.PairPitch）。
+        /// 只有连结（BR8）端点孔且胜方为 200 时与 EllipseSpacing（56）不同；伏図・单梁图・CSV・3D 都按它处理。
+        /// </summary>
+        public double PairPitch { get; set; } = JwFileConsts.EllipseSpacing;
+
+        /// <summary>2026年12月10日 是否为非标准孔距（需单独输出 CSV 的 Y・横ピッチ，不与标准列合流）</summary>
+        public bool HasCustomPitch => Math.Abs(PairPitch - JwFileConsts.EllipseSpacing) > 1e-6;
+
         /// <summary>手動追加の穴を描く JW の線色（5＝マゼンタ）。通常の穴は 2。</summary>
         public const int ManualPenColor = 5;
 
 
-        public string ToCsvString(double y)
+        public string ToCsvString(double y, double? hxPitch = null)
         {
             // 2026年12月1日 小数を許可しない設定なら、穴位置を整数に四捨五入（0.5 は切り上げ）
             double x = JwFileConsts.CsvAllowDecimal ? RelativeStartDistance : Math.Round(RelativeStartDistance, 0, MidpointRounding.AwayFromZero);
+            // 2026年12月10日 非标准孔距（200 胜方的连结端点孔）：横ピッチ = 孔距（156），由加工机按此打另一个孔
+            double hx = hxPitch ?? JwFileConsts.CsvHxJianju;
             //double ysjv = Math.Abs(Y) + .CsvYwucha;
-            return string.Format("{3},絶対,先端,{0},{1},1,{2},1,{4},\r\n", x.ToString("0.0"), y.ToString("0.0"), JwFileConsts.CsvHxJianju.ToString("0.0"), JwFileConsts.EllipseDiameter.ToString("0.0"), JwFileConsts.CsvZxJianju.ToString("0.0"));
+            return string.Format("{3},絶対,先端,{0},{1},1,{2},1,{4},\r\n", x.ToString("0.0"), y.ToString("0.0"), hx.ToString("0.0"), JwFileConsts.EllipseDiameter.ToString("0.0"), JwFileConsts.CsvZxJianju.ToString("0.0"));
             //return $"{Id},{RelativeStartDistance},{HasLeft},{HasRight},{HasTop}";
         }
 
@@ -113,7 +124,7 @@ namespace JwShapeCommon.Model
             short penColor = (short)(manual ? ManualPenColor : 2);
             var result = new List<JwwData>();
             var banjing = JwFileConsts.EllipseDiameter / (2 * JwFileConsts.JwScale);
-            var halfy=JwFileConsts.EllipseSpacing/ (2 * JwFileConsts.JwScale);
+            var halfy=PairPitch/ (2 * JwFileConsts.JwScale); // 2026年12月10日 原来固定 EllipseSpacing
             JwwEnko enkoup = new JwwEnko();
             enkoup.m_nPenColor = penColor;
             enkoup.m_dHankei = banjing;
