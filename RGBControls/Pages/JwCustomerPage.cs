@@ -112,10 +112,11 @@ namespace RGBJWMain.Pages
             };
             _root.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100));
             _root.RowStyles.Add(new RowStyle(SizeType.Absolute, S(58)));   // 見出し＋操作
-            _root.RowStyles.Add(new RowStyle(SizeType.Absolute, S(104)));  // 数字カード
+            _root.RowStyles.Add(new RowStyle(SizeType.Absolute, 0));       // 数字カード（2026年12月11日 非表示：行の高さ 0）
             _root.RowStyles.Add(new RowStyle(SizeType.Percent, 100));      // 一覧／詳細
             _root.Controls.Add(BuildHeader(), 0, 0);
-            _root.Controls.Add(BuildKpis(), 0, 1);
+            var kpis = BuildKpis(); kpis.Visible = false; // 2026年12月11日 数字カードの行は表示しない（値の更新処理はそのまま）
+            _root.Controls.Add(kpis, 0, 1);
             _root.Controls.Add(BuildBody(), 0, 2);
             Controls.Add(_root);
             _root.BringToFront();

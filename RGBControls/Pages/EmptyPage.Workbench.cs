@@ -92,10 +92,7 @@ namespace RGBJWMain.Pages
             actions.Controls.Add(ActionButton("更新", AntdUI.TTypeMini.Default, async () => await ReloadHomeAsync(), ghost: true));
             panel.Controls.Add(actions);
 
-            // 機能の入口（カード）を見出し行の下に並べる（押すと画面を開く）
-            var strip = new FlowLayoutPanel { Dock = DockStyle.Bottom, AutoSize = true, WrapContents = true, BackColor = Color.Transparent, Padding = new Padding(0, S(6), 0, 0) };
-            foreach (var m in ModuleList) strip.Controls.Add(ModuleCard(m.Nav, m.Title, m.Hint));
-            panel.Controls.Add(strip);
+            // 2026年12月11日 機能の入口（カード）は左のメニューと重複するため表示しない
 
             panel.Layout += (s, e) =>
             {
@@ -108,11 +105,11 @@ namespace RGBJWMain.Pages
                 // 折り返した分だけ見出し行を高くする（既定 58 を下限にする）
                 if (_root != null && _root.RowStyles.Count > 0)
                 {
-                    int rowH = Math.Max(S(58), actions.Height + S(12)) + strip.Height;
+                    int rowH = Math.Max(S(58), actions.Height + S(12));
                     if (_root.RowStyles[0].Height != rowH) _root.RowStyles[0].Height = rowH;
                 }
 
-                actions.Location = new Point(Math.Max(0, panel.ClientSize.Width - actions.Width), Math.Max(0, (panel.ClientSize.Height - strip.Height - actions.Height) / 2));
+                actions.Location = new Point(Math.Max(0, panel.ClientSize.Width - actions.Width), Math.Max(0, (panel.ClientSize.Height - actions.Height) / 2));
             };
             return panel;
         }
@@ -218,31 +215,10 @@ namespace RGBJWMain.Pages
         }
 
         // ───────── 作業の流れ／準備状況 ─────────
-
-        /// <summary>機能の入口カード（押すと画面を開く）。</summary>
-        private static readonly (WorkbenchNav Nav, string Title, string Hint)[] ModuleList =
-        {
-            (WorkbenchNav.Projects, "工事一覧", "工事の登録・図面の取り込み・出力"),
-            (WorkbenchNav.Budget, "予算管理", "工事ごとの予算の作成・Excel出力"),
-            (WorkbenchNav.Customers, "顧客管理", "顧客・解析設定"),
-            (WorkbenchNav.BaseData, "データ管理", "材料・梁の鋼材・穴の設定"),
-        };
-
-        private Control ModuleCard(WorkbenchNav nav, string title, string hint)
-        {
-            var box = new Panel { Size = new Size(S(190), S(58)), Margin = new Padding(0, 0, S(8), 0), BackColor = Color.FromArgb(240, 246, 255), Cursor = Cursors.Hand };
-            var t = new WLabel { Text = title, AutoSize = false, Dock = DockStyle.Top, Height = S(26), TextAlign = ContentAlignment.MiddleLeft, ForeColor = Blue, Font = new Font("Microsoft Sans Serif", 10.5f, FontStyle.Bold), Padding = new Padding(S(10), 0, 0, 0), Cursor = Cursors.Hand };
-            var h = new WLabel { Text = hint, AutoSize = false, Dock = DockStyle.Fill, TextAlign = ContentAlignment.TopLeft, ForeColor = Muted, Font = new Font("Microsoft Sans Serif", 9f), Padding = new Padding(S(10), 0, S(8), 0), Cursor = Cursors.Hand };
-            box.Controls.Add(h);
-            box.Controls.Add(t);
-            foreach (Control c in new Control[] { box, t, h }) c.Click += (s, e) => _host!.ShowNav(nav);
-            return box;
-        }
-
         /// <summary>ホームの画面を読み直す（画面を開いたときに呼ばれる）。</summary>
         public Task RefreshHomeAsync() => ReloadHomeAsync();
 
-        /// <summary>準備状況（右下・全幅）。機能の入口は見出し行の下に並べる（BuildHeader）。</summary>
+        /// <summary>準備状況（右下・全幅）。</summary>
         private Control BuildBottom()
         {
             var readyCard = Card(new Padding(0));

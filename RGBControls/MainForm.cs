@@ -39,6 +39,7 @@ namespace RGBControls
             //InstallDatabaseButton(); // 2026年11月24日 データベース設定（MainForm.Database.cs）
             InstallExportRootButton(); // 2026年12月5日 出力フォルダ設定（MainForm.ExportRoot.cs）
             InstallLicenseButton(); // 2026年12月8日 ライセンス情報（MainForm.License.cs）
+            InstallSideNav(); // 2026年12月11日 左メニュー＋右に画面（MainForm.SideNav.cs）
 
             _factories[WorkbenchNav.Projects] = () => ProjectsPage;
             _factories[WorkbenchNav.Budget] = () => new JwBudgePage();
@@ -66,6 +67,7 @@ namespace RGBControls
         /// <summary>画面を切り替える。Home はホーム（毎回読み直す）。</summary>
         public void ShowNav(WorkbenchNav nav)
         {
+            SyncSideNav(nav);
             if (nav == WorkbenchNav.Home)
             {
                 SetContent(_home!, AppTitle, isHome: true);
@@ -94,7 +96,6 @@ namespace RGBControls
             contentHost.ResumeLayout();
             _current = page;
             pageHeader1.Text = title;
-            btnBack.Visible = !isHome;
         }
 
         private void button1_Click(object sender, EventArgs e)

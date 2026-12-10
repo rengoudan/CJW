@@ -5,7 +5,7 @@ namespace RGBControls.Classes
     /// 2026年11月22日 画面フォントの統一（表示のみ。解析・出力には一切関係しない）。
     /// 设计器里各窗体写死的是「宋体」（中文字体，汉字按中文字形显示），首页用的是「微软雅黑」。
     /// 运行时把这些字体换成日文界面字体 Meiryo UI：只换字体名，字号、粗细、单位都不变。
-    /// 本机没有安装 Meiryo UI 时（例如中文开发机）什么都不做，保持原样。
+    /// 本机没有安装 Meiryo UI 时（例如中文开发机）改用 Yu Gothic UI；两者都没有时什么都不做，保持原样。
     /// 生效时机由 <see cref="UiHook"/> 决定：窗体激活之前（Load 之后、第一次绘制之前），之后追加的控件也会处理。
     /// 多行文本框（日志、CSV 预览）换成等宽的 MS Gothic，保持字符对齐。
     /// </summary>
@@ -13,6 +13,7 @@ namespace RGBControls.Classes
     {
         public const string DefaultTarget = "Meiryo UI";
         public const string DefaultMonospace = "MS Gothic";
+        public const string FallbackTarget = "Yu Gothic UI";
 
         /// <summary>置き換え対象のフォント名（要求名・実際名のどちらかが一致すれば対象）。</summary>
         private static readonly HashSet<string> ReplaceNames = new(StringComparer.OrdinalIgnoreCase)
@@ -32,6 +33,9 @@ namespace RGBControls.Classes
         public static void Install(string target = DefaultTarget, string monospace = DefaultMonospace)
         {
             if (_target != null) return;
+            // 2026年12月11日 Meiryo UI が無い環境（例：中文 Windows）は Yu Gothic UI を使う。
+            // どちらも無ければ従来どおり何もしない（Microsoft Sans Serif のままだと日本語が明朝風の代替フォントで表示されるため）
+            if (!IsInstalled(target) && target == DefaultTarget && IsInstalled(FallbackTarget)) target = FallbackTarget;
             if (!IsInstalled(target)) return;
             _target = target;
             _mono = IsInstalled(monospace) ? monospace : null;
