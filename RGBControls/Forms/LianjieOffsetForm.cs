@@ -8,6 +8,7 @@ namespace RGBControls.Forms
     ///   勝方中心線から：取付点と勝方の中心線の距離（勝方の幅方向）
     ///   孔組中心から：敗方の孔組中心（G 孔）から連結孔・取付点までの距離（勝方の長さ方向）
     /// 保存先は本機の appconfig.json（LianjieOffsets）。変更は再解析したデータから反映される。
+    /// 2026年12月10日 200×200 の勝方に接する敗方の梁符号：芯長から差し引く量（片端・両端それぞれ）もここで設定する。
     /// </summary>
     public class LianjieOffsetForm : Form
     {
@@ -26,6 +27,8 @@ namespace RGBControls.Forms
         private const int ColSide = 1, ColAlong = 2;
 
         private readonly DataGridView _grid;
+        private readonly TextBox _deductionOne = new() { Width = 80, TextAlign = HorizontalAlignment.Right };
+        private readonly TextBox _deductionBoth = new() { Width = 80, TextAlign = HorizontalAlignment.Right };
         private readonly AntdUI.Button _btnResetAll = new() { Text = "既定に戻す" };
         private readonly AntdUI.Button _btnSave = new() { Text = "保存", Type = AntdUI.TTypeMini.Primary };
         private readonly AntdUI.Button _btnCancel = new() { Text = "キャンセル" };
@@ -42,8 +45,8 @@ namespace RGBControls.Forms
             Font = new Font("Meiryo UI", 10F);
             AutoScaleDimensions = new SizeF(96F, 96F);
             AutoScaleMode = AutoScaleMode.Dpi;
-            ClientSize = new Size(820, 360);
-            MinimumSize = new Size(700, 340);
+            ClientSize = new Size(820, 430);
+            MinimumSize = new Size(700, 410);
 
             var hint = new Label
             {
@@ -92,6 +95,34 @@ namespace RGBControls.Forms
             var body = new Panel { Dock = DockStyle.Fill, Padding = new Padding(12, 4, 12, 4) };
             body.Controls.Add(_grid);
 
+            // 2026年12月10日 梁符号の芯長差し引き量（200×200 の勝方に接する敗方。片端・両端それぞれ）
+            var codeRow = new FlowLayoutPanel
+            {
+                Dock = DockStyle.Bottom,
+                Height = 70,
+                FlowDirection = FlowDirection.LeftToRight,
+                WrapContents = true,
+                Padding = new Padding(16, 8, 16, 0),
+            };
+            codeRow.Controls.Add(new Label { Text = "梁符号：勝方 200×200 に接する敗方の芯長から差し引く量（mm）　片端", AutoSize = true, Margin = new Padding(0, 6, 4, 0) });
+            codeRow.Controls.Add(_deductionOne);
+            codeRow.Controls.Add(new Label { Text = "両端", AutoSize = true, Margin = new Padding(12, 6, 4, 0) });
+            codeRow.Controls.Add(_deductionBoth);
+            codeRow.Controls.Add(new Label
+            {
+                Text = $"既定：片端 {Fmt(JwFileConsts.Winner200CodeDeductionOneEndDefault)}、両端 {Fmt(JwFileConsts.Winner200CodeDeductionBothEndsDefault)}。" +
+                       "「両端」は敗方の両端とも 200×200 の勝方に接する場合。0 = 差し引かない。",
+                AutoSize = true,
+                ForeColor = HintColor,
+                Margin = new Padding(0, 4, 0, 0),
+            });
+            _deductionOne.Text = Fmt(JwFileConsts.Winner200CodeDeductionOneEnd);
+            _deductionBoth.Text = Fmt(JwFileConsts.Winner200CodeDeductionBothEnds);
+            _deductionOne.TextChanged += (_, _) => UpdateDeductionColor(_deductionOne, JwFileConsts.Winner200CodeDeductionOneEndDefault);
+            _deductionBoth.TextChanged += (_, _) => UpdateDeductionColor(_deductionBoth, JwFileConsts.Winner200CodeDeductionBothEndsDefault);
+            UpdateDeductionColor(_deductionOne, JwFileConsts.Winner200CodeDeductionOneEndDefault);
+            UpdateDeductionColor(_deductionBoth, JwFileConsts.Winner200CodeDeductionBothEndsDefault);
+
             var buttons = new FlowLayoutPanel
             {
                 Dock = DockStyle.Bottom,
@@ -106,6 +137,7 @@ namespace RGBControls.Forms
             }
 
             Controls.Add(body);
+            Controls.Add(codeRow);
             Controls.Add(hint);
             Controls.Add(buttons);
 
@@ -131,6 +163,15 @@ namespace RGBControls.Forms
             }
         }
 
+        private static bool TryParseDeduction(string text, out double v) =>
+            double.TryParse(text, out v) && v >= 0 && v <= LianjieOffsetConfig.MaxValue;
+
+        private static void UpdateDeductionColor(TextBox box, double def)
+        {
+            bool ok = TryParseDeduction(box.Text, out double v);
+            box.BackColor = !ok ? Color.MistyRose : Math.Abs(v - def) > 1e-9 ? ChangedBack : Color.White;
+        }
+
         private void UpdateRowColor(DataGridViewRow row)
         {
             if (row.Tag is not ValueTuple<int, int> key) return;
@@ -149,6 +190,8 @@ namespace RGBControls.Forms
                 row.Cells[ColSide].Value = Fmt(JwFileConsts.LianjieSideDefault[w, l]);
                 row.Cells[ColAlong].Value = Fmt(JwFileConsts.LianjieAlongDefault[w, l]);
             }
+            _deductionOne.Text = Fmt(JwFileConsts.Winner200CodeDeductionOneEndDefault);
+            _deductionBoth.Text = Fmt(JwFileConsts.Winner200CodeDeductionBothEndsDefault);
         }
 
         private void SaveAndClose()
@@ -169,9 +212,16 @@ namespace RGBControls.Forms
                 changed |= Math.Abs(side[w, l] - JwFileConsts.LianjieSide[w, l]) > 1e-9
                         || Math.Abs(along[w, l] - JwFileConsts.LianjieAlong[w, l]) > 1e-9;
             }
+            if (!TryParseDeduction(_deductionOne.Text, out double oneEnd) || !TryParseDeduction(_deductionBoth.Text, out double bothEnds))
+            {
+                MessageBox.Show(this, $"梁符号の差し引き量（片端・両端）は 0 以上 {LianjieOffsetConfig.MaxValue:0} 以下の数値を入力してください。", Text, MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                return;
+            }
+            changed |= Math.Abs(oneEnd - JwFileConsts.Winner200CodeDeductionOneEnd) > 1e-9
+                    || Math.Abs(bothEnds - JwFileConsts.Winner200CodeDeductionBothEnds) > 1e-9;
             try
             {
-                LianjieOffsetConfig.Save(side, along);
+                LianjieOffsetConfig.Save(side, along, oneEnd, bothEnds);
             }
             catch (Exception ex)
             {

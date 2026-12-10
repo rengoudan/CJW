@@ -69,17 +69,21 @@ namespace JwShapeCommon
             AssignBeamCodes(Beams);
         }
 
-        /// <summary>2026年12月10日 败方接 200 胜方时，梁符号计算用芯长的扣减量（mm）</summary>
-        private const double Winner200CodeDeduction = 50;
-
         private static string InitialBeamCode(JwBeam beam, int module)
         {
             string prefix = NormalizePrefix(EndMark(beam.StartTelosType), EndMark(beam.EndTelosType));
-            // 2026年12月10日 败方接在 200 胜方上（任一 G 端）时，梁符号用的芯长减 50mm（两端都是也只减一次）。
+            // 2026年12月10日 败方的 G 端接在 200 胜方上时，梁符号用的芯长扣减：
+            // 一端是减 OneEnd（默认 50mm），两端都是减 BothEnds（默认 100mm）。两个值在「連結の設定」（BR8）里各自设置。
             // 只影响梁符号，beam.XXLength 本身不变（描画・CSV・长度不受影响）。
-            bool on200Winner = (beam.StartTelosType == KongzuType.G && beam.StartWinnerIs200)
-                            || (beam.EndTelosType == KongzuType.G && beam.EndWinnerIs200);
-            double codeLength = on200Winner ? beam.XXLength - Winner200CodeDeduction : beam.XXLength;
+            int ends200 = (beam.StartTelosType == KongzuType.G && beam.StartWinnerIs200 ? 1 : 0)
+                        + (beam.EndTelosType == KongzuType.G && beam.EndWinnerIs200 ? 1 : 0);
+            double deduction = ends200 switch
+            {
+                1 => JwFileConsts.Winner200CodeDeductionOneEnd,
+                2 => JwFileConsts.Winner200CodeDeductionBothEnds,
+                _ => 0,
+            };
+            double codeLength = beam.XXLength - deduction;
             double rest = codeLength % module;
             int units = (int)codeLength / module;
             return rest == 0

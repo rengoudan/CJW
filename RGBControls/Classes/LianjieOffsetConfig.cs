@@ -24,7 +24,13 @@ namespace RGBControls.Classes
             Set(side, 1, 1, s.W200L200Side, true); Set(along, 1, 1, s.W200L200Along, false);
             JwFileConsts.LianjieSide = side;
             JwFileConsts.LianjieAlong = along;
+            JwFileConsts.Winner200CodeDeductionOneEnd = NormalizeDeduction(s.Winner200CodeDeductionOneEnd, JwFileConsts.Winner200CodeDeductionOneEndDefault);
+            JwFileConsts.Winner200CodeDeductionBothEnds = NormalizeDeduction(s.Winner200CodeDeductionBothEnds, JwFileConsts.Winner200CodeDeductionBothEndsDefault);
         }
+
+        /// <summary>2026年12月10日 梁符号の芯長差し引き量：0 以上 MaxValue 以下、それ以外は既定値。</summary>
+        public static double NormalizeDeduction(double v, double def) =>
+            double.IsNaN(v) || v < 0 || v > MaxValue ? def : v;
 
         private static void Set(double[,] table, int w, int l, double v, bool isSide)
         {
@@ -36,8 +42,8 @@ namespace RGBControls.Classes
         public static double Normalize(double v, double def) =>
             double.IsNaN(v) || v <= 0 || v > MaxValue ? def : v;
 
-        /// <summary>保存して解析用の表に反映する。side / along は [勝方, 敗方]。</summary>
-        public static void Save(double[,] side, double[,] along)
+        /// <summary>保存して解析用の表に反映する。side / along は [勝方, 敗方]。oneEnd / bothEnds は梁符号の芯長差し引き量（片端・両端）。</summary>
+        public static void Save(double[,] side, double[,] along, double oneEnd, double bothEnds)
         {
             var cfg = AppConfigManager.Current;
             cfg.LianjieOffsets = new LianjieOffsetSettings
@@ -46,6 +52,8 @@ namespace RGBControls.Classes
                 W200L100Side = side[1, 0], W200L100Along = along[1, 0],
                 W100L200Side = side[0, 1], W100L200Along = along[0, 1],
                 W200L200Side = side[1, 1], W200L200Along = along[1, 1],
+                Winner200CodeDeductionOneEnd = oneEnd,
+                Winner200CodeDeductionBothEnds = bothEnds,
             };
             AppConfigManager.Save();
             ApplyFromConfig();

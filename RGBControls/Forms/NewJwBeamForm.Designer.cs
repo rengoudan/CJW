@@ -45,7 +45,7 @@
             panel2 = new Panel();
             panel6 = new Panel();
             panel3 = new Panel();
-            uiTextBox1 = new AntdUI.Input();
+            uiTextBox1 = new TextBox();
             divider1 = new AntdUI.Divider();
             panel1.SuspendLayout();
             panel7.SuspendLayout();
@@ -280,10 +280,10 @@
             uiTextBox1.Font = new Font("Meiryo UI", 12F, FontStyle.Regular, GraphicsUnit.Point);
             uiTextBox1.Location = new Point(0, 28);
             uiTextBox1.Margin = new Padding(3, 4, 3, 4);
-            uiTextBox1.MinimumSize = new Size(1, 13);
             uiTextBox1.Multiline = true;
             uiTextBox1.Name = "uiTextBox1";
-            uiTextBox1.Padding = new Padding(4);
+            uiTextBox1.ScrollBars = ScrollBars.Both;
+            uiTextBox1.WordWrap = false;
             uiTextBox1.Size = new Size(1280, 204);
             uiTextBox1.TabIndex = 1;
             uiTextBox1.Text = "uiTextBox1";
@@ -329,7 +329,7 @@
         private Panel panel2;
         private Panel panel3;
         private AntdUI.Divider divider1;
-        private AntdUI.Input uiTextBox1;
+        private TextBox uiTextBox1;
         private Panel panel5;
         private RGBControls.Classes.AntdCombo select7;
         private AntdUI.Button button2;

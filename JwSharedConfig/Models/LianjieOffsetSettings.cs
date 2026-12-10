@@ -20,5 +20,13 @@ namespace JwSharedConfig.Models
 
         public double W200L200Side { get; set; } = 78;
         public double W200L200Along { get; set; } = 134;
+
+        /// <summary>
+        /// 2026年12月10日 敗方の G 端が 200×200 の勝方に接するとき、梁符号の計算に使う芯長から差し引く量（mm）。
+        /// OneEnd：片端だけ該当（既定 50）、BothEnds：両端とも該当（既定 100）。0 = 差し引かない。
+        /// </summary>
+        public double Winner200CodeDeductionOneEnd { get; set; } = 50;
+
+        public double Winner200CodeDeductionBothEnds { get; set; } = 100;
     }
 }

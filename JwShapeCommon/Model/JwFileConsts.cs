@@ -198,6 +198,16 @@ namespace JwShapeCommon
         public static double[,] LianjieSide = (double[,])LianjieSideDefault.Clone();
         public static double[,] LianjieAlong = (double[,])LianjieAlongDefault.Clone();
 
+        /// <summary>
+        /// 2026年12月10日 敗方の G 端が 200×200 の勝方に接するとき、梁符号用の芯長から差し引く量（mm）。
+        /// 片端だけ該当 → OneEnd（既定 50）、両端とも該当 → BothEnds（既定 100）。
+        /// 「連結の設定」で変更（appconfig.json LianjieOffsets.Winner200CodeDeductionOneEnd / BothEnds）。
+        /// </summary>
+        public const double Winner200CodeDeductionOneEndDefault = 50;
+        public const double Winner200CodeDeductionBothEndsDefault = 100;
+        public static double Winner200CodeDeductionOneEnd = Winner200CodeDeductionOneEndDefault;
+        public static double Winner200CodeDeductionBothEnds = Winner200CodeDeductionBothEndsDefault;
+
         private static int WidthIndex(BeamWidthType? t) => t == BeamWidthType.W200 ? 1 : 0;
 
         /// <summary>勝方中心線から連結取付点までの距離（mm）</summary>
