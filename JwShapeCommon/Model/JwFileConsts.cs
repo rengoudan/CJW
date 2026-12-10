@@ -208,6 +208,12 @@ namespace JwShapeCommon
         public static double Winner200CodeDeductionOneEnd = Winner200CodeDeductionOneEndDefault;
         public static double Winner200CodeDeductionBothEnds = Winner200CodeDeductionBothEndsDefault;
 
+        /// <summary>
+        /// 2026年12月10日 200×200 勝方の連結端点孔の CSV 行（Y 座以降）。Manual = false なら従来どおり自動。
+        /// 「連結の設定」で変更（appconfig.json LianjieOffsets.Winner200Csv*）。
+        /// </summary>
+        public static LianjieCsvTail Winner200LianjieCsv = new();
+
         private static int WidthIndex(BeamWidthType? t) => t == BeamWidthType.W200 ? 1 : 0;
 
         /// <summary>勝方中心線から連結取付点までの距離（mm）</summary>

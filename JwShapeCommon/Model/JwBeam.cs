@@ -1497,8 +1497,11 @@ namespace JwShapeCommon
             foreach (var h in holes)
             {
                 // 2026年12月10日 非标准孔距（200 胜方的连结端点孔，只在翼缘）：Y = -(孔距/2 + 调整量)、横ピッチ = 孔距
+                // 2026年12月10日 「連結の設定」で手動指定があれば Y 座以降をその値で出力
                 var line = flange && h.HasCustomPitch
-                    ? h.ToCsvString(-(h.PairPitch / 2 + JwFileConsts.CsvYTiaozheng), h.PairPitch)
+                    ? (JwFileConsts.Winner200LianjieCsv.Manual
+                        ? h.ToCsvStringWithTail(JwFileConsts.Winner200LianjieCsv.ToCsvTail())
+                        : h.ToCsvString(-(h.PairPitch / 2 + JwFileConsts.CsvYTiaozheng), h.PairPitch))
                     : h.ToCsvString(y);
                 if (seen.Add(line)) sb.Append(line);
             }

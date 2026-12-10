@@ -26,7 +26,28 @@ namespace RGBControls.Classes
             JwFileConsts.LianjieAlong = along;
             JwFileConsts.Winner200CodeDeductionOneEnd = NormalizeDeduction(s.Winner200CodeDeductionOneEnd, JwFileConsts.Winner200CodeDeductionOneEndDefault);
             JwFileConsts.Winner200CodeDeductionBothEnds = NormalizeDeduction(s.Winner200CodeDeductionBothEnds, JwFileConsts.Winner200CodeDeductionBothEndsDefault);
+            // 2026年12月10日 200×200 勝方の連結端点孔の CSV（Y 座以降）。値がおかしければ自動に戻す
+            var csv = new LianjieCsvTail
+            {
+                Manual = s.Winner200CsvManual,
+                Y = s.Winner200CsvY,
+                HorizontalCount = s.Winner200CsvHorizontalCount,
+                HorizontalPitch = s.Winner200CsvHorizontalPitch,
+                VerticalCount = s.Winner200CsvVerticalCount,
+                VerticalPitch = s.Winner200CsvVerticalPitch,
+                Mark = s.Winner200CsvMark ?? "",
+                Flange = s.Winner200CsvFlange ?? "",
+            };
+            if (csv.Manual && !IsValidCsvTail(csv)) csv.Manual = false;
+            JwFileConsts.Winner200LianjieCsv = csv;
         }
+
+        /// <summary>2026年12月10日 連結端点孔 CSV の手動値の範囲：Y は ±MaxValue、穴数は 1～99、ピッチは 0～MaxValue</summary>
+        public static bool IsValidCsvTail(LianjieCsvTail t) =>
+            !double.IsNaN(t.Y) && Math.Abs(t.Y) <= MaxValue
+            && t.HorizontalCount is >= 1 and <= 99 && t.VerticalCount is >= 1 and <= 99
+            && !double.IsNaN(t.HorizontalPitch) && t.HorizontalPitch is >= 0 and <= MaxValue
+            && !double.IsNaN(t.VerticalPitch) && t.VerticalPitch is >= 0 and <= MaxValue;
 
         /// <summary>2026年12月10日 梁符号の芯長差し引き量：0 以上 MaxValue 以下、それ以外は既定値。</summary>
         public static double NormalizeDeduction(double v, double def) =>
@@ -42,8 +63,8 @@ namespace RGBControls.Classes
         public static double Normalize(double v, double def) =>
             double.IsNaN(v) || v <= 0 || v > MaxValue ? def : v;
 
-        /// <summary>保存して解析用の表に反映する。side / along は [勝方, 敗方]。oneEnd / bothEnds は梁符号の芯長差し引き量（片端・両端）。</summary>
-        public static void Save(double[,] side, double[,] along, double oneEnd, double bothEnds)
+        /// <summary>保存して解析用の表に反映する。side / along は [勝方, 敗方]。oneEnd / bothEnds は梁符号の芯長差し引き量（片端・両端）。csv は 200×200 勝方の連結端点孔の CSV（Y 座以降）。</summary>
+        public static void Save(double[,] side, double[,] along, double oneEnd, double bothEnds, LianjieCsvTail csv)
         {
             var cfg = AppConfigManager.Current;
             cfg.LianjieOffsets = new LianjieOffsetSettings
@@ -54,6 +75,14 @@ namespace RGBControls.Classes
                 W200L200Side = side[1, 1], W200L200Along = along[1, 1],
                 Winner200CodeDeductionOneEnd = oneEnd,
                 Winner200CodeDeductionBothEnds = bothEnds,
+                Winner200CsvManual = csv.Manual,
+                Winner200CsvY = csv.Y,
+                Winner200CsvHorizontalCount = csv.HorizontalCount,
+                Winner200CsvHorizontalPitch = csv.HorizontalPitch,
+                Winner200CsvVerticalCount = csv.VerticalCount,
+                Winner200CsvVerticalPitch = csv.VerticalPitch,
+                Winner200CsvMark = csv.Mark ?? "",
+                Winner200CsvFlange = csv.Flange ?? "",
             };
             AppConfigManager.Save();
             ApplyFromConfig();

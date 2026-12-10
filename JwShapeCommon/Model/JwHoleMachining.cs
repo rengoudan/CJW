@@ -79,6 +79,16 @@ namespace JwShapeCommon.Model
         }
 
         /// <summary>
+        /// 2026年12月10日 Y 座以降を指定文字列で出力する（200×200 勝方の連結端点孔、「連結の設定」で手動指定したとき）。
+        /// 穴径・絶対・先端・X 座は ToCsvString と同じ。
+        /// </summary>
+        public string ToCsvStringWithTail(string tail)
+        {
+            double x = JwFileConsts.CsvAllowDecimal ? RelativeStartDistance : Math.Round(RelativeStartDistance, 0, MidpointRounding.AwayFromZero);
+            return $"{JwFileConsts.EllipseDiameter:0.0},絶対,先端,{x:0.0},{tail}\r\n";
+        }
+
+        /// <summary>
         /// 根据beam的baifangdistancetype
         /// 右上左下
         /// </summary>

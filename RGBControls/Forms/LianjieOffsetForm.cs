@@ -29,6 +29,18 @@ namespace RGBControls.Forms
         private readonly DataGridView _grid;
         private readonly TextBox _deductionOne = new() { Width = 80, TextAlign = HorizontalAlignment.Right };
         private readonly TextBox _deductionBoth = new() { Width = 80, TextAlign = HorizontalAlignment.Right };
+        // 2026年12月10日 200×200 勝方の連結端点孔の CSV（Y 座以降）
+        private readonly CheckBox _csvManual = new() { Text = "手動で設定する（オフ＝自動：Y = -(孔距/2＋Y 調整量)、横ピッチ＝孔距）", AutoSize = true, Margin = new Padding(0, 4, 0, 4) };
+        private readonly TextBox _csvY = CsvBox(70);
+        private readonly TextBox _csvHCount = CsvBox(40);
+        private readonly TextBox _csvHPitch = CsvBox(70);
+        private readonly TextBox _csvVCount = CsvBox(40);
+        private readonly TextBox _csvVPitch = CsvBox(70);
+        private readonly TextBox _csvMark = CsvBox(60, HorizontalAlignment.Left);
+        private readonly TextBox _csvFlange = CsvBox(60, HorizontalAlignment.Left);
+        private LianjieCsvTail _lastManualCsv = new();
+        private bool _hasLastManual;
+        private readonly Label _csvSample = new() { AutoSize = true, ForeColor = Color.DimGray, Margin = new Padding(0, 4, 0, 0) };
         private readonly AntdUI.Button _btnResetAll = new() { Text = "既定に戻す" };
         private readonly AntdUI.Button _btnSave = new() { Text = "保存", Type = AntdUI.TTypeMini.Primary };
         private readonly AntdUI.Button _btnCancel = new() { Text = "キャンセル" };
@@ -45,8 +57,8 @@ namespace RGBControls.Forms
             Font = new Font("Meiryo UI", 10F);
             AutoScaleDimensions = new SizeF(96F, 96F);
             AutoScaleMode = AutoScaleMode.Dpi;
-            ClientSize = new Size(820, 430);
-            MinimumSize = new Size(700, 410);
+            ClientSize = new Size(860, 560);
+            MinimumSize = new Size(760, 540);
 
             var hint = new Label
             {
@@ -123,6 +135,8 @@ namespace RGBControls.Forms
             UpdateDeductionColor(_deductionOne, JwFileConsts.Winner200CodeDeductionOneEndDefault);
             UpdateDeductionColor(_deductionBoth, JwFileConsts.Winner200CodeDeductionBothEndsDefault);
 
+            var csvGroup = BuildCsvGroup();
+
             var buttons = new FlowLayoutPanel
             {
                 Dock = DockStyle.Bottom,
@@ -138,6 +152,7 @@ namespace RGBControls.Forms
 
             Controls.Add(body);
             Controls.Add(codeRow);
+            Controls.Add(csvGroup);
             Controls.Add(hint);
             Controls.Add(buttons);
 
@@ -192,6 +207,115 @@ namespace RGBControls.Forms
             }
             _deductionOne.Text = Fmt(JwFileConsts.Winner200CodeDeductionOneEndDefault);
             _deductionBoth.Text = Fmt(JwFileConsts.Winner200CodeDeductionBothEndsDefault);
+            _csvManual.Checked = false;
+            FillCsv(AutoCsv());
+        }
+
+        private static TextBox CsvBox(int width, HorizontalAlignment align = HorizontalAlignment.Right) =>
+            new() { Width = width, TextAlign = align, Margin = new Padding(0, 2, 10, 0) };
+
+        /// <summary>現在の設定（勝方 200 の取付点）での自動の値</summary>
+        private LianjieCsvTail AutoCsv()
+        {
+            double side = JwFileConsts.LianjieSide[1, 0];
+            if (_grid != null)
+                foreach (DataGridViewRow row in _grid.Rows)
+                    if (row.Tag is ValueTuple<int, int> k && k == (1, 0) && TryParse(row.Cells[ColSide].Value, out double v)) side = v;
+            return LianjieCsvTail.Auto(2 * side);
+        }
+
+        /// <summary>
+        /// 2026年12月10日 200×200 勝方の連結端点孔の CSV 行：Y 座以降を手動で設定する欄
+        /// </summary>
+        private Control BuildCsvGroup()
+        {
+            var group = new GroupBox
+            {
+                Dock = DockStyle.Bottom,
+                Height = 150,
+                Text = "CSV：勝方 200×200 の連結端点孔（右面・左面）の Y 座以降",
+                Padding = new Padding(12, 4, 12, 4),
+            };
+            var flow = new FlowLayoutPanel { Dock = DockStyle.Fill, FlowDirection = FlowDirection.LeftToRight, WrapContents = true };
+            flow.Controls.Add(_csvManual);
+            flow.SetFlowBreak(_csvManual, true);
+            void Field(string label, TextBox box)
+            {
+                flow.Controls.Add(new Label { Text = label, AutoSize = true, Margin = new Padding(0, 6, 2, 0) });
+                flow.Controls.Add(box);
+            }
+            Field("Y座", _csvY);
+            Field("横穴数", _csvHCount);
+            Field("横ピッチ", _csvHPitch);
+            Field("縦穴数", _csvVCount);
+            Field("縦ピッチ", _csvVPitch);
+            Field("マーク番号", _csvMark);
+            Field("フランジ", _csvFlange);
+            flow.SetFlowBreak(_csvFlange, true);
+            flow.Controls.Add(_csvSample);
+            group.Controls.Add(flow);
+
+            var cur = JwFileConsts.Winner200LianjieCsv;
+            _csvManual.Checked = cur.Manual;
+            FillCsv(cur.Manual ? cur : AutoCsv());
+            _lastManualCsv = cur.Clone();
+            // 保存済みの手動値（自動に戻して保存した場合も残っている）。未設定（初期値のまま）なら自動値から始める
+            _hasLastManual = cur.Manual || cur.ToCsvTail() != new LianjieCsvTail().ToCsvTail();
+            _csvManual.CheckedChanged += (_, _) =>
+            {
+                if (_csvManual.Checked)
+                {
+                    // 前回の手動値があればそれ、なければ現在の自動値から始める
+                    FillCsv(_hasLastManual ? _lastManualCsv : AutoCsv());
+                }
+                else
+                {
+                    if (TryReadCsv(out var typed)) { _lastManualCsv = typed; _hasLastManual = true; }
+                    FillCsv(AutoCsv());
+                }
+                UpdateCsvState();
+            };
+            foreach (var b in new[] { _csvY, _csvHCount, _csvHPitch, _csvVCount, _csvVPitch, _csvMark, _csvFlange })
+                b.TextChanged += (_, _) => UpdateCsvState();
+            UpdateCsvState();
+            return group;
+        }
+
+        private void FillCsv(LianjieCsvTail t)
+        {
+            _csvY.Text = Fmt(t.Y);
+            _csvHCount.Text = t.HorizontalCount.ToString();
+            _csvHPitch.Text = Fmt(t.HorizontalPitch);
+            _csvVCount.Text = t.VerticalCount.ToString();
+            _csvVPitch.Text = Fmt(t.VerticalPitch);
+            _csvMark.Text = t.Mark;
+            _csvFlange.Text = t.Flange;
+        }
+
+        private bool TryReadCsv(out LianjieCsvTail t)
+        {
+            t = new LianjieCsvTail { Manual = _csvManual.Checked, Mark = _csvMark.Text.Trim(), Flange = _csvFlange.Text.Trim() };
+            bool ok = double.TryParse(_csvY.Text, out double y)
+                    & int.TryParse(_csvHCount.Text, out int hc)
+                    & double.TryParse(_csvHPitch.Text, out double hp)
+                    & int.TryParse(_csvVCount.Text, out int vc)
+                    & double.TryParse(_csvVPitch.Text, out double vp);
+            t.Y = y; t.HorizontalCount = hc; t.HorizontalPitch = hp; t.VerticalCount = vc; t.VerticalPitch = vp;
+            return ok && LianjieOffsetConfig.IsValidCsvTail(t);
+        }
+
+        private void UpdateCsvState()
+        {
+            bool manual = _csvManual.Checked;
+            foreach (var b in new[] { _csvY, _csvHCount, _csvHPitch, _csvVCount, _csvVPitch, _csvMark, _csvFlange })
+                b.ReadOnly = !manual;
+            bool ok = TryReadCsv(out var t);
+            var back = !manual ? SystemColors.Control : ok ? ChangedBack : Color.MistyRose;
+            foreach (var b in new[] { _csvY, _csvHCount, _csvHPitch, _csvVCount, _csvVPitch, _csvMark, _csvFlange })
+                b.BackColor = back;
+            _csvSample.Text = ok
+                ? $"出力例：{JwFileConsts.EllipseDiameter:0.0},絶対,先端,(X座),{t.ToCsvTail()}　（CSV 出力時に反映、再解析は不要）"
+                : "数値が正しくありません（穴数は 1～99、ピッチは 0 以上）。";
         }
 
         private void SaveAndClose()
@@ -217,11 +341,26 @@ namespace RGBControls.Forms
                 MessageBox.Show(this, $"梁符号の差し引き量（片端・両端）は 0 以上 {LianjieOffsetConfig.MaxValue:0} 以下の数値を入力してください。", Text, MessageBoxButtons.OK, MessageBoxIcon.Warning);
                 return;
             }
+            if (!TryReadCsv(out var csv))
+            {
+                if (_csvManual.Checked)
+                {
+                    MessageBox.Show(this, "CSV（勝方 200×200 の連結端点孔）の値が正しくありません。\n穴数は 1～99、ピッチは 0 以上の数値を入力してください。", Text, MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                    return;
+                }
+                csv = JwFileConsts.Winner200LianjieCsv.Clone();
+            }
+            if (!csv.Manual)
+            {
+                // 自動のときは最後の手動値を残す（次に手動にしたときの初期値）
+                csv = _lastManualCsv.Clone();
+                csv.Manual = false;
+            }
             changed |= Math.Abs(oneEnd - JwFileConsts.Winner200CodeDeductionOneEnd) > 1e-9
                     || Math.Abs(bothEnds - JwFileConsts.Winner200CodeDeductionBothEnds) > 1e-9;
             try
             {
-                LianjieOffsetConfig.Save(side, along, oneEnd, bothEnds);
+                LianjieOffsetConfig.Save(side, along, oneEnd, bothEnds, csv);
             }
             catch (Exception ex)
             {

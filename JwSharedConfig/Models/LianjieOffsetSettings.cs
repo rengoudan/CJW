@@ -28,5 +28,18 @@ namespace JwSharedConfig.Models
         public double Winner200CodeDeductionOneEnd { get; set; } = 50;
 
         public double Winner200CodeDeductionBothEnds { get; set; } = 100;
+
+        /// <summary>
+        /// 2026年12月10日 200×200 勝方の連結端点孔の CSV 行：Y 座以降を手動で指定するか（false = 自動・従来どおり）。
+        /// 項目：Y座,横穴数,横ピッチ,縦穴数,縦ピッチ,マーク番号,フランジ
+        /// </summary>
+        public bool Winner200CsvManual { get; set; }
+        public double Winner200CsvY { get; set; } = -78;
+        public int Winner200CsvHorizontalCount { get; set; } = 1;
+        public double Winner200CsvHorizontalPitch { get; set; } = 156;
+        public int Winner200CsvVerticalCount { get; set; } = 1;
+        public double Winner200CsvVerticalPitch { get; set; }
+        public string Winner200CsvMark { get; set; } = "";
+        public string Winner200CsvFlange { get; set; } = "";
     }
 }
