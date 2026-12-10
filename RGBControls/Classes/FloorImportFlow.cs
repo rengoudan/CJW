@@ -17,11 +17,28 @@ namespace RGBControls.Classes
     {
         public enum Result { Saved, Cancelled, Failed }
 
+        /// <summary>
+        /// 2026年12月10日 取り込み前の確認：土台梁符号が登録済み（または「土台梁符号なし（確認済み）」）か。
+        /// 未登録なら知らせて登録画面を開き、登録できたときだけ true（取り込みを続ける）。
+        /// </summary>
+        public static async Task<bool> EnsureDodaiBeamCodesAsync(IWin32Window owner, JwProjectMainData main)
+        {
+            var service = ServiceFactory.GetInstance().CreateJwProjectMainService();
+            if ((await service.GetDodaiStatusAsync(main.Id)).CanImport) return true;
+            if (!UiMsg.ShowAsk($"工事 {main.ProjectName} は土台梁符号が未登録です。" + Environment.NewLine
+                               + "建方図面を取り込む前に、土台梁符号を登録してください。" + Environment.NewLine
+                               + "登録画面を開きますか？"))
+                return false;
+            if (!RGBControls.Forms.DodaiBeamCodeForm.Edit(owner, main)) return false;
+            return (await service.GetDodaiStatusAsync(main.Id)).CanImport;
+        }
+
         /// <summary>選んだファイルを順に取り込む。保存した件数を返す。</summary>
         public static async Task<int> ImportFilesAsync(IWin32Window owner, JwProjectMainData main, IReadOnlyList<string> paths)
         {
             if (paths.Count == 0) return 0;
             if (!LicenseGate.Require(JwLicense.Features.Parse)) return 0; // 2026年12月8日 ライセンス
+            if (!await EnsureDodaiBeamCodesAsync(owner, main)) return 0; // 2026年12月10日 土台梁符号（通常はファイル選択前に確認済み）
             var service = ServiceFactory.GetInstance().CreateJwProjectMainService();
             var (parsed, planned) = await service.GetFloorCapacityAsync(main.Id);
             int remaining = Math.Max(0, JwProjectMainService.MaxImportableFloors(planned) - parsed);
@@ -80,6 +97,8 @@ namespace RGBControls.Classes
                     saved = await qita.FindCustDesignConstData(t => t.JwCustomerDataId == cid);
 
                 var model = new JwProjectPathModel { Path = path, MainData = main, FloorName = Path.GetFileNameWithoutExtension(path) };
+                // 2026年12月10日 土台梁符号（解析で梁符号が重なれば顺延する）
+                model.DodaiBeamCodes = await ServiceFactory.GetInstance().CreateJwProjectMainService().GetDodaiBeamCodesAsync(main.Id);
                 using var parseForm = new FileParseForm(model) { AutoImport = new FileParseForm.AutoImportOptions(saved) };
                 if (!string.IsNullOrEmpty(progressLabel)) parseForm.Text += progressLabel;
                 return parseForm.ShowDialog(owner) == DialogResult.OK ? Result.Saved : Result.Cancelled;

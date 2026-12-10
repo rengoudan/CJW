@@ -95,6 +95,7 @@ namespace RGBControls.Pages
             //2026年4月17日 增加整个项目梁编号重新生成的功能
             mainmenulist = new IContextMenuStripItem[]
             {
+                new ContextMenuStripItem(DodaiMenu,""), // 2026年12月10日 土台梁符号
                 new ContextMenuStripItem("梁番号の一括付け直し",""),
                 new ContextMenuStripItem("梁統計",""),
                 //new ContextMenuStripItem("3D 表示（建物全体）",""), // 2026年11月27日
@@ -163,6 +164,8 @@ namespace RGBControls.Pages
                         UiMsg.ShowWarning(blocked);
                         return;
                     }
+                    // 2026年12月10日 土台梁符号が未登録なら先に登録（登録しないと取り込めない）
+                    if (!await FloorImportFlow.EnsureDodaiBeamCodesAsync(this, selectedmaindata)) return;
                     var f = new OpenFileDialog();
                     f.Filter = "Jww Files|*.jww|Jws Files|*.jws|All Files|*.*";
                     f.Multiselect = true; // 2026年11月22日 複数の階をまとめて取り込める
@@ -307,6 +310,9 @@ namespace RGBControls.Pages
         /// maintable的右键菜单，增加了整个项目梁编号重新生成和删除项目的功能
         /// </summary>
         /// <param name="e"></param>
+        /// <summary>2026年12月10日 工事の右クリック：土台梁符号の登録（Forms/DodaiBeamCodeForm.cs）</summary>
+        private const string DodaiMenu = "土台梁符号";
+
         private async void contextMenuStrip2_Opening(ContextMenuStripItem e)
         {
             if (e.Text.Equals("一括出力"))
@@ -334,6 +340,11 @@ namespace RGBControls.Pages
                             });
                         }   
                 }
+            }
+            if (e.Text.Equals(DodaiMenu))
+            {
+                if (_selectedMainData != null) DodaiBeamCodeForm.Edit(FindForm(), _selectedMainData);
+                return;
             }
             if(e.Text.Equals("梁番号の一括付け直し"))
                 {

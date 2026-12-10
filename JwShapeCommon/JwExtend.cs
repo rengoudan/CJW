@@ -277,6 +277,8 @@ namespace JwShapeCommon
                     jwbm.BaiFangGTBDistance = bm.BaiFangGTBDistance;
                     jwbm.CopyWidthFrom(bm);
                     jwbm.InitialBeamCode = bm.InitialBeamCode;
+                    jwbm.RawInitialBeamCode = bm.RawInitialBeamCode;
+                    jwbm.IsDodaiShifted = bm.IsDodaiShifted;
                     jwbm.HasCsv = bm.HasCsv;
                     jwbm.Jiaodu = bm.Jiaodu;
                     jwbm.CenterPoint = new JWPoint(bm.CenterPoint!.X, bm.CenterPoint!.Y);
@@ -429,6 +431,8 @@ namespace JwShapeCommon
             jwbm.BaiFangGTBDistance = bm.BaiFangGTBDistance;
             jwbm.CopyWidthFrom(bm);
             jwbm.InitialBeamCode = bm.InitialBeamCode;
+            jwbm.RawInitialBeamCode = bm.RawInitialBeamCode;
+            jwbm.IsDodaiShifted = bm.IsDodaiShifted;
             jwbm.HasCsv = bm.HasCsv;
             //jwbm.HasEndSide=bm.has
             if (bm.JwHoles.Count > 0)

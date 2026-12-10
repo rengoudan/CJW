@@ -58,6 +58,16 @@ namespace JwCore
         public string InitialBeamCode { get; set; } = "";
 
         /// <summary>
+        /// 2026年12月10日 芯長から計算した、土台梁符号と比べる前の初期梁符号。
+        /// 土台梁符号と重なった場合、InitialBeamCode は顺延後の値になり、ここには元の値が残る。
+        /// 土台梁符号を変えたあとの「梁番号の一括付け直し」で、ここから顺延をやり直す。空 = 旧データ（InitialBeamCode と同じ）。
+        /// </summary>
+        public string RawInitialBeamCode { get; set; } = "";
+
+        /// <summary>2026年12月10日 InitialBeamCode が土台梁符号との重なりで顺延されたか（顺延されたものは末尾 A を外さない）</summary>
+        public bool IsDodaiShifted { get; set; }
+
+        /// <summary>
         /// 同上 在选择查看梁的时候 如果上面的属性为true则允许设置此
         /// </summary>
         public BaiFangGTBDistanceType BaiFangGTBDistance { get; set; } = BaiFangGTBDistanceType.A35;

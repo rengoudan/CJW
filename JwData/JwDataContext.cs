@@ -45,6 +45,9 @@ namespace JwData
 
         public DbSet<JwLine> JwLines { get;set; }
 
+        /// <summary>2026年12月10日 土台梁符号</summary>
+        public DbSet<JwDodaiBeamCodeData> JwDodaiBeamCodeDatas { get; set; }
+
        
 
         public JwDataContext(DbContextOptions<JwDataContext> options) : base(options)

@@ -349,6 +349,16 @@ namespace RGBJWMain.Forms
         /// <param name="e"></param>
         private async void button3_Click(object sender, EventArgs e)
         {
+            // 2026年12月10日 土台梁符号と同じ符号（同じ基準で土台の最大以下の尾字母）なら確認する
+            if (_jwCanvas?.JwProjectSubData is { } sub && sub.JwProjectMainDataId > 0)
+            {
+                var dodai = await _jwProjectMainService.GetDodaiBeamCodesAsync(sub.JwProjectMainDataId);
+                var reserved = BeamCodeRules.BuildReserved(dodai);
+                if (BeamCodeRules.TrySplit(this.input19.Text, out var b, out var l)
+                    && reserved.TryGetValue(b, out var max) && BeamCodeRules.LetterRank(l) <= max
+                    && !RGBControls.Classes.UiMsg.ShowAsk($"「{BeamCodeRules.Normalize(this.input19.Text)}」は土台梁符号（{b}{BeamCodeRules.LettersOf(max)} まで）と重なります。このまま変更しますか？"))
+                    return;
+            }
             if (IsNewBeam)
             {
                 this._jwbeam.BeamCode = this.input19.Text;

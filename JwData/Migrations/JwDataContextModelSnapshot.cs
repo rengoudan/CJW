@@ -93,6 +93,13 @@ namespace JwData.Migrations
                     b.Property<bool>("HasDroppedGExtraHole")
                         .HasColumnType("INTEGER");
 
+                    b.Property<bool>("IsDodaiShifted")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<string>("RawInitialBeamCode")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
+
                     b.Property<double>("SectionWidth")
                         .HasColumnType("REAL");
 
@@ -441,6 +448,34 @@ namespace JwData.Migrations
                     b.HasIndex("JwProjectSubDataId");
 
                     b.ToTable("JwCuttings");
+                });
+
+            modelBuilder.Entity("JwCore.JwDodaiBeamCodeData", b =>
+                {
+                    b.Property<string>("Id")
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("BeamCode")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
+
+                    b.Property<DateTime>("CreationTime")
+                        .HasColumnType("TEXT");
+
+                    b.Property<long>("JwProjectMainDataId")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<string>("Remark")
+                        .HasColumnType("TEXT");
+
+                    b.Property<int>("SortNo")
+                        .HasColumnType("INTEGER");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("JwProjectMainDataId");
+
+                    b.ToTable("JwDodaiBeamCodeDatas");
                 });
 
             modelBuilder.Entity("JwCore.JwDownPillarData", b =>
@@ -899,6 +934,9 @@ namespace JwData.Migrations
                     b.Property<int>("KPillarCount")
                         .HasColumnType("INTEGER");
 
+                    b.Property<bool>("NoDodaiBeamCode")
+                        .HasColumnType("INTEGER");
+
                     b.Property<int>("ParsedQuantity")
                         .HasColumnType("INTEGER");
 
@@ -1122,6 +1160,17 @@ namespace JwData.Migrations
                         .IsRequired();
 
                     b.Navigation("JwProjectSubData");
+                });
+
+            modelBuilder.Entity("JwCore.JwDodaiBeamCodeData", b =>
+                {
+                    b.HasOne("JwCore.JwProjectMainData", "JwProjectMainData")
+                        .WithMany()
+                        .HasForeignKey("JwProjectMainDataId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("JwProjectMainData");
                 });
 
             modelBuilder.Entity("JwCore.JwDownPillarData", b =>

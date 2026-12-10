@@ -12,6 +12,8 @@ namespace JwShapeCommon
     ///     整除 → "{记号}{倍数}A"，有余数 → "{记号}{倍数}+{余数}"。
     ///   · 2026年4月18日：同一初始符号的梁按形状签名再分组；只有一种形状时去掉末尾 A，
     ///     多种形状时按组依次加后缀（含 "+" 的用 GetSuffixK，否则用 GetSuffix）。
+    ///   · 2026年12月10日：初始符号算出后先与本工事的土台梁符号比对（按基准），重叠则顺延为「基准 + 土台最大尾字母的下一个」，
+    ///     并以顺延后的符号为初始符号继续上面的处理（顺延的不去末尾 A，多种形状时从顺延后的字母依次往后）。详见 BeamCodeRules。
     /// </summary>
     public partial class JwFileHandle
     {
@@ -39,6 +41,7 @@ namespace JwShapeCommon
         private void Revision()
         {
             int module = (int)JwFileConsts.Ktype / 2;
+            var reserved = BeamCodeRules.BuildReserved(ProjectPathModel?.DodaiBeamCodes);
             foreach (var beam in Beams)
             {
                 if (beam.DirectionType == BeamDirectionType.Horizontal)
@@ -59,7 +62,9 @@ namespace JwShapeCommon
                 double centerToCenter = beam.EndCenter - beam.StartCenter;
                 beam.XXLength = Math.Round(Math.Round(centerToCenter, 2) * JwFileConsts.JwScale, 0);
                 beam.Length = Math.Max(beam.HeightScale, beam.WidthScale);
-                beam.InitialBeamCode = InitialBeamCode(beam, module);
+                beam.RawInitialBeamCode = InitialBeamCode(beam, module);
+                beam.InitialBeamCode = BeamCodeRules.Shift(beam.RawInitialBeamCode, reserved, out var shifted);
+                beam.IsDodaiShifted = shifted;
             }
             AssignBeamCodes(Beams);
         }
@@ -100,31 +105,7 @@ namespace JwShapeCommon
             };
         }
 
-        private static void AssignBeamCodes(List<JwBeam> beams)
-        {
-            foreach (var group in beams.GroupBy(t => t.InitialBeamCode).ToList())
-            {
-                if (group.Count() == 1)
-                {
-                    group.First().BeamCode = group.Key;
-                    continue;
-                }
-
-                var bySignature = group.GroupBy(b => b.GetBeamSignature()).ToList();
-                string baseCode = group.Key.EndsWith("A") ? group.Key[..^1] : group.Key;
-                if (bySignature.Count == 1)
-                {
-                    foreach (var b in bySignature[0]) b.BeamCode = baseCode;
-                    continue;
-                }
-
-                bool hasRest = baseCode.Contains("+");
-                for (int i = 0; i < bySignature.Count; i++)
-                {
-                    string code = baseCode + (hasRest ? JwExtend.GetSuffixK(i) : JwExtend.GetSuffix(i));
-                    foreach (var b in bySignature[i]) b.BeamCode = code;
-                }
-            }
-        }
+        private static void AssignBeamCodes(List<JwBeam> beams) =>
+            BeamCodeRules.Assign(beams, b => b.InitialBeamCode, b => b.IsDodaiShifted, b => b.GetBeamSignature(), (b, code) => b.BeamCode = code);
     }
 }

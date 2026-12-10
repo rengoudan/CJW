@@ -64,6 +64,7 @@ namespace RGBControls.Pages
             }
             var blocked = await JwProjectMainService.CheckImportAsync(main.Id);
             if (blocked != null) { UiMsg.ShowWarning(blocked); return; }
+            if (!await FloorImportFlow.EnsureDodaiBeamCodesAsync(this, main)) return; // 2026年12月10日 土台梁符号
             using var f = new OpenFileDialog { Filter = "Jww Files|*.jww|Jws Files|*.jws|All Files|*.*", Multiselect = true };
             if (f.ShowDialog() != DialogResult.OK) return;
             int saved = await FloorImportFlow.ImportFilesAsync(this, main, f.FileNames);

@@ -111,6 +111,13 @@ namespace JwData.Migrations.SqlServer.Migrations
                     b.Property<bool>("HasDroppedGExtraHole")
                         .HasColumnType("bit");
 
+                    b.Property<bool>("IsDodaiShifted")
+                        .HasColumnType("bit");
+
+                    b.Property<string>("RawInitialBeamCode")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
                     b.Property<double>("SectionWidth")
                         .HasColumnType("float");
 
@@ -532,6 +539,47 @@ namespace JwData.Migrations.SqlServer.Migrations
                     SqlServerIndexBuilderExtensions.IsClustered(b.HasIndex("RowNo"));
 
                     b.ToTable("JwCuttings");
+                });
+
+            modelBuilder.Entity("JwCore.JwDodaiBeamCodeData", b =>
+                {
+                    b.Property<string>("Id")
+                        .HasColumnType("nvarchar(450)");
+
+                    b.Property<string>("BeamCode")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<DateTime>("CreationTime")
+                        .HasColumnType("datetime2");
+
+                    b.Property<long>("JwProjectMainDataId")
+                        .HasColumnType("bigint");
+
+                    b.Property<string>("Remark")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<long>("RowNo")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<long>("RowNo"), 1L, 1);
+
+                    b.Property<int>("SortNo")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    SqlServerKeyBuilderExtensions.IsClustered(b.HasKey("Id"), false);
+
+                    b.HasIndex("JwProjectMainDataId");
+
+                    b.HasIndex("RowNo")
+                        .IsUnique();
+
+                    SqlServerIndexBuilderExtensions.IsClustered(b.HasIndex("RowNo"));
+
+                    b.ToTable("JwDodaiBeamCodeDatas");
                 });
 
             modelBuilder.Entity("JwCore.JwDownPillarData", b =>
@@ -1097,6 +1145,9 @@ namespace JwData.Migrations.SqlServer.Migrations
                     b.Property<int>("KPillarCount")
                         .HasColumnType("int");
 
+                    b.Property<bool>("NoDodaiBeamCode")
+                        .HasColumnType("bit");
+
                     b.Property<int>("ParsedQuantity")
                         .HasColumnType("int");
 
@@ -1336,6 +1387,17 @@ namespace JwData.Migrations.SqlServer.Migrations
                         .IsRequired();
 
                     b.Navigation("JwProjectSubData");
+                });
+
+            modelBuilder.Entity("JwCore.JwDodaiBeamCodeData", b =>
+                {
+                    b.HasOne("JwCore.JwProjectMainData", "JwProjectMainData")
+                        .WithMany()
+                        .HasForeignKey("JwProjectMainDataId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("JwProjectMainData");
                 });
 
             modelBuilder.Entity("JwCore.JwDownPillarData", b =>

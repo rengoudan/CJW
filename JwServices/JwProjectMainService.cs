@@ -202,6 +202,7 @@ namespace JwServices
                 {
                     await DeleteSubData(sub.Id);
                 }
+                await DeleteAsync<JwDodaiBeamCodeData>(d => d.JwProjectMainDataId == mainId); // 2026年12月10日 土台梁符号
                 await DeleteAsync<JwProjectMainData>(mainId);
             }
         }
@@ -466,56 +467,6 @@ namespace JwServices
             md.ParsedQuantity = await context.JwProjectSubDatas.CountAsync(s => s.JwProjectMainDataId == md.Id);
             await UpdateAsync<JwProjectMainData>(md);
         }
-
-        public Task UnifyBeamCode(long mainid) => WriteAsync(() => UnifyBeamCodeCore(mainid));
-
-        private async Task UnifyBeamCodeCore(long mainid)
-        {
-            var lstsub= await GetAllAsync<JwProjectSubData>(p => p.JwProjectMainDataId == mainid);
-            var subidlst = lstsub.Select(t => t.Id).ToList();
-            var lstbeam = await GetAllAsync<JwBeamData>(p => subidlst.Contains(p.JwProjectSubDataId));
-            //原有梁的的正常编号需要存储 或者动态按照规则生成编号
-            var grouped = lstbeam.GroupBy(t => t.InitialBeamCode).ToList();
-
-            foreach (var group in grouped)
-            {
-                if (group.Count() == 1)
-                {
-                    group.First().BeamCode = group.Key;
-                }
-                else
-                {
-                    var subGroups = group
-        .GroupBy(b => b.BeamSignature)
-        .ToList();
-                    string basecode = group.Key;
-                    if (basecode.EndsWith("A"))
-                    {
-                        basecode = basecode[..^1];
-                    }
-                    for (int i = 0; i < subGroups.Count; i++)
-                    {
-                        string code = basecode;
-                       
-                        //if (i > 0)
-                        //{
-                        //    code += JwExtend.GetSuffix(i - 1);
-                        //}
-                        code += JwExtend.GetSuffix(i);
-                        //code += ((char)('A' + (i - 1))).ToString();
-
-                        foreach (var b in subGroups[i])
-                        {
-                            b.BeamCode= code;
-                            await UpdateAsync<JwBeamData>(b);
-                        }
-                    }
-                }
-            }
-        }
-
-
-
 
         #region 加载导航集合等
         public async Task LoadSubDataAsync(JwProjectMainData maindata) 

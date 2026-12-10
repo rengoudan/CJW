@@ -32,6 +32,12 @@ namespace JwShapeCommon
         /// </summary>
         public string InitialBeamCode { get; set; }
 
+        /// <summary>2026年12月10日 土台梁符号と比べる前の初期梁符号（顺延していなければ InitialBeamCode と同じ）</summary>
+        public string RawInitialBeamCode { get; set; } = "";
+
+        /// <summary>2026年12月10日 InitialBeamCode が土台梁符号との重なりで顺延されたか</summary>
+        public bool IsDodaiShifted { get; set; }
+
         public bool HasQiegeStart { get; set; }
 
         /// <summary>
@@ -962,6 +968,8 @@ namespace JwShapeCommon
             data.EndGOffset = this.EndGOffset;
             data.HasDroppedGExtraHole = this.HasDroppedGExtraHole; // 2026年12月1日 要確認（G 端の追加穴を削除）
             data.InitialBeamCode=this.InitialBeamCode;
+            data.RawInitialBeamCode = this.RawInitialBeamCode;
+            data.IsDodaiShifted = this.IsDodaiShifted;
             data.HasCsv=this.HasCsv;
             data.Jiaodu=this.Jiaodu;
             data.CenterPoint = this.CenterPoint.ToPoint();
