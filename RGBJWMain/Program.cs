@@ -25,6 +25,7 @@ namespace RGBJWMain
             using (Form tempForm = new Form { ShowInTaskbar = false, WindowState = FormWindowState.Minimized })
             {
                 bool updateFinished = false;
+                bool exitForUpdate = false; // ZipExtractor waits for this process to exit
                 tempForm.Load += (s, e) =>
                 {
                     try
@@ -58,7 +59,8 @@ namespace RGBJWMain
                                         //Application.Exit();
                                         if (AutoUpdater.DownloadUpdate(updateArgs))
                                         {
-                                            Application.Exit();
+                                            exitForUpdate = true;
+                                            tempForm.Close();
                                         }
                                     }
                                     else
@@ -95,6 +97,11 @@ namespace RGBJWMain
                 };
 
                 tempForm.ShowDialog(); // 用 ShowDialog 启动消息循环
+                if (exitForUpdate)
+                {
+                    // Do not continue to MainForm: the updater can only extract after this process exits.
+                    Environment.Exit(0);
+                }
             }
 
             // 更新处理完毕后，启动主窗体
