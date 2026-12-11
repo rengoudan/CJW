@@ -5,8 +5,9 @@ namespace RGBControls.Forms
 {
     /// <summary>
     /// 2026年11月22日 工事の「一括出力」の指定画面（出力の種類・階・出力先）。出力そのものは各出力の既存処理を使う。
+    /// 2026年12月11日 CSV だけの画面（CsvExportForm）と共用：csvOnly のときは「出力する種類」を出さない。
     /// </summary>
-    public sealed class BatchExportForm : Form
+    public class BatchExportForm : Form
     {
         public enum Kind { BeamJw, BanzukeTop, BanzukeBottom, Brace, Csv }
 
@@ -26,7 +27,9 @@ namespace RGBControls.Forms
         private readonly TextBox _folder;
         private readonly List<JwProjectSubData> _subs;
 
-        public List<Kind> SelectedKinds => _kinds.CheckedIndices.Cast<int>().Select(i => Kinds[i].Kind).ToList();
+        private readonly bool _csvOnly;
+
+        public List<Kind> SelectedKinds => _csvOnly ? new List<Kind> { Kind.Csv } : _kinds.CheckedIndices.Cast<int>().Select(i => Kinds[i].Kind).ToList();
 
         /// <summary>2026年12月10日 勾选的楼层，按勾选的顺序（出力顺・CSV 序号的顺序）。初始全选时为列表顺序。</summary>
         public List<JwProjectSubData> SelectedFloors => _checkOrder.Select(i => _subs[i]).ToList();
@@ -55,12 +58,17 @@ namespace RGBControls.Forms
 
         /// <param name="workFolder">2026年12月5日 工事の作業フォルダ（null なら従来どおり出力先を選ぶ）。</param>
         public BatchExportForm(JwProjectMainData main, IEnumerable<JwProjectSubData> floors, string? workFolder = null)
+            : this(main, floors, workFolder, csvOnly: false) { }
+
+        protected BatchExportForm(JwProjectMainData main, IEnumerable<JwProjectSubData> floors, string? workFolder, bool csvOnly)
         {
+            _csvOnly = csvOnly;
+            string title = csvOnly ? "CSV出力" : "一括出力";
             _workFolderMode = workFolder != null;
             _projectName = main.ProjectName;
             float k = DeviceDpi / 96f;
             _subs = floors.OrderBy(s => s.FloorName, StringComparer.Ordinal).ToList();
-            Text = $"一括出力　{main.ProjectName}";
+            Text = $"{title}　{main.ProjectName}";
             StartPosition = FormStartPosition.CenterParent;
             FormBorderStyle = FormBorderStyle.FixedDialog;
             MaximizeBox = MinimizeBox = false;
@@ -97,8 +105,11 @@ namespace RGBControls.Forms
 
             var lists = new Panel { Dock = DockStyle.Fill, Padding = new Padding(10, 8, 10, 0) };
             lists.Controls.Add(floorBox);
-            lists.Controls.Add(new Panel { Dock = DockStyle.Left, Width = 8 });
-            lists.Controls.Add(kindBox);
+            if (!csvOnly)
+            {
+                lists.Controls.Add(new Panel { Dock = DockStyle.Left, Width = 8 });
+                lists.Controls.Add(kindBox);
+            }
 
             _folder = new TextBox { ReadOnly = true, Width = (int)(450 * k), Text = workFolder ?? ExportFolders.Get(FolderKey) ?? "" };
             var browse = new Button { Text = "参照…", AutoSize = true };
@@ -121,7 +132,7 @@ namespace RGBControls.Forms
                 Height = (int)(44 * k),
                 ForeColor = Color.DimGray,
                 Text = (_workFolderMode ? "工事の作業フォルダへ" : $"出力先の下に「{main.ProjectName}」フォルダを作り、")
-                     + "階ごとに jww／csv フォルダへ出力します（同名のファイルがあれば開始前に確認します。それ以外のファイルは消しません）。",
+                     + $"階ごとに {(csvOnly ? "csv" : "jww／csv")} フォルダへ出力します（同名のファイルがあれば開始前に確認します。それ以外のファイルは消しません）。",
             };
             // 2026年12月10日 梁製造CSV の出力方法（CSV を選び、階を 2 つ以上選んだときだけ有効）
             var csvRows = new FlowLayoutPanel { Dock = DockStyle.Fill, FlowDirection = FlowDirection.TopDown, WrapContents = false };
@@ -147,7 +158,7 @@ namespace RGBControls.Forms
                             : SelectedFloors.Count == 0 ? "出力する階を選んでください。"
                             : string.IsNullOrEmpty(Folder) || (!_workFolderMode && !Directory.Exists(Folder)) ? "出力先のフォルダを選んでください。"
                             : null;
-                if (err != null) { MessageBox.Show(this, err, "一括出力", MessageBoxButtons.OK, MessageBoxIcon.Information); return; }
+                if (err != null) { MessageBox.Show(this, err, title, MessageBoxButtons.OK, MessageBoxIcon.Information); return; }
                 DialogResult = DialogResult.OK;
             };
             var bottom = new Panel { Dock = DockStyle.Bottom, Height = (int)(48 * k) };

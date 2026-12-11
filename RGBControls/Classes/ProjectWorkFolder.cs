@@ -218,6 +218,9 @@ namespace RGBControls.Classes
         public static IEnumerable<string> KindDirs(string projectFolder, Kind kind)
         {
             if (!Directory.Exists(projectFolder)) yield break;
+            // 2026年12月11日 複数階を 1 つにまとめた CSV は「作業フォルダ\csv」に置かれる（階のフォルダの外）
+            var own = Path.Combine(projectFolder, KindFolderName(kind));
+            if (Directory.Exists(own)) yield return own;
             foreach (var floor in Directory.EnumerateDirectories(projectFolder))
             {
                 var dir = Path.Combine(floor, KindFolderName(kind));

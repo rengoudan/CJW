@@ -16,10 +16,20 @@ namespace RGBControls.Pages
     /// </summary>
     public partial class NewProjectMainPage
     {
-        private async Task BatchExportAsync()
+        private Task BatchExportAsync() =>
+            ExportProjectAsync("一括出力", JwLicense.Features.Batch, (main, work) => new BatchExportForm(main, main.JwProjectSubDatas, work));
+
+        /// <summary>2026年12月11日 工事の梁製造CSV だけを出力（専用の画面。出力の処理は一括出力と同じ）。</summary>
+        private Task ProjectCsvExportAsync() =>
+            ExportProjectAsync("CSV出力", JwLicense.Features.Csv, (main, work) => new CsvExportForm(main, main.JwProjectSubDatas, work));
+
+        /// <param name="title">画面・結果・ログに出す名前。</param>
+        /// <param name="feature">必要なライセンスの機能。</param>
+        /// <param name="createForm">指定画面を作る（工事, 作業フォルダ）。</param>
+        private async Task ExportProjectAsync(string title, string feature, Func<JwProjectMainData, string?, BatchExportForm> createForm)
         {
             if (_selectedMainData == null) return;
-            if (!LicenseGate.Require(JwLicense.Features.Batch)) return; // 2026年12月8日 ライセンス
+            if (!LicenseGate.Require(feature)) return; // 2026年12月8日 ライセンス
             var main = _selectedMainData;
             await JwProjectMainService.LoadSubDataAsync(main);
             if (main.JwProjectSubDatas.Count == 0)
@@ -33,7 +43,7 @@ namespace RGBControls.Pages
             string projectFolder;
             bool csvSingle, csvContinue;
             var work = ProjectWorkFolder.Resolve(FindForm(), main);
-            using (var dlg = new BatchExportForm(main, main.JwProjectSubDatas, work))
+            using (var dlg = createForm(main, work))
             {
                 if (dlg.ShowDialog(this) != DialogResult.OK) return;
                 kinds = dlg.SelectedKinds;
@@ -42,7 +52,7 @@ namespace RGBControls.Pages
                 csvSingle = dlg.CsvSingleFile;
                 csvContinue = dlg.CsvContinueNumbering;
             }
-            if (kinds.Contains(Kind.Csv) && !LicenseGate.Require(JwLicense.Features.Csv)) return; // 2026年12月8日 ライセンス
+            if (feature != JwLicense.Features.Csv && kinds.Contains(Kind.Csv) && !LicenseGate.Require(JwLicense.Features.Csv)) return; // 2026年12月8日 ライセンス
 
             // 2026年12月10日 CSV を 1 つのファイルにまとめるときは、階ごとの CSV は出さず、最後にまとめて書く
             var floorKinds = csvSingle ? kinds.Where(x => x != Kind.Csv).ToList() : kinds;
@@ -103,8 +113,8 @@ namespace RGBControls.Pages
                         catch (Exception ex)
                         {
                             failed++;
-                            log.AppendLine($"✗ {sub.FloorName}　{KindName(Kind.Csv)}：{ex.Message}");
-                            JwLogging.AppLog.Error(ex, "一括出力（CSV まとめ）に失敗 {Project}/{Floor}", main.ProjectName, sub.FloorName);
+                            log.AppendLine($"✗ {sub.FloorName}　{KindName(Kind.Csv)}：{ExportErrorText(sub, ex)}");
+                            JwLogging.AppLog.Error(ex, "{Title}（CSV まとめ）に失敗 {Project}/{Floor}", title, main.ProjectName, sub.FloorName);
                         }
                     }
 
@@ -127,8 +137,8 @@ namespace RGBControls.Pages
                         catch (Exception ex)
                         {
                             failed++;
-                            log.AppendLine($"✗ {sub.FloorName}　{name}：{ex.Message}");
-                            JwLogging.AppLog.Error(ex, "一括出力に失敗 {Project}/{Floor} {Kind}", main.ProjectName, sub.FloorName, kind);
+                            log.AppendLine($"✗ {sub.FloorName}　{name}：{ExportErrorText(sub, ex)}");
+                            JwLogging.AppLog.Error(ex, "{Title}に失敗 {Project}/{Floor} {Kind}", title, main.ProjectName, sub.FloorName, kind);
                         }
                     }
                 }
@@ -153,7 +163,7 @@ namespace RGBControls.Pages
                         {
                             failed++;
                             log.AppendLine($"✗ {KindName(Kind.Csv)}（まとめ）：{ex.Message}");
-                            JwLogging.AppLog.Error(ex, "一括出力（CSV まとめ）の書き込みに失敗 {Project}", main.ProjectName);
+                            JwLogging.AppLog.Error(ex, "{Title}（CSV まとめ）の書き込みに失敗 {Project}", title, main.ProjectName);
                         }
                     }
                 }
@@ -162,12 +172,19 @@ namespace RGBControls.Pages
             foreach (var sub in csvDone) await CsvExportRecorder.RecordAsync(sub); // 状態列「CSV出力済」
             RefreshFloorLinks();
 
-            JwLogging.AppLog.Info("一括出力 {Project}: 成功 {Ok}・スキップ {Skip}・失敗 {Fail} → {Folder}", main.ProjectName, ok, skipped, failed, projectFolder);
+            JwLogging.AppLog.Info("{Title} {Project}: 成功 {Ok}・スキップ {Skip}・失敗 {Fail} → {Folder}", title, main.ProjectName, ok, skipped, failed, projectFolder);
             string summary = $"出力先：{projectFolder}\n成功 {ok} 件・スキップ {skipped} 件・失敗 {failed} 件\n\n{log}";
             var icon = failed > 0 ? MessageBoxIcon.Warning : MessageBoxIcon.Information;
-            if (MessageBox.Show(this, summary + "\n出力先のフォルダを開きますか？", "一括出力の結果", MessageBoxButtons.YesNo, icon) == DialogResult.Yes)
+            if (MessageBox.Show(this, summary + "\n出力先のフォルダを開きますか？", title + "の結果", MessageBoxButtons.YesNo, icon) == DialogResult.Yes)
                 ProjectWorkFolder.OpenFolder(projectFolder);
         }
+
+        /// <summary>2026年12月11日 失敗の理由。梁の中心点・連結の元の端点を保存していなかった頃に解析した階は図に戻せない（NullReferenceException）ので、対処がわかる文にする。</summary>
+        private static string ExportErrorText(JwProjectSubData sub, Exception ex) =>
+            ex is NullReferenceException
+            && (sub.JwBeamDatas.Any(b => b.CenterPoint == null) || sub.JwLianjieDatas.Any(l => l.StartOriginal == null || l.EndOriginal == null))
+                ? "古いバージョンで解析したデータのため出力できません（図面を取り込み直してください）"
+                : ex.Message;
 
         private static string KindName(Kind kind) => BatchExportForm.Kinds.First(x => x.Kind == kind).Name;
 

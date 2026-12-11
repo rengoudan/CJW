@@ -100,6 +100,7 @@ namespace RGBControls.Pages
                 new ContextMenuStripItem("梁統計",""),
                 //new ContextMenuStripItem("3D 表示（建物全体）",""), // 2026年11月27日
                 new ContextMenuStripItem("一括出力",""), // 2026年11月22日
+                new ContextMenuStripItem("CSV出力",""), // 2026年12月11日 梁製造CSV だけ（Forms/CsvExportForm.cs）
                 new ContextMenuStripItem("階数を変更",""), // 2026年11月22日
                 new ContextMenuStripItemDivider(),
                 new ContextMenuStripItem(WorkFolderOpenMenu,""), // 2026年12月5日 NewProjectMainPage.WorkFolder.cs
@@ -112,6 +113,7 @@ namespace RGBControls.Pages
             
             GlobalEvent.GetGlobalEvent().UpdateCodeEvent.Subscribe(JwProjectMainPage_UpdateCodeEvent);
             GlobalEvent.GetGlobalEvent().RefreshDataEvent += GlobalEvent_RefreshDataEvent;
+            BuildPage(); // 2026年12月11日 顧客管理と同じレイアウト（NewProjectMainPage.Layout.cs）
             InitExportBar(); // 2026年11月22日 NewProjectMainPage.ExportBar.cs
             base.InitData();
         }
@@ -318,6 +320,11 @@ namespace RGBControls.Pages
             if (e.Text.Equals("一括出力"))
             {
                 await BatchExportAsync(); // NewProjectMainPage.BatchExport.cs
+                return;
+            }
+            if (e.Text.Equals("CSV出力")) // 2026年12月11日
+            {
+                await ProjectCsvExportAsync(); // NewProjectMainPage.BatchExport.cs
                 return;
             }
             if (e.Text.Equals("階数を変更"))

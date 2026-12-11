@@ -25,6 +25,11 @@ namespace RGBControls
             var side = new Panel
             {
                 Dock = DockStyle.Left, Width = Px(200), BackColor = NavBack,
+            };
+            // メニューの余白はこの内側のパネルで取る（上端のロゴは左右いっぱいに置くため）
+            var menuHost = new Panel
+            {
+                Dock = DockStyle.Fill, BackColor = NavBack,
                 Padding = new Padding(Px(8), Px(12), Px(8), Px(12)),
             };
 
@@ -51,9 +56,11 @@ namespace RGBControls
             foreach (AntdUI.MenuItem item in _navMenu.Items)
                 textW = Math.Max(textW, TextRenderer.MeasureText(item.Text, _navMenu.Font).Width);
             int iconW = (int)Math.Round(_navMenu.Font.Height * 1.2);
-            side.Width = side.Padding.Horizontal + Px(14) + iconW + Px(10) + textW + Px(18);
+            side.Width = menuHost.Padding.Horizontal + Px(14) + iconW + Px(10) + textW + Px(18);
 
-            side.Controls.Add(_navMenu);
+            menuHost.Controls.Add(_navMenu);
+            side.Controls.Add(menuHost);
+            side.Controls.Add(BuildNavLogo(side.Width, Px(8), Px(8))); // 後から追加した Top が先に配置される
             Controls.Add(side);
             // ドッキング順：左メニュー（窓の上端から下端まで）→ 顶部栏（右側の幅）→ 内容（残り）
             // 最後に追加したコントロールが最初にドッキングされるため、side は末尾のままにする
@@ -61,6 +68,37 @@ namespace RGBControls
             // 左メニューで移動するので、顶部栏の「← ホーム」とログのボタンは使わない
             btnBack.Visible = false;
             btnLog.Visible = false;
+        }
+
+        /// <summary>
+        /// 左メニュー上端の会社ロゴ（Assets/CompanyLogo.png、背景は透明）。
+        /// 文字が黒で濃い色のメニューの上では読めないため、白い帯の上に置く。幅に合わせて縦横比を保って縮小・拡大する。
+        /// </summary>
+        private static Control BuildNavLogo(int width, int padX, int padY)
+        {
+            using var stream = typeof(MainForm).Assembly.GetManifestResourceStream("RGBControls.CompanyLogo.png")!;
+            using var source = Image.FromStream(stream);
+            var logo = new Bitmap(source); // ストリームを閉じても使えるようにコピーする
+            int HeightFor(int w) => (int)Math.Round(Math.Max(0, w - padX * 2) * (double)logo.Height / logo.Width) + padY * 2;
+            var band = new Panel { Dock = DockStyle.Top, Height = HeightFor(width), BackColor = Color.White };
+            band.Paint += (s, e) =>
+            {
+                float scale = Math.Min((band.Width - padX * 2f) / logo.Width, (band.Height - padY * 2f) / logo.Height);
+                if (scale <= 0) return;
+                float w = logo.Width * scale, h = logo.Height * scale;
+                e.Graphics.InterpolationMode = System.Drawing.Drawing2D.InterpolationMode.HighQualityBicubic;
+                e.Graphics.PixelOffsetMode = System.Drawing.Drawing2D.PixelOffsetMode.HighQuality;
+                e.Graphics.DrawImage(logo, new RectangleF((band.Width - w) / 2f, (band.Height - h) / 2f, w, h));
+            };
+            // 窓の自動スケールで帯の大きさが後から変わるので、実際の幅に高さを合わせ直す
+            band.Resize += (s, e) =>
+            {
+                int h = HeightFor(band.Width);
+                if (band.Height != h) band.Height = h;
+                band.Invalidate();
+            };
+            band.Disposed += (s, e) => logo.Dispose();
+            return band;
         }
 
         private void AddNavItem(WorkbenchNav nav, string text, string icon)

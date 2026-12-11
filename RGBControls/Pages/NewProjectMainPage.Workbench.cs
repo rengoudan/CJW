@@ -34,10 +34,9 @@ namespace RGBControls.Pages
             var flow = new FlowLayoutPanel { Dock = DockStyle.Fill, WrapContents = false };
             flow.Controls.Add(_filterLabel);
             flow.Controls.Add(clear);
-            _filterBanner = new Panel { Dock = DockStyle.Top, Height = 34, BackColor = Color.FromArgb(235, 243, 255), Visible = false };
+            _filterBanner = new Panel { Dock = DockStyle.Top, Height = S(34), Margin = new Padding(0, 0, 0, S(8)), BackColor = Color.FromArgb(235, 243, 255), Visible = false };
             _filterBanner.Controls.Add(flow);
-            panel2.Controls.Add(_filterBanner);
-            _filterBanner.SendToBack(); // 一番上に配置
+            _root.Controls.Add(_filterBanner, 0, 1); // 見出しと工事一覧の間（NewProjectMainPage.Layout.cs）
         }
 
         /// <summary>ReloadData から呼ぶ：絞り込み中なら該当する工事だけにする。</summary>

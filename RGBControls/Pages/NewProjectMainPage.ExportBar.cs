@@ -66,6 +66,7 @@ namespace RGBControls.Pages
         private void UpdateExportBar()
         {
             if (_exportBarFloor == null) return;
+            UpdateCardTitles(); // 2026年12月11日 NewProjectMainPage.Layout.cs
             bool has = selectedsubData != null && table1.DataSource != null && table1.SelectedIndex > 0;
             _exportBarFloor.Text = has ? $"選択中の階：{selectedsubData!.FloorName}" : "階を選択してください";
             foreach (var b in _exportBarButtons) b.Enabled = has;
