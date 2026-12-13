@@ -28,10 +28,13 @@ namespace RGBControls.Classes
             _ui = SynchronizationContext.Current ?? new WindowsFormsSynchronizationContext();
             string version = typeof(LicenseStartup).Assembly.GetName().Version?.ToString() ?? "";
             LicenseManager.Configure(LicenseDefaults.CreateOptions(version));
+            // 2026年12月13日 异常上报：本地待发队列 → 服务器（与授权检查开关无关，一直开启）
+            ErrorUploader.Start(LicenseDefaults.ResolveServerUrl(), () => LicenseManager.MachineCode);
 
             if (!Enabled)
             {
                 JwLogging.AppLog.Warn("License check is DISABLED (LicenseStartup.Enabled = false)");
+                RegisterInBackground();
                 return true;
             }
 
@@ -50,6 +53,27 @@ namespace RGBControls.Classes
                 if (!ShowBlocked(result, canRetry: true))
                     return false;
             }
+        }
+
+        /// <summary>
+        /// 2026年12月13日 授权检查关闭时：只在后台向服务器 checkin 一次，让设备出现在管理页面「设备」里（版本・最后在线・更新渠道），
+        /// 结果不影响使用（不弹窗、不拦截、断网也无所谓）。打开授权检查（Enabled = true）后不走这里。
+        /// </summary>
+        private static void RegisterInBackground()
+        {
+            _ = Task.Run(async () =>
+            {
+                try
+                {
+                    var result = await LicenseManager.CheckAsync().ConfigureAwait(false);
+                    JwLogging.AppLog.Info("Device registration (license check disabled): {State} online={Online} ({Detail})",
+                        result.State, result.Online, result.Detail);
+                }
+                catch (Exception ex)
+                {
+                    JwLogging.AppLog.Debug("Device registration failed: {Error}", ex.Message);
+                }
+            });
         }
 
         /// <summary>利用者に見せる説明。</summary>

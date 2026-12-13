@@ -1,7 +1,7 @@
 ﻿
 Microsoft Visual Studio Solution File, Format Version 12.00
-# Visual Studio Version 17
-VisualStudioVersion = 17.7.34009.444
+# Visual Studio Version 18
+VisualStudioVersion = 18.12.12430.235 oobstable
 MinimumVisualStudioVersion = 10.0.40219.1
 Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "WinFormsApp1", "WinFormsApp1\WinFormsApp1.csproj", "{D90E91F6-012F-4918-AC2A-8D7631EB739B}"
 EndProject
@@ -31,8 +31,6 @@ EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "JwLogging", "JwLogging\JwLogging.csproj", "{A0CA02FF-337D-46B5-A8A6-221FB984C109}"
 EndProject
 Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "JwBeam3D", "JwBeam3D\JwBeam3D.csproj", "{5B0D6C2A-8E3F-4F7B-9C1D-3A2E4B6F8D10}"
-EndProject
-Project("{54435603-DBB4-11D2-8724-00A0C9A8B90C}") = "SetupAll", "SetupAll\SetupAll.vdproj", "{4B2EED92-3E3B-0879-D00E-DC58C1B0EF93}"
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "JwLicense", "JwLicense\JwLicense.csproj", "{2CE98FAA-08C3-4222-9023-8BB2CDA6614A}"
 EndProject
@@ -204,12 +202,6 @@ Global
 		{5B0D6C2A-8E3F-4F7B-9C1D-3A2E4B6F8D10}.Release|x64.Build.0 = Release|Any CPU
 		{5B0D6C2A-8E3F-4F7B-9C1D-3A2E4B6F8D10}.Release|x86.ActiveCfg = Release|Any CPU
 		{5B0D6C2A-8E3F-4F7B-9C1D-3A2E4B6F8D10}.Release|x86.Build.0 = Release|Any CPU
-		{4B2EED92-3E3B-0879-D00E-DC58C1B0EF93}.Debug|Any CPU.ActiveCfg = Debug
-		{4B2EED92-3E3B-0879-D00E-DC58C1B0EF93}.Debug|x64.ActiveCfg = Debug
-		{4B2EED92-3E3B-0879-D00E-DC58C1B0EF93}.Debug|x86.ActiveCfg = Debug
-		{4B2EED92-3E3B-0879-D00E-DC58C1B0EF93}.Release|Any CPU.ActiveCfg = Release
-		{4B2EED92-3E3B-0879-D00E-DC58C1B0EF93}.Release|x64.ActiveCfg = Release
-		{4B2EED92-3E3B-0879-D00E-DC58C1B0EF93}.Release|x86.ActiveCfg = Release
 		{2CE98FAA-08C3-4222-9023-8BB2CDA6614A}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
 		{2CE98FAA-08C3-4222-9023-8BB2CDA6614A}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{2CE98FAA-08C3-4222-9023-8BB2CDA6614A}.Debug|x64.ActiveCfg = Debug|Any CPU

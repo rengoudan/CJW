@@ -54,3 +54,8 @@ TestResults/
 
 # 授权服务端的数据（签名私钥・数据库・管理员密码）不要提交
 JwLicenseServer/App_Data/
+
+# 2026-12-13 build/pack.ps1 output
+build/out/
+!.config/
+!.config/dotnet-tools.json

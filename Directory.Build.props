@@ -1,0 +1,11 @@
+<Project>
+
+  <!-- 2026年12月13日 全工程共通的版本号（在各工程文件之前导入）。
+       发布新版本时只改这里：程序集版本、安装包（build/pack.ps1 读这个值传给 vpk）、
+       客户端向授权服务器报告的版本都用它。
+       必须是 x.y.z 三段（Velopack 要求 SemVer）。 -->
+  <PropertyGroup>
+    <Version>1.4.2</Version>
+  </PropertyGroup>
+
+</Project>

@@ -42,6 +42,11 @@
   #login { max-width:340px; margin:120px auto; }
   #toast { position:fixed; left:50%; bottom:32px; transform:translateX(-50%); background:#1f2933; color:#fff; padding:8px 16px; border-radius:6px; display:none; }
   #toast.err { background:var(--red); }
+  pre.stack { margin:6px 0 0; padding:8px; background:#fafbfc; border:1px solid var(--line); border-radius:6px; font:12px/1.45 Consolas,monospace;
+    white-space:pre-wrap; word-break:break-all; max-height:420px; overflow:auto; }
+  td.err-main { white-space:normal; min-width:360px; max-width:640px; }
+  td.err-main .msg { color:var(--muted); font-size:12px; word-break:break-all; }
+  tr.sel td { background:#e6f4ff; }
   textarea { width:100%; font:12px Consolas,monospace; border:1px solid #c9ced6; border-radius:6px; padding:8px; resize:vertical; }
   [hidden] { display:none !important; }
 </style>
@@ -62,6 +67,8 @@
     <nav>
       <button data-tab="devices" class="on">设备</button>
       <button data-tab="levels">级别</button>
+      <button data-tab="releases">版本管理</button>
+      <button data-tab="errors">异常</button>
       <button data-tab="settings">设置</button>
       <button data-tab="events">操作记录</button>
     </nav>
@@ -86,7 +93,7 @@
           <table>
             <thead><tr>
               <th>状态</th><th>机器码</th><th>备注（客户名等）</th><th>级别</th><th>计算机名 \ 用户</th>
-              <th>版本</th><th>最后在线</th><th>IP</th><th>首次登记</th><th>次数</th><th>操作</th>
+              <th>版本</th><th>更新渠道</th><th>最后在线</th><th>IP</th><th>首次登记</th><th>次数</th><th>操作</th>
             </tr></thead>
             <tbody id="deviceRows"></tbody>
           </table>
@@ -104,6 +111,80 @@
           </table>
         </div>
         <p class="hint">修改级别的功能后，使用该级别的所有设备会在下次刷新时生效。</p>
+      </div>
+    </section>
+
+    <section id="tab-releases" hidden>
+      <div class="card">
+        <div style="margin-bottom:8px"><b>上传新版本</b>
+          <span class="hint">选择 vpk pack 输出目录里本版本的文件：*-full.nupkg（必需）、*-delta.nupkg、*-Setup.exe、*-Portable.zip。上传后是「草稿」，客户端看不到。</span></div>
+        <div class="bar">
+          <input type="file" id="relFiles" multiple accept=".nupkg,.exe,.zip">
+          <button class="btn primary" id="relUpload">上传</button>
+          <span class="muted" id="relProgress"></span>
+        </div>
+        <textarea id="relNotes" rows="3" placeholder="更新说明（日文，客户端更新时显示。上传后也可以修改）" style="font:inherit"></textarea>
+        <p class="hint" id="relHint"></p>
+      </div>
+      <div class="card">
+        <div class="scroll">
+          <table>
+            <thead><tr><th>版本</th><th>状态</th><th>渠道</th><th>强制</th><th>更新说明</th><th>文件</th><th>设备数</th><th>上传</th><th>发布</th><th>操作</th></tr></thead>
+            <tbody id="releaseRows"></tbody>
+          </table>
+        </div>
+        <p class="hint">
+          ・渠道：stable 发给所有设备；beta 只发给「设备」页里更新渠道设为 beta 的设备（beta 设备也会收到 stable 版本）。<br>
+          ・强制：客户端版本低于这个版本时不再询问，直接更新。<br>
+          ・撤回后客户端立刻看不到这个版本；已经装上的不会回退，修复时请上传更高的版本号。<br>
+          ・客户端更新地址：<span class="mono" id="relFeedUrl"></span>　最新安装程序下载：<a id="relDownload" class="mono" target="_blank"></a>
+        </p>
+        <div id="otherVersions" class="hint"></div>
+      </div>
+    </section>
+
+    <section id="tab-errors" hidden>
+      <div class="card">
+        <div class="bar">
+          <select id="errStatus">
+            <option value="open">未处理</option>
+            <option value="resolved">已处理</option>
+            <option value="all">全部</option>
+          </select>
+          <select id="errDays">
+            <option value="1">最近 1 天</option>
+            <option value="7">最近 7 天</option>
+            <option value="30" selected>最近 30 天</option>
+            <option value="0">全部期间</option>
+          </select>
+          <input type="text" id="errVersion" placeholder="版本（如 1.4.1）" style="width:130px">
+          <input type="text" id="errMachine" placeholder="机器码" style="width:200px">
+          <input type="text" id="errQ" placeholder="搜索：异常类型／内容／堆栈／计算机名" style="width:260px">
+          <button class="btn" id="errReload">刷新</button>
+          <span class="grow"></span>
+          <span class="muted" id="errCount"></span>
+        </div>
+        <div class="scroll">
+          <table>
+            <thead><tr><th>状态</th><th>最后发生</th><th>异常</th><th>次数</th><th>设备数</th><th>版本</th><th>首次发生</th><th>操作</th></tr></thead>
+            <tbody id="errRows"></tbody>
+          </table>
+        </div>
+        <p class="hint">
+          ・同一类异常（异常类型＋出错位置相同）合并为一行。「次数」含客户端 1 分钟内的重复次数。标记「已处理」的异常再次发生时会自动变回未处理。<br>
+          ・客户端出错时先保存在本机（%LocalAppData%\RGBJW\error-outbox），联网时自动上传；断网期间的异常会在恢复联网后补传，所以「发生」时间可能早于上传时间。<br>
+          ・异常保存天数：<input type="number" id="errRetention" min="1" max="3650" style="width:80px"> 天
+          <button class="btn" id="errRetentionSave">保存</button>（按服务器收到的时间计算，过期自动删除）
+        </p>
+      </div>
+      <div class="card" id="errDetail" hidden>
+        <div class="bar"><b id="errDetailTitle"></b><span class="grow"></span><button class="btn" id="errDetailClose">关闭</button></div>
+        <div class="scroll">
+          <table>
+            <thead><tr><th>发生</th><th>设备</th><th>计算机名 \ 用户</th><th>版本</th><th>次数</th><th>级别</th><th>内容</th><th>堆栈</th></tr></thead>
+            <tbody id="errDetailRows"></tbody>
+          </table>
+        </div>
       </div>
     </section>
 
@@ -205,12 +286,14 @@ async function loadDevices() {
   for (const d of list) {
     const note = el('input', { type: 'text', value: d.note, style: 'width:180px', maxlength: 200 });
     const level = el('select', {}, ...levels.map(l => el('option', { value: l.id, selected: l.id === d.levelId }, l.name)));
+    const channel = el('select', {}, ...['stable', 'beta'].map(c => el('option', { value: c, selected: c === d.updateChannel }, c)));
     const save = (status, text) => run(async () => {
-      await api('PUT', 'api/devices/' + d.id, { status, levelId: Number(level.value), note: note.value });
+      await api('PUT', 'api/devices/' + d.id, { status, levelId: Number(level.value), note: note.value, updateChannel: channel.value });
       await loadDevices();
     }, text);
     note.addEventListener('change', () => save(d.status, '已保存备注'));
     level.addEventListener('change', () => save(d.status, '已调整级别'));
+    channel.addEventListener('change', () => save(d.status, '已调整更新渠道'));
     const actions = el('td');
     if (d.status !== 'allowed') actions.append(el('button', { class: 'btn', onclick: () => save('allowed', '已允许') }, d.status === 'pending' ? '放行' : '恢复'), ' ');
     if (d.status !== 'revoked') actions.append(el('button', { class: 'btn danger', onclick: () => { if (confirm(`吊销 ${d.machineId}（${d.note || d.machineName}）？`)) save('revoked', '已吊销'); } }, '吊销'), ' ');
@@ -225,13 +308,14 @@ async function loadDevices() {
       el('td', {}, level),
       el('td', {}, `${d.machineName} \\ ${d.userName}`),
       el('td', {}, d.appVersion),
+      el('td', {}, channel),
       el('td', {}, localTime(d.lastSeen)),
       el('td', { class: 'mono' }, d.lastIp),
       el('td', {}, localTime(d.firstSeen)),
       el('td', {}, String(d.checkins)),
       actions));
   }
-  if (list.length === 0) rows.append(el('tr', {}, el('td', { colspan: 11, class: 'muted' }, '没有设备')));
+  if (list.length === 0) rows.append(el('tr', {}, el('td', { colspan: 12, class: 'muted' }, '没有设备')));
 }
 
 // ───── 级别 ─────
@@ -267,6 +351,170 @@ async function loadSettings() {
   $('publicKey').value = info.publicKey;
 }
 
+// ───── 版本管理 ─────
+const REL_STATUS = { draft: '草稿', published: '已发布', withdrawn: '已撤回' };
+const REL_TAG = { draft: 'pending', published: 'allowed', withdrawn: 'revoked' };
+
+function sizeText(n) {
+  return n >= 1048576 ? (n / 1048576).toFixed(1) + ' MB' : Math.max(1, Math.round(n / 1024)) + ' KB';
+}
+
+async function loadReleases() {
+  const data = await api('GET', 'api/releases');
+  const base = new URL('..', location.href).href; // 管理页面在 <服务器>/admin/
+  $('relFeedUrl').textContent = base + 'updates/m/<机器码>/';
+  $('relDownload').href = $('relDownload').textContent = base + 'download';
+  $('relHint').textContent = `单次上传上限 ${data.maxUploadMB} MB。` +
+    (data.uploadTokenConfigured ? '打包脚本上传已启用（Upload:Token 已配置）。' : '打包脚本上传未启用：服务器需配置 Upload:Token。');
+  const rows = $('releaseRows');
+  rows.replaceChildren();
+  for (const r of data.releases) {
+    const channel = el('select', {}, ...['beta', 'stable'].map(c => el('option', { value: c, selected: c === r.channel }, c)));
+    const mandatory = el('input', { type: 'checkbox', checked: r.mandatory });
+    const notes = el('textarea', { rows: 2, style: 'min-width:260px;font:inherit' });
+    notes.value = r.notes;
+    const save = text => run(async () => {
+      await api('PUT', 'api/releases/' + r.id, { channel: channel.value, mandatory: mandatory.checked, notes: notes.value });
+      await loadReleases();
+    }, text);
+    channel.addEventListener('change', () => save('已修改渠道'));
+    mandatory.addEventListener('change', () => save('已修改'));
+    notes.addEventListener('change', () => save('已保存更新说明'));
+    const files = el('td', {}, ...r.files.map(f => el('div', {},
+      el('a', { href: `api/releases/${r.id}/files/${encodeURIComponent(f.name)}`, class: 'mono' }, f.name),
+      el('span', { class: 'muted' }, ' ' + sizeText(f.size)))));
+    const actions = el('td', {});
+    const post = (path, text) => run(async () => { await api('POST', `api/releases/${r.id}/${path}`); await loadReleases(); }, text);
+    if (r.status !== 'published')
+      actions.append(el('button', { class: 'btn primary', onclick: () => {
+        if (confirm(`发布 ${r.version} 到 ${channel.value} 渠道？${mandatory.checked ? '\n（强制更新：客户端会直接更新）' : ''}`)) post('publish', '已发布');
+      } }, '发布'), ' ');
+    if (r.status === 'published')
+      actions.append(el('button', { class: 'btn danger', onclick: () => {
+        if (confirm(`撤回 ${r.version}？客户端将看不到这个版本（已经装上的不会回退）。`)) post('withdraw', '已撤回');
+      } }, '撤回'), ' ');
+    if (r.status !== 'published')
+      actions.append(el('button', { class: 'btn danger', onclick: () => {
+        if (confirm(`删除 ${r.version} 及其文件？`)) run(async () => { await api('DELETE', 'api/releases/' + r.id); await loadReleases(); }, '已删除');
+      } }, '删除'));
+    rows.append(el('tr', {},
+      el('td', { class: 'mono' }, r.version),
+      el('td', {}, el('span', { class: 'tag ' + REL_TAG[r.status] }, REL_STATUS[r.status] || r.status)),
+      el('td', {}, channel),
+      el('td', {}, mandatory),
+      el('td', {}, notes),
+      files,
+      el('td', {}, String(r.devices)),
+      el('td', {}, localTime(r.uploadedAt), el('div', { class: 'muted' }, r.uploadedBy)),
+      el('td', {}, localTime(r.publishedAt)),
+      actions));
+  }
+  if (data.releases.length === 0) rows.append(el('tr', {}, el('td', { colspan: 10, class: 'muted' }, '还没有上传过版本')));
+  $('otherVersions').textContent = data.otherVersions.length === 0 ? '' :
+    '其他版本的设备数（旧版本／开发版）：' + data.otherVersions.map(o => `${o.version || '(未知)'}：${o.devices} 台`).join('　');
+}
+
+function uploadRelease() {
+  const files = $('relFiles').files;
+  if (!files.length) { toast('请选择文件', true); return; }
+  const form = new FormData();
+  for (const f of files) form.append('files', f, f.name);
+  form.append('notes', $('relNotes').value);
+  // 用 XHR 才能显示上传进度
+  const xhr = new XMLHttpRequest();
+  xhr.open('POST', 'api/releases');
+  xhr.upload.onprogress = e => { if (e.lengthComputable) $('relProgress').textContent = `上传中 ${Math.round(e.loaded * 100 / e.total)}%`; };
+  xhr.onload = () => {
+    $('relProgress').textContent = '';
+    let data = null;
+    try { data = JSON.parse(xhr.responseText); } catch { /* 无内容 */ }
+    if (xhr.status === 401) { showLogin(); return; }
+    if (xhr.status !== 200) { toast((data && data.error) || ('上传失败：' + xhr.status), true); return; }
+    toast(`已上传 ${data.version}（草稿）`);
+    $('relFiles').value = '';
+    $('relNotes').value = '';
+    run(loadReleases);
+  };
+  xhr.onerror = () => { $('relProgress').textContent = ''; toast('上传失败（网络错误或超过大小上限）', true); };
+  xhr.send(form);
+}
+
+// ───── 异常 ─────
+let errSelected = null;
+
+function shortText(s, n) { s = s || ''; return s.length > n ? s.slice(0, n) + '…' : s; }
+
+async function loadErrors() {
+  const params = new URLSearchParams({ status: $('errStatus').value, days: $('errDays').value });
+  if ($('errVersion').value.trim()) params.set('version', $('errVersion').value.trim());
+  if ($('errMachine').value.trim()) params.set('machineId', $('errMachine').value.trim());
+  if ($('errQ').value.trim()) params.set('q', $('errQ').value.trim());
+  const data = await api('GET', 'api/errors?' + params);
+  $('errRetention').value = data.retentionDays;
+  $('errCount').textContent = `共 ${data.groups.length} 类` + (data.groups.length >= 500 ? '（只显示最近 500 类）' : '');
+  const rows = $('errRows');
+  rows.replaceChildren();
+  for (const g of data.groups) {
+    const post = (path, text) => run(async () => { await api('POST', `api/errors/${g.signature}/${path}`); await loadErrors(); }, text);
+    const actions = el('td', {},
+      el('button', { class: 'btn', onclick: () => run(() => showErrorDetail(g)) }, '明细'), ' ',
+      g.resolved
+        ? el('button', { class: 'btn', onclick: () => post('reopen', '已改回未处理') }, '改回未处理')
+        : el('button', { class: 'btn primary', onclick: () => post('resolve', '已标记为已处理') }, '已处理'), ' ',
+      el('button', { class: 'btn danger', onclick: () => {
+        if (confirm(`删除这一类异常的全部 ${g.reports} 条记录？`))
+          run(async () => { await api('DELETE', 'api/errors/' + g.signature); if (errSelected === g.signature) closeErrorDetail(); await loadErrors(); }, '已删除');
+      } }, '删除'));
+    rows.append(el('tr', { class: errSelected === g.signature ? 'sel' : '', 'data-sig': g.signature },
+      el('td', {}, el('span', { class: 'tag ' + (g.resolved ? 'allowed' : 'revoked') }, g.resolved ? '已处理' : '未处理')),
+      el('td', {}, localTime(g.lastSeen)),
+      el('td', { class: 'err-main' },
+        el('div', { class: 'mono' }, g.exceptionType || '(未知)'),
+        el('div', { class: 'msg' }, shortText(g.message, 300)),
+        g.context && g.context !== g.message ? el('div', { class: 'msg' }, '日志：' + shortText(g.context, 200)) : ''),
+      el('td', {}, String(g.occurrences)),
+      el('td', {}, String(g.devices)),
+      el('td', { class: 'wrap mono', style: 'max-width:160px' }, g.versions),
+      el('td', {}, localTime(g.firstSeen)),
+      actions));
+  }
+  if (data.groups.length === 0) rows.append(el('tr', {}, el('td', { colspan: 8, class: 'muted' }, '没有异常')));
+}
+
+async function showErrorDetail(g) {
+  const list = await api('GET', `api/errors/${g.signature}?limit=200`);
+  errSelected = g.signature;
+  for (const tr of $('errRows').children) tr.classList.toggle('sel', tr.dataset.sig === g.signature);
+  $('errDetailTitle').textContent = `${g.exceptionType}　（最近 ${list.length} 条）`;
+  $('errDetailRows').replaceChildren(...list.flatMap(r => {
+    // 堆栈放在下面单独一整行（宽度够看）
+    const stackRow = el('tr', { hidden: '' }, el('td', { colspan: 8 }, el('pre', { class: 'stack' }, r.stackTrace || '(没有堆栈)')));
+    const toggle = el('button', { class: 'btn', onclick: () => { stackRow.hidden = !stackRow.hidden; toggle.textContent = stackRow.hidden ? '展开' : '收起'; } }, '展开');
+    const copy = el('button', { class: 'btn', onclick: () => run(async () => {
+      await navigator.clipboard.writeText(`${r.exceptionType}: ${r.message}\n${r.context ? '日志: ' + r.context + '\n' : ''}版本: ${r.appVersion}  机器码: ${r.machineId}  发生: ${localTime(r.occurredAt)}\n\n${r.stackTrace}`);
+    }, '已复制') }, '复制');
+    return [el('tr', {},
+      el('td', {}, localTime(r.occurredAt), el('div', { class: 'muted', title: '服务器收到的时间' }, '收到 ' + localTime(r.receivedAt))),
+      el('td', {}, el('div', { class: 'mono' }, r.machineId),
+        el('div', { class: 'muted' }, r.registered ? (r.deviceNote || '') : '未登记（授权检查关闭或未联网确认过）')),
+      el('td', {}, `${r.machineName} \\ ${r.userName}`, el('div', { class: 'muted', style: 'font-size:12px' }, r.os)),
+      el('td', { class: 'mono' }, r.appVersion),
+      el('td', {}, String(r.repeatCount)),
+      el('td', {}, r.level),
+      el('td', { class: 'wrap', style: 'min-width:240px;max-width:420px;word-break:break-all' }, r.message,
+        r.context && r.context !== r.message ? el('div', { class: 'muted' }, '日志：' + r.context) : ''),
+      el('td', {}, toggle, ' ', copy)), stackRow];
+  }));
+  $('errDetail').hidden = false;
+  $('errDetail').scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+
+function closeErrorDetail() {
+  errSelected = null;
+  $('errDetail').hidden = true;
+  for (const tr of $('errRows').children) tr.classList.remove('sel');
+}
+
 async function loadEvents() {
   const list = await api('GET', 'api/events?limit=300');
   $('eventRows').replaceChildren(...list.map(e => el('tr', {},
@@ -276,6 +524,8 @@ async function loadEvents() {
 const loaders = {
   devices: async () => { await loadLevels(); await loadDevices(); },
   levels: loadLevels,
+  releases: loadReleases,
+  errors: loadErrors,
   settings: async () => { await loadLevels(); await loadSettings(); },
   events: loadEvents,
 };
@@ -298,6 +548,15 @@ async function start() {
 
 for (const b of document.querySelectorAll('nav button')) b.addEventListener('click', () => showTab(b.dataset.tab));
 $('reload').addEventListener('click', () => run(loadDevices));
+$('relUpload').addEventListener('click', uploadRelease);
+$('errReload').addEventListener('click', () => run(loadErrors));
+for (const id of ['errStatus', 'errDays']) $(id).addEventListener('change', () => run(loadErrors));
+for (const id of ['errVersion', 'errMachine', 'errQ']) $(id).addEventListener('keydown', e => { if (e.key === 'Enter') run(loadErrors); });
+$('errDetailClose').addEventListener('click', closeErrorDetail);
+$('errRetentionSave').addEventListener('click', () => run(async () => {
+  await api('PUT', 'api/errors-settings', { retentionDays: Number($('errRetention').value) });
+  await loadErrors();
+}, '已保存'));
 $('statusFilter').addEventListener('change', () => run(loadDevices));
 $('q').addEventListener('keydown', e => { if (e.key === 'Enter') run(loadDevices); });
 $('logout').addEventListener('click', () => run(async () => { await api('POST', 'logout'); showLogin(); }));

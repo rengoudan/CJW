@@ -23,6 +23,7 @@
 
   <ItemGroup>
     <ProjectReference Include="..\JwCore\JwCore.csproj" />
+    <ProjectReference Include="..\JwSharedConfig\JwSharedConfig.csproj" />
   </ItemGroup>
 
   <ItemGroup>

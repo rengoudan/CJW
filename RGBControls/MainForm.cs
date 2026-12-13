@@ -39,6 +39,7 @@ namespace RGBControls
             //InstallDatabaseButton(); // 2026年11月24日 データベース設定（MainForm.Database.cs）
             InstallExportRootButton(); // 2026年12月5日 出力フォルダ設定（MainForm.ExportRoot.cs）
             InstallLicenseButton(); // 2026年12月8日 ライセンス情報（MainForm.License.cs）
+            InstallUpdateButton(); // 2026年12月13日 バージョン情報・アップデート（MainForm.Update.cs）
             InstallSideNav(); // 2026年12月11日 左メニュー＋右に画面（MainForm.SideNav.cs）
 
             _factories[WorkbenchNav.Projects] = () => ProjectsPage;

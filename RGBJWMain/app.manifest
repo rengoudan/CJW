@@ -16,7 +16,9 @@
             如果你的应用程序需要此虚拟化来实现向后兼容性，则移除此
             元素。
         -->
-        <requestedExecutionLevel level="requireAdministrator" uiAccess="false" />
+        <!-- 2026-12-13 requireAdministrator → asInvoker：数据已移到 %LocalAppData%\RGBJW，安装在用户目录（Velopack），
+             不再需要管理员权限；否则每次启动和更新后重启都会弹出 UAC。 -->
+        <requestedExecutionLevel level="asInvoker" uiAccess="false" />
       </requestedPrivileges>
     </security>
   </trustInfo>

@@ -25,8 +25,8 @@ namespace JwData
 
         public sealed record CheckResult(Status Status, int PendingCount);
 
-        /// <summary>バックアップの保存先（プログラムフォルダの backup）。</summary>
-        public static string BackupDirectory => Path.Combine(AppContext.BaseDirectory, "backup");
+        /// <summary>バックアップの保存先（2026年12月13日 データと同じ %LocalAppData%\RGBJW\backup に移した）。</summary>
+        public static string BackupDirectory => JwSharedConfig.AppDataPaths.BackupDirectory;
 
         /// <summary>残すバックアップの数（古いものから削除）。</summary>
         private const int KeepBackups = 10;

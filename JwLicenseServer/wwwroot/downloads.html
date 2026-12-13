@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>JW設計図の自動認識-予算を自動生成 ダウンロード</title>
+<!-- 2026年12月13日 公開ダウンロードページ（ログイン不要）。データは api/releases（stable で公開済みの版のみ）から取得。 -->
+<style>
+  :root { --line:#e2e5ea; --ink:#1f2933; --muted:#6b7684; --blue:#1668dc; --bg:#f5f6f8; }
+  * { box-sizing:border-box; }
+  body { margin:0; font:15px/1.7 "Yu Gothic UI","Meiryo UI","Segoe UI",sans-serif; color:var(--ink); background:var(--bg); }
+  header { background:#fff; border-bottom:1px solid var(--line); }
+  header .in { max-width:880px; margin:0 auto; padding:14px 20px; display:flex; align-items:center; gap:12px; }
+  header h1 { font-size:18px; margin:0; }
+  main { max-width:880px; margin:0 auto; padding:24px 20px 48px; }
+  .card { background:#fff; border:1px solid var(--line); border-radius:10px; padding:24px; margin-bottom:20px; }
+  h2 { font-size:16px; margin:0 0 12px; }
+  .latest { display:flex; gap:24px; align-items:flex-start; flex-wrap:wrap; }
+  .latest .info { flex:1; min-width:260px; }
+  .ver { font-size:28px; font-weight:700; line-height:1.2; }
+  .muted { color:var(--muted); }
+  .small { font-size:13px; }
+  .notes { white-space:pre-wrap; margin:12px 0 0; padding:12px 14px; background:#fafbfc; border:1px solid var(--line); border-radius:8px; }
+  .actions { display:flex; flex-direction:column; gap:10px; min-width:240px; }
+  a.btn { display:block; text-align:center; text-decoration:none; padding:10px 18px; border-radius:8px; border:1px solid #c9ced6; color:var(--ink); background:#fff; }
+  a.btn:hover { border-color:var(--blue); color:var(--blue); }
+  a.btn.primary { background:var(--blue); border-color:var(--blue); color:#fff; font-size:16px; font-weight:600; padding:14px 18px; }
+  a.btn.primary:hover { opacity:.9; color:#fff; }
+  a.btn .sub { display:block; font-size:12px; font-weight:400; opacity:.85; }
+  ul.steps { margin:0; padding-left:20px; }
+  ul.steps li { margin-bottom:4px; }
+  table { border-collapse:collapse; width:100%; }
+  th, td { text-align:left; padding:10px; border-bottom:1px solid var(--line); vertical-align:top; }
+  th { color:var(--muted); font-weight:500; background:#fafbfc; white-space:nowrap; }
+  td.nowrap { white-space:nowrap; }
+  td.notes-cell { white-space:pre-wrap; }
+  td a { color:var(--blue); text-decoration:none; margin-right:12px; white-space:nowrap; }
+  td a:hover { text-decoration:underline; }
+  .scroll { overflow-x:auto; }
+  footer { text-align:center; color:var(--muted); font-size:12px; padding:0 20px 32px; }
+  [hidden] { display:none !important; }
+</style>
+</head>
+<body>
+<header><div class="in"><h1>JW設計図の自動認識-予算を自動生成</h1></div></header>
+<main>
+  <div class="card" id="loading"><span class="muted">読み込み中…</span></div>
+  <div class="card" id="empty" hidden><span class="muted">現在ダウンロードできるバージョンはありません。</span></div>
+
+  <section class="card" id="latest" hidden>
+    <h2>最新バージョン</h2>
+    <div class="latest">
+      <div class="info">
+        <div class="ver" id="latestVer"></div>
+        <div class="muted small" id="latestDate"></div>
+        <div class="notes" id="latestNotes" hidden></div>
+      </div>
+      <div class="actions" id="latestActions"></div>
+    </div>
+  </section>
+
+  <section class="card">
+    <h2>インストール方法</h2>
+    <ul class="steps">
+      <li>「インストーラーをダウンロード」をクリックし、ダウンロードした <b>Setup.exe</b> を実行してください。</li>
+      <li>インストールは自動で完了し、デスクトップにショートカットが作成されます。管理者権限は不要です。</li>
+      <li>必要な .NET ランタイムがない場合は、インストーラーが自動でインストールします（インターネット接続が必要です）。</li>
+      <li>「Windows によって PC が保護されました」と表示された場合は、「詳細情報」→「実行」をクリックしてください。</li>
+      <li>インストール後は、新しいバージョンが公開されるとアプリが自動で更新されます。</li>
+    </ul>
+    <p class="muted small" style="margin:12px 0 0">動作環境：Windows 10 / 11（64ビット）</p>
+  </section>
+
+  <section class="card" id="history" hidden>
+    <h2>過去のバージョン</h2>
+    <div class="scroll">
+      <table>
+        <thead><tr><th>バージョン</th><th>公開日</th><th>更新内容</th><th>ダウンロード</th></tr></thead>
+        <tbody id="historyBody"></tbody>
+      </table>
+    </div>
+  </section>
+</main>
+<footer>&copy; R.G.B</footer>
+
+<script>
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' }[c]));
+const mb = n => (n / 1024 / 1024).toFixed(1) + ' MB';
+const date = s => { const d = new Date(s); return isNaN(d) ? '' : d.toLocaleDateString('ja-JP', { year:'numeric', month:'long', day:'numeric' }); };
+const url = (r, type) => encodeURIComponent(r.version) + '/' + type;
+const LABEL = { Setup: 'インストーラー', Portable: 'ポータブル版（zip）' };
+
+async function load() {
+  let list;
+  try {
+    const res = await fetch('api/releases', { cache: 'no-store' });
+    if (!res.ok) throw new Error(res.status);
+    list = await res.json();
+  } catch (e) {
+    $('loading').innerHTML = '<span class="muted">読み込みに失敗しました。時間をおいて再度お試しください。</span>';
+    return;
+  }
+  $('loading').hidden = true;
+  if (!list.length) { $('empty').hidden = false; return; }
+
+  const [latest, ...older] = list;
+  const setup = latest.files.find(f => f.type === 'Setup');
+  const portable = latest.files.find(f => f.type === 'Portable');
+  $('latestVer').textContent = 'Ver ' + latest.version;
+  $('latestDate').textContent = latest.publishedAt ? '公開日：' + date(latest.publishedAt) : '';
+  if (latest.notes) { $('latestNotes').textContent = latest.notes; $('latestNotes').hidden = false; }
+  let html = '';
+  if (setup) html += `<a class="btn primary" href="${url(latest, 'Setup')}">インストーラーをダウンロード<span class="sub">Setup.exe・${mb(setup.size)}</span></a>`;
+  if (portable) html += `<a class="btn" href="${url(latest, 'Portable')}">ポータブル版（zip）<span class="sub">インストール不要・${mb(portable.size)}</span></a>`;
+  $('latestActions').innerHTML = html;
+  $('latest').hidden = false;
+
+  if (older.length) {
+    $('historyBody').innerHTML = older.map(r => `<tr>
+      <td class="nowrap">Ver ${esc(r.version)}</td>
+      <td class="nowrap">${esc(date(r.publishedAt))}</td>
+      <td class="notes-cell">${esc(r.notes)}</td>
+      <td class="nowrap">${r.files.map(f => `<a href="${url(r, f.type)}">${LABEL[f.type] || esc(f.type)}</a>`).join('')}</td>
+    </tr>`).join('');
+    $('history').hidden = false;
+  }
+}
+load();
+</script>
+</body>
+</html>

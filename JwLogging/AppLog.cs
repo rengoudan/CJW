@@ -23,6 +23,7 @@ namespace JwLogging
             if (IsInitialized) return;
 
             Directory.CreateDirectory(LogDir);
+            ErrorOutbox.AppVersion = ShortVersion(appVersion ?? Assembly.GetEntryAssembly()?.GetName().Version?.ToString());
             Log.Logger = new LoggerConfiguration()
                 .MinimumLevel.Debug()
                 .WriteTo.File(
@@ -32,6 +33,8 @@ namespace JwLogging
                     fileSizeLimitBytes: 50 * 1024 * 1024,
                     rollOnFileSizeLimit: true,
                     outputTemplate: "{Timestamp:yyyy-MM-dd HH:mm:ss.fff} [{Level:u3}] {Message:lj}{NewLine}{Exception}")
+                // 2026年12月13日 Error 以上的异常同时存入待发队列，联网时上传到 JwLicenseServer（ErrorOutbox.cs）
+                .WriteTo.Sink(new ErrorOutboxSink(), Serilog.Events.LogEventLevel.Error)
                 .CreateLogger();
             IsInitialized = true;
 
@@ -47,6 +50,9 @@ namespace JwLogging
         public static void Warn(Exception ex, string template, params object?[] args) => Log.Warning(ex, template, args);
         public static void Error(Exception ex, string template, params object?[] args) => Log.Error(ex, template, args);
         public static void Fatal(Exception ex, string template, params object?[] args) => Log.Fatal(ex, template, args);
+
+        private static string ShortVersion(string? v) =>
+            System.Version.TryParse(v, out var parsed) && parsed.Build >= 0 ? parsed.ToString(3) : v ?? "";
 
         public static void CloseAndFlush()
         {

@@ -4,16 +4,50 @@
 
 ## 运行
 
-需要 .NET 10 运行时（ASP.NET Core）。
+需要 .NET 10 运行时（ASP.NET Core）。用 `-SelfContained` 打包则不需要。
+
+## 正式服务器部署（直接运行 exe，HTTPS 44309，2026-12-13）
+
+在开发机上生成发布包：
 
 ```powershell
-dotnet publish JwLicenseServer -c Release -o publish
+.\build\publish-server.ps1          # → build\out\JwLicenseServer-<版本>.zip
 ```
 
-把 `publish` 目录放到服务器上，运行 `JwLicenseServer.exe`（或 `dotnet JwLicenseServer.dll`）。
-建议放在 IIS / Nginx 等反向代理后面，由代理提供 HTTPS。
+发布包里**没有** `appsettings.Production.json`（服务器专用配置）和 `App_Data`（数据），所以解压覆盖不会冲掉它们。
 
-管理页面：`https://<地址>/admin/`
+**第一次部署**
+
+1. 把 zip 解压到程序目录，例如 `D:\JwLicenseServer`。
+2. 把 `appsettings.Production.example.json` 复制为 `appsettings.Production.json`，填写：
+   - `DataDir`：数据目录，建议放在程序目录之外，例如 `D:\JwLicenseData`。已经在运行的服务器，要把原来程序目录下的 `App_Data` 整个移过去（或者这里直接填原来 `App_Data` 的路径）。
+   - `Kestrel:Endpoints:Https`：端口 44309 和证书（pfx 文件，或 Windows 证书存储里的证书）。
+   - `Admin:Password`、`Upload:Token`、`PathBase`。
+3. 准备 [NSSM](https://nssm.cc/)（64 位版 `nssm.exe`，放进 PATH，或放在程序目录里）。
+4. 以管理员身份打开 PowerShell，在程序目录运行（注册服务「JwLicenseServer」：开机自启、意外退出自动重启、
+   日志写到 `logs\service.log`、防火墙放开 TCP 44309，然后启动）：
+
+   ```powershell
+   powershell -ExecutionPolicy Bypass -File .\install-service.ps1
+   ```
+
+   `-Nssm <路径>` 指定 nssm 位置；`-Uninstall` 删除服务（程序和数据不动）。
+   用 `-ExecutionPolicy Bypass` 是因为从网上下载的 zip 解压出来的脚本会被默认策略拦住。
+5. 用浏览器打开 `https://<地址>:44309/admin/` 确认。启动失败时看 `logs\service.log`（常见原因：证书路径或密码不对、端口被占用）。
+
+**以后升级**：
+
+```powershell
+nssm stop JwLicenseServer
+# 把新的 zip 解压覆盖到程序目录（appsettings.Production.json 和数据目录不会被覆盖）
+nssm start JwLicenseServer
+```
+
+改了 `appsettings.Production.json`（换证书、令牌等）后执行 `nssm restart JwLicenseServer` 才生效。
+
+客户端 `JwLicense/LicenseDefaults.cs` 的 `ServerUrl` 必须和实际地址一致（主机名、`:44309`、以及 `PathBase` 子路径）。
+
+管理页面：`https://<地址>:44309/admin/`
 
 ## 配置（appsettings.json 或环境变量）
 
@@ -23,6 +57,28 @@ dotnet publish JwLicenseServer -c Release -o publish
 | `Admin:Password` | `Admin__Password` | 管理员密码。不设置时首次启动会生成随机密码，写在 `DataDir/admin-password.txt` |
 | `PathBase` | `PathBase` | 部署在子路径时填写，例如 `/jwlicense` |
 | `TrustProxy` | `TrustProxy` | 在反向代理后面时设为 `true`，否则记录到的 IP 都是代理的地址 |
+| `Upload:Token` | `Upload__Token` | 打包脚本 `build/pack.ps1` 上传安装包用的令牌。不设置时脚本上传关闭（管理页面仍可手动上传） |
+| `Upload:MaxMB` | `Upload__MaxMB` | 单次上传上限，默认 1024 MB |
+
+## 安装包与自动更新（2026-12-13）
+
+客户端（RGBJWMain）用 Velopack 安装到 `%LocalAppData%\RGBJWCAD`，启动时向本服务检查更新。
+
+- 发布流程：改 `Directory.Build.props` 的版本号 → 运行 `build/pack.ps1`（自动上传为草稿）→ 管理页面「版本管理」里填更新说明、选渠道、发布。
+- 渠道：`stable` 发给所有设备；`beta` 只发给在「设备」页把更新渠道设成 beta 的设备。
+- 强制：已发布的强制版本中最高的那个，是客户端必须达到的最低版本，低于它的客户端不询问直接更新。
+- 撤回：客户端立刻看不到；已经装上的不会回退，修复请发更高的版本号。被吊销的设备拿不到任何更新。
+- 地址：客户端用 `/updates/m/<机器码>/`；最新安装程序 `/download`（可以放在网站上）；公开下载页面 `/downloads/`（日文，不需登录，根地址 `/` 也跳到这里；只列出发布到 stable 的版本，只提供安装程序和免安装 zip）；打包脚本取上一个版本用 `/updates/channel/<stable|beta>/`。
+- 文件保存在 `DataDir/releases/<版本>/`，请和 `license.db` 一起备份。旧版本可以撤回后删除以节省空间。
+- 放在 IIS 后面时，还要调大 `web.config` 的 `maxAllowedContentLength`（字节）；Nginx 调 `client_max_body_size`。否则大文件上传会被代理拒绝。
+
+## 客户端异常上报（2026-12-13）
+
+- 客户端 Error / Fatal 级别且带异常的日志（全局未处理异常和各处 `AppLog.Error`），除写本地日志外，还存到 `%LocalAppData%\RGBJW\error-outbox\`（一条一个 JSON，`JwLogging/ErrorOutbox.cs`）。
+- `JwLicense/ErrorUploader.cs` 在后台上传到 `POST /api/errors`：启动 20 秒后、有新异常时、每 10 分钟、网络恢复时。断网・服务器出错时文件保留，按 1→2→5→15→30 分钟重试，下次启动也会补传。
+- 客户端队列上限 500 条 / 10 MB / 30 天；同一异常 1 分钟内重复只记一条（累加次数）；路径里的用户文件夹换成 `%USERPROFILE%`。
+- 服务端存在 `license.db` 的 `error_reports` 表，按「异常类型＋堆栈前 5 帧」归类。未登记的机器码也接收（授权检查关闭时设备不会登记）；按 IP 每分钟 30 次、单次 512 KB / 50 条限制。
+- 管理页面「异常」：按类别查看次数・设备数・版本，明细看堆栈，标记已处理（再次发生自动变回未处理），设置保存天数（默认 90 天）。
 
 ## 必须和客户端对应的两项
 

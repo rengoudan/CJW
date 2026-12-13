@@ -16,10 +16,13 @@ namespace JwData
 
     public static class DbContextFactoryBuilder
     {
-        /// <summary>2026年12月1日 ローカル（SQLite）のデータベースファイル：プログラムフォルダの jwdata.db。</summary>
-        public static string DefaultSqlitePath => Path.Combine(AppContext.BaseDirectory, "jwdata.db");
+        /// <summary>
+        /// 2026年12月1日 ローカル（SQLite）のデータベースファイル。
+        /// 2026年12月13日 プログラムフォルダから %LocalAppData%\RGBJW\jwdata.db に移した（更新でフォルダが入れ替わるため）。
+        /// </summary>
+        public static string DefaultSqlitePath => JwSharedConfig.AppDataPaths.SqliteFile;
 
-        /// <summary>従来どおり：プログラムフォルダの jwdata.db（SQLite）。</summary>
+        /// <summary>ローカルの jwdata.db（SQLite）。</summary>
         public static IDbContextFactory<JwDataContext>? CreateFactory(bool enableLogging = false)
         {
             var dbPath = DefaultSqlitePath;

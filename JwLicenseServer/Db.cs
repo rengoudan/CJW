@@ -30,14 +30,14 @@ public sealed record Level(long Id, string Name, string[] Features);
 
 public sealed record Device(long Id, string MachineId, string Status, long LevelId, string LevelName, string Note,
     string MachineName, string UserName, string AppVersion, string Os, string FirstIp, string LastIp,
-    string FirstSeen, string LastSeen, long Checkins);
+    string FirstSeen, string LastSeen, long Checkins, string UpdateChannel);
 
 public sealed record Settings(string NewDeviceStatus, long DefaultLevelId, int TokenDays, int RefreshMinutes);
 
 public sealed record EventRow(long Id, string Time, string MachineId, string Action, string Detail);
 
 /// <summary>2026年12月8日 SQLite 存储（设备・级别・设置・操作记录）。每次调用开一个连接。</summary>
-public sealed class Db
+public sealed partial class Db
 {
     private readonly string _connectionString;
 
@@ -103,6 +103,8 @@ CREATE TABLE IF NOT EXISTS events(
   action TEXT NOT NULL,
   detail TEXT NOT NULL DEFAULT '');"))
             cmd.ExecuteNonQuery();
+        InitReleases(c);
+        InitErrors(c);
 
         using (var count = Cmd(c, "SELECT COUNT(*) FROM levels"))
         {
@@ -251,12 +253,13 @@ CREATE TABLE IF NOT EXISTS events(
 
     private const string DeviceSelect = @"
 SELECT d.id, d.machine_id, d.status, d.level_id, l.name, d.note, d.machine_name, d.user_name, d.app_version, d.os,
-       d.first_ip, d.last_ip, d.first_seen, d.last_seen, d.checkins, l.features
+       d.first_ip, d.last_ip, d.first_seen, d.last_seen, d.checkins, l.features, d.update_channel
 FROM devices d JOIN levels l ON l.id = d.level_id";
 
     private static Device ReadDevice(SqliteDataReader r) => new(
         r.GetInt64(0), r.GetString(1), r.GetString(2), r.GetInt64(3), r.GetString(4), r.GetString(5), r.GetString(6),
-        r.GetString(7), r.GetString(8), r.GetString(9), r.GetString(10), r.GetString(11), r.GetString(12), r.GetString(13), r.GetInt64(14));
+        r.GetString(7), r.GetString(8), r.GetString(9), r.GetString(10), r.GetString(11), r.GetString(12), r.GetString(13), r.GetInt64(14),
+        r.GetString(16));
 
     /// <summary>
     /// 客户端上报：没见过的机器按当前设置自动登记，见过的更新最后在线信息。返回设备和它当前级别的功能。
@@ -318,30 +321,36 @@ FROM devices d JOIN levels l ON l.id = d.level_id";
         return list;
     }
 
-    public string? UpdateDevice(long id, string? status, long? levelId, string? note)
+    /// <param name="updateChannel">null = 不改。</param>
+    public string? UpdateDevice(long id, string? status, long? levelId, string? note, string? updateChannel = null)
     {
         if (!DeviceStatus.IsValid(status)) return "状态无效";
+        if (updateChannel != null && !UpdateChannels.IsValid(updateChannel)) return "更新渠道无效";
         note = (note ?? "").Trim();
         if (note.Length > 200) return "备注不超过 200 字";
         using var c = Open();
         using (var check = Cmd(c, "SELECT COUNT(*) FROM levels WHERE id = @id", ("@id", levelId)))
             if ((long)check.ExecuteScalar()! == 0) return "级别不存在";
 
-        string machineId, oldStatus;
+        string machineId, oldStatus, oldChannel;
         long oldLevel;
-        using (var get = Cmd(c, "SELECT machine_id, status, level_id FROM devices WHERE id = @id", ("@id", id)))
+        using (var get = Cmd(c, "SELECT machine_id, status, level_id, update_channel FROM devices WHERE id = @id", ("@id", id)))
         using (var r = get.ExecuteReader())
         {
             if (!r.Read()) return "设备不存在";
             machineId = r.GetString(0);
             oldStatus = r.GetString(1);
             oldLevel = r.GetInt64(2);
+            oldChannel = r.GetString(3);
         }
-        using (var cmd = Cmd(c, "UPDATE devices SET status = @s, level_id = @l, note = @n WHERE id = @id",
-                   ("@s", status), ("@l", levelId), ("@n", note), ("@id", id)))
+        updateChannel ??= oldChannel;
+        using (var cmd = Cmd(c, "UPDATE devices SET status = @s, level_id = @l, note = @n, update_channel = @ch WHERE id = @id",
+                   ("@s", status), ("@l", levelId), ("@n", note), ("@ch", updateChannel), ("@id", id)))
             cmd.ExecuteNonQuery();
         if (oldStatus != status || oldLevel != levelId)
             AddEvent(c, machineId, "device", $"状态 {oldStatus}→{status} 级别 {oldLevel}→{levelId}");
+        if (oldChannel != updateChannel)
+            AddEvent(c, machineId, "device", $"更新渠道 {oldChannel}→{updateChannel}");
         return null;
     }
 
