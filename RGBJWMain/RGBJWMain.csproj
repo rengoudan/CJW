@@ -79,9 +79,6 @@
   </ItemGroup>
 
   <ItemGroup>
-    <None Update="jwdata.db">
-      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
-    </None>
     <None Update="lianjietemplate.xlsx">
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </None>

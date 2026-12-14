@@ -3,7 +3,7 @@
 
 步骤：
   1. 读取 Directory.Build.props 里的版本号（发布新版本时只改那里）
-  2. dotnet publish RGBJWMain（x64，依赖框架：安装程序会自动装 .NET 10 桌面运行时）
+  2. dotnet publish RGBJWMain（x64，自包含：.NET 10 运行时一起打进包里，目标电脑不需要另装 .NET）
   3. 从服务器下载上一个版本的 full 包，用来生成差量（delta）更新包
   4. vpk pack → build\out\releases\ 下生成 *-full.nupkg、*-delta.nupkg、*-Setup.exe、*-Portable.zip
   5. 上传到服务器（作为「草稿」），再到管理页面「版本管理」发布
@@ -68,8 +68,12 @@ Push-Location $root
 try {
     Invoke-Native dotnet @('tool', 'restore')
     Clear-Folder $publishDir
-    Invoke-Native dotnet @('publish', 'RGBJWMain\RGBJWMain.csproj', '-c', 'Release', '-r', 'win-x64', '--self-contained', 'false',
+    Invoke-Native dotnet @('publish', 'RGBJWMain\RGBJWMain.csproj', '-c', 'Release', '-r', 'win-x64', '--self-contained', 'true',
         "-p:Version=$Version", '-o', $publishDir)
+    # 2026年12月14日 安装包里不能带数据库和用户设置：首次启动时程序会在 %LocalAppData%\RGBJW 自动建空库。
+    # 如果包里带了，AppDataPaths.MigrateLegacyData 会把它当成旧版数据复制过去（开发机的数据就进了客户电脑）。
+    $userData = Get-ChildItem -Recurse -File $publishDir -Include '*.db', '*.db-wal', '*.db-shm', '*.sqlite', 'appconfig.json'
+    if ($userData) { throw "发布目录里有数据库/用户设置文件，不能打包：`n  $($userData.FullName -join "`n  ")" }
 
     # 3. 上一个版本（用于差量）。服务器上还没有版本、或连不上时，只生成 full 包。
     Clear-Folder $releaseDir
@@ -82,7 +86,7 @@ try {
 
     # 4. 打包
     $packArgs = @('vpk', 'pack', '-u', $PackId, '-v', $Version, '-p', $publishDir, '-e', 'RGBJWMain.exe', '-o', $releaseDir,
-        '-r', 'win-x64', '--packTitle', $PackTitle, '--packAuthors', $PackAuthors, '--framework', 'net10.0-x64-desktop')
+        '-r', 'win-x64', '--packTitle', $PackTitle, '--packAuthors', $PackAuthors)
     if ($Icon) { $packArgs += @('--icon', $Icon) }
     Invoke-Native dotnet $packArgs
 }

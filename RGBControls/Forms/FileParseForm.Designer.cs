@@ -127,7 +127,7 @@
             // uiTextBox1
             // 
             uiTextBox1.Dock = DockStyle.Top;
-            uiTextBox1.Font = new Font("宋体", 12F, FontStyle.Regular, GraphicsUnit.Point);
+            uiTextBox1.Font = new Font("Meiryo UI", 11F, FontStyle.Regular, GraphicsUnit.Point);
             uiTextBox1.Location = new Point(0, 0);
             uiTextBox1.Margin = new Padding(4, 5, 4, 5);
             uiTextBox1.MinimumSize = new Size(1, 16);
