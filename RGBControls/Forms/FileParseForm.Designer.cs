@@ -37,7 +37,7 @@
             uiSplitContainer1 = new System.Windows.Forms.SplitContainer();
             panel3 = new Panel();
             uiDataGridView1 = new AntdUI.Table();
-            uiTextBox1 = new AntdUI.Input();
+            uiTextBox1 = new TextBox();
             jwCanvasControl1 = new Controls.JwCanvasControl();
             panel2 = new Panel();
             uiSymbolButton2 = new AntdUI.Button();
@@ -126,14 +126,18 @@
             // 
             // uiTextBox1
             // 
+            uiTextBox1.BackColor = SystemColors.Window;
+            uiTextBox1.BorderStyle = BorderStyle.FixedSingle;
             uiTextBox1.Dock = DockStyle.Top;
             uiTextBox1.Font = new Font("Meiryo UI", 11F, FontStyle.Regular, GraphicsUnit.Point);
             uiTextBox1.Location = new Point(0, 0);
             uiTextBox1.Margin = new Padding(4, 5, 4, 5);
+            uiTextBox1.MaxLength = 0;
             uiTextBox1.MinimumSize = new Size(1, 16);
             uiTextBox1.Multiline = true;
             uiTextBox1.Name = "uiTextBox1";
-            uiTextBox1.Padding = new Padding(5);
+            uiTextBox1.ReadOnly = true;
+            uiTextBox1.ScrollBars = ScrollBars.Vertical;
             uiTextBox1.Size = new Size(237, 650);
             uiTextBox1.TabIndex = 0;
             // 
@@ -206,7 +210,9 @@
         private Panel panel1;
         private Panel panel2;
         private System.Windows.Forms.SplitContainer uiSplitContainer1;
-        private AntdUI.Input uiTextBox1;
+        // 2026年12月15日 AntdUI.Input は自前で文字を描くため、一部の文字が描かれない（選択はできる）ことがあった。
+        // ログ表示だけなので Windows 標準の TextBox（読み取り専用）に変更。追記も速い。
+        private TextBox uiTextBox1;
         private Controls.JwCanvasControl jwCanvasControl1;
         private AntdUI.Button uiSymbolButton1;
         private Panel panel3;

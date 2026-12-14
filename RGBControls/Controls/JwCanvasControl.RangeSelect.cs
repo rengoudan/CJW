@@ -65,6 +65,24 @@ namespace RGBJWMain.Controls
             bar.Controls.Add(_rangeSeparator);
             bar.Controls.Add(_rangeButton);//日期暂时不开放
 
+            // 2026年12月15日 同じ行のボタン（◀ ▶・レイヤー）と高さをそろえる。
+            // CheckBox（ボタン表示）の AutoSize は Button と高さの計算が違い、少し低く見えていた。
+            // 幅は文字に合わせ、高さは隣の ◀▶ ボタンに合わせる。
+            if (_needNext != null)
+            {
+                _rangeButton.AutoSize = false;
+                _rangeButton.Padding = _needNext.Padding;
+                _rangeButton.Margin = _needNext.Margin;
+                void SyncRangeSize()
+                {
+                    int w = _rangeButton.GetPreferredSize(Size.Empty).Width;
+                    _rangeButton.Size = new Size(w, _needNext.Height);
+                }
+                SyncRangeSize();
+                _needNext.SizeChanged += (s, e) => SyncRangeSize();
+                _rangeButton.FontChanged += (s, e) => SyncRangeSize();
+            }
+
             jwShowBeams1.RangeSelectModeChanged += (s, e) =>
             {
                 if (_rangeButton.Checked == jwShowBeams1.RangeSelectMode) return;

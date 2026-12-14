@@ -42,6 +42,7 @@ namespace RGBControls.Controls
             inittable();
             SetupNeedCheckUi(); // 2026年11月22日 Sub.NeedCheck.cs
             SetupGongquBatch(); // 2026年12月2日 範囲選択で工区を一括設定（Sub.GongquBatch.cs）
+            SetupLayout(); // 2026年12月15日 一覧の高さ配分・ボタン・CSV 欄（Sub.Layout.cs）
             //this.Resize += Sub_Resize;
             GlobalEvent.GetGlobalEvent().RefreshShowBeamsEvent += GlobalEvent_RefreshShowBeamsEvent;
 
@@ -50,10 +51,20 @@ namespace RGBControls.Controls
         private void GlobalEvent_RefreshShowBeamsEvent(object? sender, EventArgs e)
         {
             if (IsDisposed || !IsHandleCreated) return; // 閉じた後に届いた通知は無視（Sub.Refresh.cs で購読も解除）
-            this.Invalidate();
-            this.jwCanvasControl1.Refresh();
-            RefreshBeamList(); // 2026年11月23日 梁一覧の工区なども更新（Sub.Refresh.cs）
+            // 2026年12月15日 連続した通知（穴の追加・工区の一括設定など）を 1 回の更新にまとめる。
+            // 原来每次通知都同步 Refresh 整个图并重建梁一览，打开多个楼层时会明显卡顿。
+            if (_refreshPending) return;
+            _refreshPending = true;
+            BeginInvoke(new Action(() =>
+            {
+                _refreshPending = false;
+                if (IsDisposed) return;
+                this.jwCanvasControl1.Invalidate(true);
+                RefreshBeamList(); // 2026年11月23日 梁一覧の工区なども更新（Sub.Refresh.cs）
+            }));
         }
+
+        private bool _refreshPending;
 
         private void inittable()
         {
@@ -143,8 +154,14 @@ namespace RGBControls.Controls
                     this.lianjietable.DataSource = _subdata.JwLianjieDatas;
 
                     this.bbgtable.DataSource = _subdata.JwLinkPartDatas;
-                    var str = _thisCanvas.ToProcessCsv();
-                    this.textBox1.Text = str;
+                    // 2026年12月15日 CSV の表示は画面が出てから作る（内容は同じ。先に図と一覧を表示する）
+                    var scale = _subdata.Scale;
+                    BeginInvoke(new Action(() =>
+                    {
+                        if (IsDisposed) return;
+                        JwFileConsts.JwScale = scale; // 間に別の階を開いても、この階の縮尺で作る（従来と同じ）
+                        ShowProcessCsv();
+                    }));
                 }
             }
             catch (Exception ex)
@@ -152,6 +169,21 @@ namespace RGBControls.Controls
                 MessageBox.Show("階データの表示に失敗しました: " + ex.Message);
             }
 
+        }
+
+        /// <summary>2026年12月15日 梁製造CSV の表示（内容は ToProcessCsv のまま）。</summary>
+        private void ShowProcessCsv()
+        {
+            try
+            {
+                if (_thisCanvas == null) return;
+                textBox1.Text = _thisCanvas.ToProcessCsv();
+            }
+            catch (Exception ex)
+            {
+                textBox1.Text = "";
+                JwLogging.AppLog.Warn(ex, "梁製造CSV の表示に失敗しました");
+            }
         }
 
         /// <summary>
@@ -720,8 +752,7 @@ namespace RGBControls.Controls
                 JwFileConsts.CsvZxNum = settingsForm.Zxnum;
                 JwFileConsts.CsvYTiaozheng = settingsForm.Ytiaozheng;
                 JwFileConsts.CsvAllowDecimal = settingsForm.AllowDecimal; // 2026年12月1日
-                var str = _thisCanvas.ToProcessCsv();
-                this.textBox1.Text = str;
+                ShowProcessCsv();
             }
         }
 

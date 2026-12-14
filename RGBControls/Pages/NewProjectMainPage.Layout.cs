@@ -31,8 +31,8 @@ namespace RGBControls.Pages
             _root.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100));
             _root.RowStyles.Add(new RowStyle(SizeType.Absolute, S(58))); // 見出し＋操作
             _root.RowStyles.Add(new RowStyle(SizeType.AutoSize));        // 絞り込みの帯（非表示なら高さ 0）
-            _root.RowStyles.Add(new RowStyle(SizeType.Percent, 50));     // 工事一覧
-            _root.RowStyles.Add(new RowStyle(SizeType.Percent, 50));     // 階一覧
+            _root.RowStyles.Add(new RowStyle(SizeType.Percent, 100));    // 工事一覧（残りすべて）
+            _root.RowStyles.Add(new RowStyle(SizeType.Absolute, S(400))); // 階一覧（最大 5 行に合わせる：FitFloorsRow）
             _root.Controls.Add(BuildHeader(), 0, 0);
 
             var font = new Font(WorkbenchTheme.FontName, 10f);
@@ -57,6 +57,41 @@ namespace RGBControls.Pages
 
             Controls.Add(_root);
             _root.BringToFront();
+        }
+
+        /// <summary>
+        /// 2026年12月15日 階一覧は多くて 5 行なので、上下半分ずつだと階一覧に空白が残り、工事一覧が狭かった。
+        /// 階一覧は「見出し＋出力ボタンの帯＋表の見出し行＋5 行」の高さにし、残りをすべて工事一覧に回す。
+        /// 窓が低いときでも階一覧は全体の半分まで（工事一覧の方が必ず広い）。
+        /// InitExportBar の後に呼ぶ。
+        /// </summary>
+        private void SetupFloorsRowHeight()
+        {
+            _root.Resize += (s, e) => FitFloorsRow();
+            var bar = panel3.Controls.OfType<FlowLayoutPanel>().FirstOrDefault();
+            if (bar != null) bar.SizeChanged += (s, e) => FitFloorsRow(); // 狭い窓でボタンが折り返したとき
+            FitFloorsRow();
+        }
+
+        private const int FloorRowsShown = 5;
+
+        private void FitFloorsRow()
+        {
+            if (_root == null || _root.RowStyles.Count < 4) return;
+            var bar = panel3.Controls.OfType<FlowLayoutPanel>().FirstOrDefault();
+            int barH = bar?.Height ?? S(48);
+            // AntdUI の行の高さ ≒ 文字の高さ＋上下の Gap
+            int rowH = TextRenderer.MeasureText("階Ag", table1.Font).Height + 2 * S(table1.Gap ?? 12) + S(2);
+            int tableH = rowH * (FloorRowsShown + 1) + S(12); // 見出し行＋5 行＋横スクロールバーの余裕
+            var card = panel3.Parent;
+            int cardExtra = card == null ? S(16) : card.Margin.Vertical + card.Padding.Vertical;
+            int want = _floorsTitle.Height + barH + tableH + cardExtra;
+
+            int avail = _root.ClientSize.Height - _root.Padding.Vertical - (int)_root.RowStyles[0].Height
+                        - (_root.GetControlFromPosition(0, 1) is { Visible: true } band ? band.Height + band.Margin.Vertical : 0);
+            if (avail > 0) want = Math.Min(want, avail / 2);
+            if (Math.Abs(_root.RowStyles[3].Height - want) < 1) return;
+            _root.RowStyles[3].Height = want;
         }
 
         private Control BuildHeader()

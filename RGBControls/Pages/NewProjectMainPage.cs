@@ -40,7 +40,7 @@ namespace RGBControls.Pages
         {
             projectmaintable.Columns = new AntdUI.ColumnCollection
             {
-                new AntdUI.Column("ProjectName", "工事名"),
+                new AntdUI.Column("ProjectName", "工事名") { Fixed = true }, // 2026年12月15日 横スクロールしても工事名を残す
                                 new AntdUI.Column("Id", "状態") { Render = RenderProjectStatus }, // 2026年11月22日
                                 new AntdUI.Column("BeamsNumber", "梁数"),
                                 new AntdUI.Column("KPillarCount", "K 柱 トータル"),
@@ -55,7 +55,7 @@ namespace RGBControls.Pages
             };
             this.table1.Columns = new AntdUI.ColumnCollection
             {
-                new AntdUI.Column("FloorName", "階"),
+                new AntdUI.Column("FloorName", "階") { Fixed = true }, // 2026年12月15日 横スクロールしても階名を残す
                                 new AntdUI.Column("ExportCount", "状態") { Render = RenderFloorStatus }, // 2026年11月22日
                                 new AntdUI.Column("JwProjectMainDataId", "出力先") { Render = RenderFloorLinks }, // 2026年12月5日 NewProjectMainPage.WorkFolder.cs
                                 new AntdUI.Column("Biaochi", "縮尺"),
@@ -115,6 +115,7 @@ namespace RGBControls.Pages
             GlobalEvent.GetGlobalEvent().RefreshDataEvent += GlobalEvent_RefreshDataEvent;
             BuildPage(); // 2026年12月11日 顧客管理と同じレイアウト（NewProjectMainPage.Layout.cs）
             InitExportBar(); // 2026年11月22日 NewProjectMainPage.ExportBar.cs
+            SetupFloorsRowHeight(); // 2026年12月15日 階一覧は 5 行分、残りを工事一覧へ（NewProjectMainPage.Layout.cs）
             base.InitData();
         }
 

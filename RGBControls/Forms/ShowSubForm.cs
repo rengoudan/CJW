@@ -20,8 +20,11 @@ namespace RGBControls.Forms
             set
             {
                 _subdata = value;
-                this.pageHeader1.Text = _subdata.FloorName;
-                //this.pageHeader1.Refresh();
+                // 2026年12月15日 複数の階を同時に開くため、ヘッダーとタスクバーに「工事名 - 階」を表示して見分けやすくする
+                var project = _subdata?.JwProjectMainData?.ProjectName;
+                var title = string.IsNullOrEmpty(project) ? _subdata?.FloorName ?? "" : $"{project} - {_subdata!.FloorName}";
+                this.pageHeader1.Text = title;
+                this.Text = title;
             }
         }
 
@@ -31,6 +34,18 @@ namespace RGBControls.Forms
             InitializeComponent();
             Subdata = subdata;
             _sub = sub;
+            // 2026年12月15日 原来在 Load 里加入 Sub 后再 PerformLayout×2・Invalidate・Update（窗口显示后再排版一次，会闪）。
+            // 改为在句柄创建前加入：只排版一次，显示时已是最终布局。
+            // 「設定」ボタンは何もしないので隠す。
+            button1.Visible = false;
+            if (_subdata != null && _sub != null)
+            {
+                SuspendLayout();
+                _sub.Dock = DockStyle.Fill;
+                Controls.Add(_sub);
+                _sub.BringToFront(); // Fill は最後にドック（ヘッダーの下を埋める）
+                ResumeLayout(false);
+            }
             GlobalEvent.GetGlobalEvent().WarningEvent += GlobalEvent_WarningEvent;
             GlobalEvent.GetGlobalEvent().DeleteSelectedSquareEvent += DeleteSelectedSquare;
             // 非模态显示后可能同时开多个窗口：关闭时解除全局事件，避免已关闭的窗口继续响应（泄漏・重复删除）
@@ -45,12 +60,8 @@ namespace RGBControls.Forms
         {
             if (_subdata != null)
             {
-                this.Controls.Add(_sub);
-                _sub.Dock = DockStyle.Fill;
-                this.PerformLayout();
                 this.BringToFront();
                 this.Focus();
-                this.PerformLayout(); this.Invalidate(); this.Update();
             }
         }
 
