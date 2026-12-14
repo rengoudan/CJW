@@ -274,7 +274,7 @@ namespace RGBJWMain.Forms
             JwFileConsts.EWaiKongColor=uiComboBox8.SelectedItem as JwColor;
             JwFileConsts.LjCompentType=(LianjieCompentType) lianjiecompenttypecbb.SelectedValue;
             JwFileConsts.MinimalStrategy = uiSwitch1.Active;
-            ApplyExperimentalOptions(); // 2026年11月21日 退化矩形を除外（試験）
+            // 2026年12月15日 退化矩形を除外（試験）は「設定」画面へ移動（起動時・切り替え時に JwFileConsts へ反映済み）
             DialogResult = DialogResult.OK;
         }
 

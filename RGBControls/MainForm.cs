@@ -21,6 +21,7 @@ namespace RGBControls
             [WorkbenchNav.Customers] = "顧客管理",
             [WorkbenchNav.BaseData] = "データ管理",
             [WorkbenchNav.Logs] = "ログ",
+            [WorkbenchNav.Settings] = "設定",
         };
 
         private readonly Dictionary<WorkbenchNav, Func<AppPage>> _factories = new();
@@ -38,7 +39,7 @@ namespace RGBControls
             InitializeComponent();
             //InstallDatabaseButton(); // 2026年11月24日 データベース設定（MainForm.Database.cs）
             InstallExportRootButton(); // 2026年12月5日 出力フォルダ設定（MainForm.ExportRoot.cs）
-            InstallLicenseButton(); // 2026年12月8日 ライセンス情報（MainForm.License.cs）
+            // 2026年12月15日 ライセンス情報のボタンは「設定」画面の「ライセンス・バージョン」へ移動（Pages/SettingsPage.Info.cs）
             InstallUpdateButton(); // 2026年12月13日 バージョン情報・アップデート（MainForm.Update.cs）
             InstallSideNav(); // 2026年12月11日 左メニュー＋右に画面（MainForm.SideNav.cs）
 
@@ -47,22 +48,13 @@ namespace RGBControls
             _factories[WorkbenchNav.Customers] = () => new JwCustomerPage(this);
             _factories[WorkbenchNav.BaseData] = () => new NewBaseDataPage();
             _factories[WorkbenchNav.Logs] = () => new LogPage();
+            _factories[WorkbenchNav.Settings] = () => new SettingsPage(); // 2026年12月15日 設定の画面（Pages/SettingsPage.cs）
 
             // 2026年11月24日 ワークベンチ（ホーム）は EmptyPage。工事一覧はホームの操作から使うため MainForm が保持する（MainForm.Workbench.cs）
             _home = new EmptyPage(this);
             ShowNav(WorkbenchNav.Home);
 
-            var config = AppConfigManager.Current;
-            JwFileConsts.CsvHxJianju = config.Csv.Hxjianju;
-            JwFileConsts.CsvHxNum = config.Csv.Hxnum;
-            JwFileConsts.CsvZxJianju = config.Csv.Zxjianju;
-            JwFileConsts.CsvZxNum = config.Csv.Zxnum;
-            JwFileConsts.EllipseDiameter = config.Csv.Kongjing;
-            JwFileConsts.CsvYTiaozheng = config.Csv.Ytiaozheng;
-            JwFileConsts.CsvAllowDecimal = config.Csv.AllowDecimal; // 2026年12月1日
-            JwFileConsts.ExcludeDegenerateRectangles = config.Parse.ExcludeDegenerateRectangles;
-            RGBControls.Classes.HoleRuleConfig.ApplyFromConfig(); // 2026年12月1日 穴の由来ごとの上・中・下
-            RGBControls.Classes.LianjieOffsetConfig.ApplyFromConfig(); // 2026年12月10日 連結（BR8）取付点の位置
+            SettingsApplier.ApplyAll(); // 2026年12月15日 設定の反映を 1 か所に（Classes/SettingsApplier.cs）
         }
 
         /// <summary>画面を切り替える。Home はホーム（毎回読み直す）。</summary>
@@ -99,31 +91,15 @@ namespace RGBControls
             pageHeader1.Text = title;
         }
 
-        private void button1_Click(object sender, EventArgs e)
-        {
-            var settingsForm = new CsvSettings(this);
-            if (AntdUI.Modal.open(this, AntdUI.Localization.Get("Setting", "設定"), settingsForm) == DialogResult.OK)
-            {
-                JwFileConsts.CsvHxJianju = settingsForm.Hxjianju;
-                JwFileConsts.CsvHxNum = settingsForm.Hxnum;
-                JwFileConsts.CsvZxJianju = settingsForm.Zxjianju;
-                JwFileConsts.CsvZxNum = settingsForm.Zxnum;
-                JwFileConsts.EllipseDiameter = settingsForm.Kongjing;
-                JwFileConsts.CsvYTiaozheng = settingsForm.Ytiaozheng;
-                JwFileConsts.CsvAllowDecimal = settingsForm.AllowDecimal;
-                var config = AppConfigManager.Current;
+        /// <summary>2026年12月15日 顶部栏の「設定」：「設定」画面の「出力」を開く（CSV 出力の設定はそこへ移動。保存は SettingsApplier.SaveCsv）。</summary>
+        private void button1_Click(object sender, EventArgs e) => ShowSettings(SettingsSection.Output);
 
-                config.Csv.Hxnum = JwFileConsts.CsvHxNum;
-                config.Csv.Hxjianju = JwFileConsts.CsvHxJianju;
-                config.Csv.Zxjianju = JwFileConsts.CsvZxJianju;
-                config.Csv.Zxnum = JwFileConsts.CsvZxNum;
-                config.Csv.Kongjing = JwFileConsts.EllipseDiameter;
-                config.Csv.Ytiaozheng = JwFileConsts.CsvYTiaozheng;
-                config.Csv.AllowDecimal = JwFileConsts.CsvAllowDecimal;
-                //config.Database.TimeoutSeconds = 60;
-                AppConfigManager.Save();
-                Refresh();
-            }
+        /// <summary>2026年12月15日 「設定」画面を開き、指定の分類を表示する。</summary>
+        public void ShowSettings(SettingsSection section)
+        {
+            ShowNav(WorkbenchNav.Settings);
+            if (_pages.TryGetValue(WorkbenchNav.Settings, out var page) && page is SettingsPage settings)
+                settings.ShowSection(section);
         }
     }
 }

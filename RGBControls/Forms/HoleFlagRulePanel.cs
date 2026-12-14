@@ -8,9 +8,18 @@ namespace RGBControls.Forms
     /// 2026年12月1日 穴の由来（HoleCreateFrom）ごとに、上・中・下のどこへ穴をあけるかを設定する（全体共通）。
     /// 通常方式と最少方式（階の「穴あけ方式」）の2表。保存先は本機の appconfig.json（HoleRules）。
     /// 変更は再解析したデータから反映される。
+    /// 2026年12月15日 ダイアログ（HoleFlagRuleForm）から「設定」画面に載せる部品へ変更。
+    /// 「キャンセル」の代わりに「元に戻す」（RevertRequested：画面側で作り直す）。保存すると Saved。
     /// </summary>
-    public class HoleFlagRuleForm : Form
+    public class HoleFlagRulePanel : UserControl
     {
+        public const string Title = "穴の設定（由来ごとの上・中・下）";
+
+        /// <summary>保存した。</summary>
+        public event EventHandler? Saved;
+        /// <summary>「元に戻す」：保存済みの値で作り直してほしい。</summary>
+        public event EventHandler? RevertRequested;
+
         private static readonly Color ChangedBack = Color.FromArgb(255, 247, 214);
         private static readonly Color HintColor = Color.FromArgb(212, 107, 8);
 
@@ -19,7 +28,7 @@ namespace RGBControls.Forms
         private readonly AntdUI.Button _btnResetRow = new() { Text = "選択行を既定に戻す" };
         private readonly AntdUI.Button _btnResetAll = new() { Text = "すべて既定に戻す" };
         private readonly AntdUI.Button _btnSave = new() { Text = "保存", Type = AntdUI.TTypeMini.Primary };
-        private readonly AntdUI.Button _btnCancel = new() { Text = "キャンセル" };
+        private readonly AntdUI.Button _btnCancel = new() { Text = "元に戻す" };
 
         private const int ColTop = 1, ColCenter = 2, ColBottom = 3;
         private DataGridView? _activeGrid;
@@ -37,19 +46,14 @@ namespace RGBControls.Forms
         };
         private Panel? _gapPanel;
 
-        public HoleFlagRuleForm()
+        public HoleFlagRulePanel()
         {
             SuspendLayout(); // 2026年12月3日 下の寸法（96 DPI 基準）を表示スケールに合わせて拡大する（AutoScaleDimensions が無いと拡大されなかった）
-            Text = "穴の設定（由来ごとの上・中・下）";
-            FormBorderStyle = FormBorderStyle.Sizable;
-            MaximizeBox = false;
-            MinimizeBox = false;
-            ShowInTaskbar = false;
-            StartPosition = FormStartPosition.CenterParent;
+            Text = Title;
             Font = new Font("Meiryo UI", 10F);
             AutoScaleDimensions = new SizeF(96F, 96F);
             AutoScaleMode = AutoScaleMode.Dpi;
-            ClientSize = new Size(980, 590);
+            Size = new Size(980, 590);
             MinimumSize = new Size(760, 490);
 
             var hint = new Label
@@ -97,8 +101,8 @@ namespace RGBControls.Forms
 
             _btnResetRow.Click += (_, _) => ResetSelectedRows();
             _btnResetAll.Click += (_, _) => ResetAll();
-            _btnSave.Click += (_, _) => SaveAndClose();
-            _btnCancel.Click += (_, _) => { DialogResult = DialogResult.Cancel; Close(); };
+            _btnSave.Click += (_, _) => Save();
+            _btnCancel.Click += (_, _) => RevertRequested?.Invoke(this, EventArgs.Empty);
             ResumeLayout(false);
             PerformLayout();
         }
@@ -227,7 +231,7 @@ namespace RGBControls.Forms
             }
         }
 
-        private static bool IsMinimal(DataGridView grid, HoleFlagRuleForm form) => grid == form._gridMinimal;
+        private static bool IsMinimal(DataGridView grid, HoleFlagRulePanel form) => grid == form._gridMinimal;
 
         private (bool top, bool center, bool bottom) RowFlags(DataGridViewRow row) =>
             (row.Cells[ColTop].Value is true, row.Cells[ColCenter].Value is true, row.Cells[ColBottom].Value is true);
@@ -276,7 +280,7 @@ namespace RGBControls.Forms
                 .ToDictionary(r => (HoleCreateFrom)r.Tag!, RowFlags);
         }
 
-        private void SaveAndClose()
+        private void Save()
         {
             var normal = Collect(_gridNormal);
             var minimal = Collect(_gridMinimal);
@@ -296,8 +300,9 @@ namespace RGBControls.Forms
                 MessageBox.Show(this, "保存しました。\n解析済みの階に反映するには、その階を再解析してください。" +
                     (gapChanged ? "\n（G 端追加穴の最小間隔は、階・梁を開き直すと穴の図・CSV に反映されます。工事一覧の「要確認」は再解析・保存で更新されます）" : ""),
                     Text, MessageBoxButtons.OK, MessageBoxIcon.Information);
-            DialogResult = DialogResult.OK;
-            Close();
+            else
+                MessageBox.Show(this, "保存しました（変更はありません）。", Text, MessageBoxButtons.OK, MessageBoxIcon.Information);
+            Saved?.Invoke(this, EventArgs.Empty);
         }
     }
 }

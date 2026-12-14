@@ -10,12 +10,12 @@ namespace RGBJWMain.Forms
     /// </summary>
     public partial class CustomerDesignSetting
     {
-        private AntdSwitch? _excludeDegenerateSwitch;
+        private AntdUI.Label? _excludeDegenerateState;
 
         /// <summary>在「穴処理方法」一行下方追加一行，并把窗口加高一行（底部按钮面板为 Dock=Bottom，会自动下移）。</summary>
         private void AddExperimentalOptions()
         {
-            if (_excludeDegenerateSwitch != null) return;
+            if (_excludeDegenerateState != null) return;
             const int rowHeight = 52; // 与 Designer 的行距一致（见 CustomerDesignSetting.Designer.cs）
 
             var label = new AntdUI.Label
@@ -28,25 +28,21 @@ namespace RGBJWMain.Forms
                 Text = "退化矩形を除外（試験）",
                 TextAlign = ContentAlignment.MiddleLeft,
             };
-            _excludeDegenerateSwitch = new AntdSwitch
+            // 2026年12月15日 全体共通の設定なので、切り替えは「設定」画面の「試験機能」へ移動。ここでは現在の状態だけを表示する
+            _excludeDegenerateState = new AntdUI.Label
             {
-                ActiveText = "除外",
-                InActiveText = "しない",
-                Font = uiSwitch1.Font,
-                Location = new Point(uiSwitch1.Left, uiSwitch1.Top + rowHeight),
-                MinimumSize = uiSwitch1.MinimumSize,
-                Size = uiSwitch1.Size,
-                Active = AppConfigManager.Current.Parse.ExcludeDegenerateRectangles,
+                Font = uiMarkLabel15.Font,
+                ForeColor = Color.DimGray,
+                Location = new Point(uiSwitch1.Left, uiMarkLabel15.Top + rowHeight),
+                Size = new Size(560, uiMarkLabel15.Height),
+                Text = (AppConfigManager.Current.Parse.ExcludeDegenerateRectangles ? "除外する" : "除外しない") +
+                       "（変更は「設定」画面の「試験機能」で）",
+                TextAlign = ContentAlignment.MiddleLeft,
             };
-            var tip = new ToolTip();
-            const string help = "梁色で描かれた小さな記号などから生じる、面積0の候補矩形（頂点が重複）を梁として扱いません。\n" +
-                                "オンにすると解析結果が毎回同じになりますが、梁の本数が減ります。実際の図面で確認してから使用してください。";
-            tip.SetToolTip(label, help);
-            tip.SetToolTip(_excludeDegenerateSwitch, help);
 
             ClientSize = new Size(ClientSize.Width, ClientSize.Height + rowHeight);
             Controls.Add(label);
-            Controls.Add(_excludeDegenerateSwitch);
+            Controls.Add(_excludeDegenerateState);
         }
 
         /// <summary>
@@ -60,19 +56,6 @@ namespace RGBJWMain.Forms
             AddAutoInferButton();    // 2026年11月29日 见 CustomerDesignSetting.AutoInfer.cs
             AddWindowHeader();       // 2026年12月3日 见 CustomerDesignSetting.WindowHeader.cs（最小化・最大化・閉じる）
             RGBControls.Classes.FormLayoutHelper.FitToWorkingArea(this, allowScroll: true);
-        }
-
-        /// <summary>确定时调用：写入解析常量并保存到本机配置。</summary>
-        private void ApplyExperimentalOptions()
-        {
-            if (_excludeDegenerateSwitch == null) return;
-            JwFileConsts.ExcludeDegenerateRectangles = _excludeDegenerateSwitch.Active;
-            var cfg = AppConfigManager.Current;
-            if (cfg.Parse.ExcludeDegenerateRectangles != _excludeDegenerateSwitch.Active)
-            {
-                cfg.Parse.ExcludeDegenerateRectangles = _excludeDegenerateSwitch.Active;
-                AppConfigManager.Save();
-            }
         }
     }
 }

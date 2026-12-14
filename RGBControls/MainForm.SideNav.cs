@@ -45,6 +45,7 @@ namespace RGBControls
             AddNavItem(WorkbenchNav.Customers, Titles[WorkbenchNav.Customers], "TeamOutlined");
             AddNavItem(WorkbenchNav.BaseData, Titles[WorkbenchNav.BaseData], "DatabaseOutlined");
             AddNavItem(WorkbenchNav.Logs, Titles[WorkbenchNav.Logs], "FileTextOutlined");
+            AddNavItem(WorkbenchNav.Settings, Titles[WorkbenchNav.Settings], "SettingOutlined"); // 2026年12月15日 設定の画面（Pages/SettingsPage.cs）
             _navMenu.SelectChanged += (s, e) =>
             {
                 if (_navSyncing || e.Value?.Tag is not WorkbenchNav nav) return;

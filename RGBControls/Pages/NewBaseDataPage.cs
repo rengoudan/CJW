@@ -127,18 +127,13 @@ namespace RGBControls.Pages
             // 画面全体の操作だけを置く（種類・データの操作は各一覧の見出しに置く）
             var actions = new FlowLayoutPanel { AutoSize = true, WrapContents = false, FlowDirection = FlowDirection.LeftToRight, BackColor = Color.Transparent };
             actions.Controls.Add(WorkbenchTheme.ActionButton("＋ 種類を追加", AntdUI.TTypeMini.Primary, () => { _ = RunAsync(AddTypeAsync); }, _k));
-            // 2026年12月1日 穴の由来ごとの上・中・下（全体共通、RGBControls/Forms/HoleFlagRuleForm.cs）
+            // 2026年12月1日 穴の由来ごとの上・中・下（全体共通）
+            // 2026年12月15日 ダイアログをやめ、「設定」画面の「穴の設定」へ移動する（Pages/SettingsPage.cs）
             actions.Controls.Add(WorkbenchTheme.ActionButton("穴の設定", AntdUI.TTypeMini.Default, () =>
-            {
-                using var f = new RGBControls.Forms.HoleFlagRuleForm();
-                f.ShowDialog(FindForm());
-            }, _k, ghost: true));
-            // 2026年12月10日 連結（BR8）取付点の位置（勝方・敗方の幅ごと、RGBControls/Forms/LianjieOffsetForm.cs）
+                (FindForm() as IWorkbenchHost)?.ShowSettings(SettingsSection.HoleRules), _k, ghost: true));
+            // 2026年12月10日 連結（BR8）取付点の位置（勝方・敗方の幅ごと）→ 同じく「設定」画面の「連結の設定」へ
             actions.Controls.Add(WorkbenchTheme.ActionButton("連結の設定", AntdUI.TTypeMini.Default, () =>
-            {
-                using var f = new RGBControls.Forms.LianjieOffsetForm();
-                f.ShowDialog(FindForm());
-            }, _k, ghost: true));
+                (FindForm() as IWorkbenchHost)?.ShowSettings(SettingsSection.Lianjie), _k, ghost: true));
             actions.Controls.Add(WorkbenchTheme.ActionButton("更新", AntdUI.TTypeMini.Default, () => { _ = ReloadAsync(); }, _k, ghost: true));
             panel.Controls.Add(actions);
 

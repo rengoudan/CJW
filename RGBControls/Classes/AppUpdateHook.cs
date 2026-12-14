@@ -11,5 +11,21 @@ namespace RGBControls.Classes
 
         /// <summary>バックグラウンドで更新を確認し、新しい版があればその版番号を返す（無い・確認できない・開発版なら null）。</summary>
         public static Func<Task<string?>>? CheckAvailableAsync { get; set; }
+
+        private static string? _availableVersion;
+
+        /// <summary>2026年12月15日 起動後の確認で見つかった新しい版（無ければ null）。顶部栏のボタンと「設定」画面で表示する。</summary>
+        public static string? AvailableVersion
+        {
+            get => _availableVersion;
+            set
+            {
+                if (_availableVersion == value) return;
+                _availableVersion = value;
+                AvailableVersionChanged?.Invoke();
+            }
+        }
+
+        public static event Action? AvailableVersionChanged;
     }
 }

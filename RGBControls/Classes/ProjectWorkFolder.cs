@@ -33,10 +33,14 @@ namespace RGBControls.Classes
             }
         }
 
+        /// <summary>2026年12月15日 出力フォルダを変えた（「設定」画面・顶部栏の表示を更新する）。</summary>
+        public static event Action? ExportRootChanged;
+
         public static void SetExportRoot(string folder)
         {
             Ui.ExportRoot = folder;
             Save();
+            ExportRootChanged?.Invoke();
         }
 
         /// <summary>出力フォルダを選ぶ（OK なら保存して true）。</summary>

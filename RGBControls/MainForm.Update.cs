@@ -36,6 +36,7 @@ namespace RGBControls
                 try { version = await AppUpdateHook.CheckAvailableAsync(); }
                 catch { return; } // 確認できなくても何もしない
                 if (version == null || _updateButton.IsDisposed) return;
+                AppUpdateHook.AvailableVersion = version; // 2026年12月15日 「設定」画面のバージョン欄にも出す
                 _updateButton.Badge = " ";
                 _updateTip.SetTip(_updateButton, $"新しいバージョン {version} があります（クリックして更新）");
             };

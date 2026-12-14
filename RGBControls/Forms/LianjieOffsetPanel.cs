@@ -9,9 +9,18 @@ namespace RGBControls.Forms
     ///   孔組中心から：敗方の孔組中心（G 孔）から連結孔・取付点までの距離（勝方の長さ方向）
     /// 保存先は本機の appconfig.json（LianjieOffsets）。変更は再解析したデータから反映される。
     /// 2026年12月10日 200×200 の勝方に接する敗方の梁符号：芯長から差し引く量（片端・両端それぞれ）もここで設定する。
+    /// 2026年12月15日 ダイアログ（LianjieOffsetForm）から「設定」画面に載せる部品へ変更。
+    /// 「キャンセル」の代わりに「元に戻す」（RevertRequested：画面側で作り直す）。保存すると Saved。
     /// </summary>
-    public class LianjieOffsetForm : Form
+    public class LianjieOffsetPanel : UserControl
     {
+        public const string Title = "連結の設定（BR8 取付点の位置）";
+
+        /// <summary>保存した。</summary>
+        public event EventHandler? Saved;
+        /// <summary>「元に戻す」：保存済みの値で作り直してほしい。</summary>
+        public event EventHandler? RevertRequested;
+
         private static readonly Color ChangedBack = Color.FromArgb(255, 247, 214);
         private static readonly Color HintColor = Color.FromArgb(212, 107, 8);
 
@@ -43,21 +52,16 @@ namespace RGBControls.Forms
         private readonly Label _csvSample = new() { AutoSize = true, ForeColor = Color.DimGray, Margin = new Padding(0, 4, 0, 0) };
         private readonly AntdUI.Button _btnResetAll = new() { Text = "既定に戻す" };
         private readonly AntdUI.Button _btnSave = new() { Text = "保存", Type = AntdUI.TTypeMini.Primary };
-        private readonly AntdUI.Button _btnCancel = new() { Text = "キャンセル" };
+        private readonly AntdUI.Button _btnCancel = new() { Text = "元に戻す" };
 
-        public LianjieOffsetForm()
+        public LianjieOffsetPanel()
         {
             SuspendLayout();
-            Text = "連結の設定（BR8 取付点の位置）";
-            FormBorderStyle = FormBorderStyle.Sizable;
-            MaximizeBox = false;
-            MinimizeBox = false;
-            ShowInTaskbar = false;
-            StartPosition = FormStartPosition.CenterParent;
+            Text = Title;
             Font = new Font("Meiryo UI", 10F);
             AutoScaleDimensions = new SizeF(96F, 96F);
             AutoScaleMode = AutoScaleMode.Dpi;
-            ClientSize = new Size(860, 560);
+            Size = new Size(860, 560);
             MinimumSize = new Size(760, 540);
 
             var hint = new Label
@@ -157,8 +161,8 @@ namespace RGBControls.Forms
             Controls.Add(buttons);
 
             _btnResetAll.Click += (_, _) => ResetAll();
-            _btnSave.Click += (_, _) => SaveAndClose();
-            _btnCancel.Click += (_, _) => { DialogResult = DialogResult.Cancel; Close(); };
+            _btnSave.Click += (_, _) => Save();
+            _btnCancel.Click += (_, _) => RevertRequested?.Invoke(this, EventArgs.Empty);
             ResumeLayout(false);
             PerformLayout();
         }
@@ -318,7 +322,7 @@ namespace RGBControls.Forms
                 : "数値が正しくありません（穴数は 1～99、ピッチは 0 以上）。";
         }
 
-        private void SaveAndClose()
+        private void Save()
         {
             if (!_grid.EndEdit()) return;
             var side = new double[2, 2];
@@ -369,8 +373,9 @@ namespace RGBControls.Forms
             }
             if (changed)
                 MessageBox.Show(this, "保存しました。\n解析済みの階に反映するには、その階を再解析してください。", Text, MessageBoxButtons.OK, MessageBoxIcon.Information);
-            DialogResult = DialogResult.OK;
-            Close();
+            else
+                MessageBox.Show(this, "保存しました。\n（CSV の連結端点孔の設定は、次の CSV 出力から反映されます）", Text, MessageBoxButtons.OK, MessageBoxIcon.Information);
+            Saved?.Invoke(this, EventArgs.Empty);
         }
     }
 }
