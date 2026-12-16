@@ -38,6 +38,10 @@ namespace RGBControls.Forms
         private readonly DataGridView _grid;
         private readonly TextBox _deductionOne = new() { Width = 80, TextAlign = HorizontalAlignment.Right };
         private readonly TextBox _deductionBoth = new() { Width = 80, TextAlign = HorizontalAlignment.Right };
+        // 2026年12月16日 両側の敗方が 100／200 で、100 側だけに連結がある場合
+        private readonly CheckBox _opposite200 = new() { Text = "200 側に連結がなく 100 側だけにある場合も、敗方 200×200 の値を使う", AutoSize = true, Margin = new Padding(0, 2, 0, 0) };
+        // 2026年12月16日 両側の敗方を「同じ位置」とみなす中心線の差（mm）
+        private readonly TextBox _samePosition = new() { Width = 60, TextAlign = HorizontalAlignment.Right, Margin = new Padding(4, 0, 4, 0) };
         // 2026年12月10日 200×200 勝方の連結端点孔の CSV（Y 座以降）
         private readonly CheckBox _csvManual = new() { Text = "手動で設定する（オフ＝自動：Y = -(孔距/2＋Y 調整量)、横ピッチ＝孔距）", AutoSize = true, Margin = new Padding(0, 4, 0, 4) };
         private readonly TextBox _csvY = CsvBox(70);
@@ -139,6 +143,28 @@ namespace RGBControls.Forms
             UpdateDeductionColor(_deductionOne, JwFileConsts.Winner200CodeDeductionOneEndDefault);
             UpdateDeductionColor(_deductionBoth, JwFileConsts.Winner200CodeDeductionBothEndsDefault);
 
+            // 2026年12月16日 同じ位置の両側に敗方（100 と 200）がある場合の「孔組中心から」
+            var oppositeRow = new FlowLayoutPanel
+            {
+                Dock = DockStyle.Bottom,
+                Height = 64,
+                FlowDirection = FlowDirection.LeftToRight,
+                WrapContents = true,
+                Padding = new Padding(16, 4, 16, 0),
+            };
+            oppositeRow.Controls.Add(new Label { Text = "両側の敗方の中心線の差", AutoSize = true, Margin = new Padding(0, 4, 0, 0) });
+            oppositeRow.Controls.Add(_samePosition);
+            var samePositionNote = new Label { Text = "mm 未満＝同じ位置（敗方 200×200 の中心線と値を優先、0＝しない）", AutoSize = true, Margin = new Padding(0, 4, 0, 0) };
+            oppositeRow.Controls.Add(samePositionNote);
+            oppositeRow.SetFlowBreak(samePositionNote, true);
+            oppositeRow.Controls.Add(_opposite200);
+            _samePosition.Text = Fmt(JwFileConsts.LianjieSamePositionTolerance);
+            _samePosition.TextChanged += (_, _) => UpdateDeductionColor(_samePosition, JwFileConsts.LianjieSamePositionToleranceDefault);
+            UpdateDeductionColor(_samePosition, JwFileConsts.LianjieSamePositionToleranceDefault);
+            _opposite200.Checked = JwFileConsts.LianjieOpposite200Always;
+            _opposite200.CheckedChanged += (_, _) => UpdateOppositeColor();
+            UpdateOppositeColor();
+
             var csvGroup = BuildCsvGroup();
 
             var buttons = new FlowLayoutPanel
@@ -155,6 +181,7 @@ namespace RGBControls.Forms
             }
 
             Controls.Add(body);
+            Controls.Add(oppositeRow);
             Controls.Add(codeRow);
             Controls.Add(csvGroup);
             Controls.Add(hint);
@@ -166,6 +193,9 @@ namespace RGBControls.Forms
             ResumeLayout(false);
             PerformLayout();
         }
+
+        private void UpdateOppositeColor() =>
+            _opposite200.BackColor = _opposite200.Checked != JwFileConsts.LianjieOpposite200AlwaysDefault ? ChangedBack : Color.White;
 
         private static string Fmt(double v) => v.ToString("0.###");
 
@@ -211,6 +241,8 @@ namespace RGBControls.Forms
             }
             _deductionOne.Text = Fmt(JwFileConsts.Winner200CodeDeductionOneEndDefault);
             _deductionBoth.Text = Fmt(JwFileConsts.Winner200CodeDeductionBothEndsDefault);
+            _opposite200.Checked = JwFileConsts.LianjieOpposite200AlwaysDefault;
+            _samePosition.Text = Fmt(JwFileConsts.LianjieSamePositionToleranceDefault);
             _csvManual.Checked = false;
             FillCsv(AutoCsv());
         }
@@ -345,6 +377,11 @@ namespace RGBControls.Forms
                 MessageBox.Show(this, $"梁符号の差し引き量（片端・両端）は 0 以上 {LianjieOffsetConfig.MaxValue:0} 以下の数値を入力してください。", Text, MessageBoxButtons.OK, MessageBoxIcon.Warning);
                 return;
             }
+            if (!TryParseDeduction(_samePosition.Text, out double samePosition))
+            {
+                MessageBox.Show(this, $"同じ位置とみなす中心線の差は 0 以上 {LianjieOffsetConfig.MaxValue:0} 以下の数値を入力してください。", Text, MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                return;
+            }
             if (!TryReadCsv(out var csv))
             {
                 if (_csvManual.Checked)
@@ -362,9 +399,11 @@ namespace RGBControls.Forms
             }
             changed |= Math.Abs(oneEnd - JwFileConsts.Winner200CodeDeductionOneEnd) > 1e-9
                     || Math.Abs(bothEnds - JwFileConsts.Winner200CodeDeductionBothEnds) > 1e-9;
+            changed |= _opposite200.Checked != JwFileConsts.LianjieOpposite200Always
+                    || Math.Abs(samePosition - JwFileConsts.LianjieSamePositionTolerance) > 1e-9;
             try
             {
-                LianjieOffsetConfig.Save(side, along, oneEnd, bothEnds, csv);
+                LianjieOffsetConfig.Save(side, along, oneEnd, bothEnds, csv, _opposite200.Checked, samePosition);
             }
             catch (Exception ex)
             {

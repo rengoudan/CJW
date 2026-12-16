@@ -199,6 +199,22 @@ namespace JwShapeCommon
         public static double[,] LianjieAlong = (double[,])LianjieAlongDefault.Clone();
 
         /// <summary>
+        /// 2026年12月16日 同じ位置の両側に敗方があり幅が 100 と 200 のとき、連結孔は敗方 200 の LianjieAlong を優先する。
+        /// 100 側にしか連結がない場合の扱い：true（既定）= 敗方 200 の値、false = 敗方 100 の値。
+        /// 「連結の設定」で変更（appconfig.json LianjieOffsets.Opposite200Always）。
+        /// </summary>
+        public const bool LianjieOpposite200AlwaysDefault = true;
+        public static bool LianjieOpposite200Always = LianjieOpposite200AlwaysDefault;
+
+        /// <summary>
+        /// 2026年12月16日 両側の敗方を「同じ位置」とみなす中心線の差（mm、この値未満）。0 = 同じ位置とみなさない（敗方 200 を優先しない）。
+        /// 同じ位置なら、両側とも敗方 200 の中心線から敗方 200 の LianjieAlong だけ離した位置に連結孔をあける。
+        /// 「連結の設定」で変更（appconfig.json LianjieOffsets.SamePositionTolerance）。
+        /// </summary>
+        public const double LianjieSamePositionToleranceDefault = 10;
+        public static double LianjieSamePositionTolerance = LianjieSamePositionToleranceDefault;
+
+        /// <summary>
         /// 2026年12月10日 敗方の G 端が 200×200 の勝方に接するとき、梁符号用の芯長から差し引く量（mm）。
         /// 片端だけ該当 → OneEnd（既定 50）、両端とも該当 → BothEnds（既定 100）。
         /// 「連結の設定」で変更（appconfig.json LianjieOffsets.Winner200CodeDeductionOneEnd / BothEnds）。

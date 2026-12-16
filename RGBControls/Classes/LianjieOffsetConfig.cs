@@ -24,6 +24,8 @@ namespace RGBControls.Classes
             Set(side, 1, 1, s.W200L200Side, true); Set(along, 1, 1, s.W200L200Along, false);
             JwFileConsts.LianjieSide = side;
             JwFileConsts.LianjieAlong = along;
+            JwFileConsts.LianjieOpposite200Always = s.Opposite200Always;
+            JwFileConsts.LianjieSamePositionTolerance = NormalizeDeduction(s.SamePositionTolerance, JwFileConsts.LianjieSamePositionToleranceDefault);
             JwFileConsts.Winner200CodeDeductionOneEnd = NormalizeDeduction(s.Winner200CodeDeductionOneEnd, JwFileConsts.Winner200CodeDeductionOneEndDefault);
             JwFileConsts.Winner200CodeDeductionBothEnds = NormalizeDeduction(s.Winner200CodeDeductionBothEnds, JwFileConsts.Winner200CodeDeductionBothEndsDefault);
             // 2026年12月10日 200×200 勝方の連結端点孔の CSV（Y 座以降）。値がおかしければ自動に戻す
@@ -63,8 +65,8 @@ namespace RGBControls.Classes
         public static double Normalize(double v, double def) =>
             double.IsNaN(v) || v <= 0 || v > MaxValue ? def : v;
 
-        /// <summary>保存して解析用の表に反映する。side / along は [勝方, 敗方]。oneEnd / bothEnds は梁符号の芯長差し引き量（片端・両端）。csv は 200×200 勝方の連結端点孔の CSV（Y 座以降）。</summary>
-        public static void Save(double[,] side, double[,] along, double oneEnd, double bothEnds, LianjieCsvTail csv)
+        /// <summary>保存して解析用の表に反映する。side / along は [勝方, 敗方]。oneEnd / bothEnds は梁符号の芯長差し引き量（片端・両端）。csv は 200×200 勝方の連結端点孔の CSV（Y 座以降）。opposite200Always は両側の敗方が 100／200 で 100 側だけに連結がある場合も 200 の値を使うか。samePositionTolerance は両側の敗方を同じ位置とみなす中心線の差（mm）。</summary>
+        public static void Save(double[,] side, double[,] along, double oneEnd, double bothEnds, LianjieCsvTail csv, bool opposite200Always, double samePositionTolerance)
         {
             var cfg = AppConfigManager.Current;
             cfg.LianjieOffsets = new LianjieOffsetSettings
@@ -73,6 +75,8 @@ namespace RGBControls.Classes
                 W200L100Side = side[1, 0], W200L100Along = along[1, 0],
                 W100L200Side = side[0, 1], W100L200Along = along[0, 1],
                 W200L200Side = side[1, 1], W200L200Along = along[1, 1],
+                Opposite200Always = opposite200Always,
+                SamePositionTolerance = samePositionTolerance,
                 Winner200CodeDeductionOneEnd = oneEnd,
                 Winner200CodeDeductionBothEnds = bothEnds,
                 Winner200CsvManual = csv.Manual,

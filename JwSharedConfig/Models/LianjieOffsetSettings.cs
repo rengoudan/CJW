@@ -22,6 +22,17 @@ namespace JwSharedConfig.Models
         public double W200L200Along { get; set; } = 134;
 
         /// <summary>
+        /// 2026年12月16日 同じ位置の両側の敗方が 100 と 200 で、100 側にしか連結がない場合も敗方 200 の Along を使うか（既定 true）。
+        /// 200 側に連結がある場合は、この設定に関係なく両側とも敗方 200 の値。
+        /// </summary>
+        public bool Opposite200Always { get; set; } = true;
+
+        /// <summary>
+        /// 2026年12月16日 両側の敗方を「同じ位置」とみなす中心線の差（mm、この値未満。既定 10）。0 = 敗方 200 を優先しない。
+        /// </summary>
+        public double SamePositionTolerance { get; set; } = 10;
+
+        /// <summary>
         /// 2026年12月10日 敗方の G 端が 200×200 の勝方に接するとき、梁符号の計算に使う芯長から差し引く量（mm）。
         /// OneEnd：片端だけ該当（既定 50）、BothEnds：両端とも該当（既定 100）。0 = 差し引かない。
         /// </summary>

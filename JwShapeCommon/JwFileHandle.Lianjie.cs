@@ -115,6 +115,7 @@ namespace JwShapeCommon
                     return 0;
             }
 
+            CollectLinkedTouches(method, pairs);
             foreach (var pair in pairs)
             {
                 pair.GroupId = Guid.NewGuid().ToString();
@@ -177,7 +178,9 @@ namespace JwShapeCommon
             // 2026年12月10日 取付点离胜方中心线的距离（halfSpacing）、离败方孔组中心的距离（shift）按两端各自的胜方・败方宽度取值。
             // 100/100 时与原来相同（EllipseSpacing/2、84）。
             double halfSpacing = SideOffsetOf(startTouch);
-            double shift = AlongOffsetOf(startTouch);
+            // 2026年12月16日 基准（anchor）：两侧败方 100／200 时为 200 侧的接触，从它的中心线量起
+            var (anchor, alongMm, other) = ResolveAlong(startTouch, CenterLineTouch(startTouch, xian.Ptwo));
+            double shift = alongMm / JwFileConsts.JwScale;
             double offset84 = shift;
 
             // 起点
@@ -187,10 +190,10 @@ namespace JwShapeCommon
             if (startWinner.DirectionType == BeamDirectionType.Horizontal)
             {
                 bool above = xian.Ptwo.Y > startWinner.Center;
-                startX = startTouch.JieChuPoint.X + shift;
+                startX = anchor.JieChuPoint.X + shift;
                 startY = above ? startWinner.Center + halfSpacing : startWinner.Center - halfSpacing;
                 result.StartPosition = above ? LianjiePosition.Up : LianjiePosition.Down;
-                startHole = AppendLianjieHole(startTouch, before: false, resetPaired: true, out double moved);
+                startHole = AppendLianjieHole(startTouch, anchor, other != null, alongMm, before: false, resetPaired: true, out double moved);
                 startX += moved;
             }
             else
@@ -199,15 +202,15 @@ namespace JwShapeCommon
                 double moved;
                 if (xian.Ptwo.Y > xian.Pone.Y)
                 {
-                    startY = startTouch.LoserBeam.Center + offset84;
+                    startY = anchor.LoserBeam.Center + offset84;
                     startTouch.JwHoleG.HasBhLinkHole = true;
-                    startHole = AppendLianjieHole(startTouch, before: false, resetPaired: true, out moved);
+                    startHole = AppendLianjieHole(startTouch, anchor, other != null, alongMm, before: false, resetPaired: true, out moved);
                 }
                 else
                 {
-                    startY = startTouch.LoserBeam.Center - shift;
+                    startY = anchor.LoserBeam.Center - shift;
                     startTouch.JwHoleG.HasPreLinkHole = true;
-                    startHole = AppendLianjieHole(startTouch, before: true, resetPaired: false, out moved);
+                    startHole = AppendLianjieHole(startTouch, anchor, other != null, alongMm, before: true, resetPaired: false, out moved);
                 }
                 startY += moved;
             }
@@ -215,7 +218,8 @@ namespace JwShapeCommon
             // 终点
             double startSide = halfSpacing;
             halfSpacing = SideOffsetOf(endTouch);
-            shift = offset84 = AlongOffsetOf(endTouch);
+            (anchor, alongMm, other) = ResolveAlong(endTouch, CenterLineTouch(endTouch, xian.Pone));
+            shift = offset84 = alongMm / JwFileConsts.JwScale;
             double endX, endY;
             JwHole endHole;
             var endWinner = endTouch.WinnerBeam;
@@ -224,9 +228,9 @@ namespace JwShapeCommon
                 bool above = xian.Pone.Y > endWinner.Center;
                 endY = above ? endWinner.Center + halfSpacing : endWinner.Center - halfSpacing;
                 result.EndPosition = above ? LianjiePosition.Up : LianjiePosition.Down;
-                endX = endTouch.LoserBeam.Center - offset84; // 垂直梁左侧
+                endX = anchor.LoserBeam.Center - offset84; // 垂直梁左侧
                 endTouch.JwHoleG.HasPreLinkHole = true;
-                endHole = AppendLianjieHole(endTouch, before: true, resetPaired: true, out double moved);
+                endHole = AppendLianjieHole(endTouch, anchor, other != null, alongMm, before: true, resetPaired: true, out double moved);
                 endX += moved;
             }
             else
@@ -236,14 +240,14 @@ namespace JwShapeCommon
                 double moved;
                 if (xian.Pone.Y > xian.Ptwo.Y)
                 {
-                    endY = endTouch.LoserBeam.Center + shift;
-                    endHole = AppendLianjieHole(endTouch, before: false, resetPaired: true, out moved);
+                    endY = anchor.LoserBeam.Center + shift;
+                    endHole = AppendLianjieHole(endTouch, anchor, other != null, alongMm, before: false, resetPaired: true, out moved);
                 }
                 else
                 {
-                    endY = endTouch.LoserBeam.Center - shift;
+                    endY = anchor.LoserBeam.Center - shift;
                     endTouch.JwHoleG.HasPreLinkHole = true;
-                    endHole = AppendLianjieHole(endTouch, before: true, resetPaired: true, out moved);
+                    endHole = AppendLianjieHole(endTouch, anchor, other != null, alongMm, before: true, resetPaired: true, out moved);
                 }
                 endY += moved;
             }
@@ -266,9 +270,98 @@ namespace JwShapeCommon
         private static double SideOffsetOf(JwTouch touch) =>
             JwFileConsts.LianjieSideMm(touch.WinnerBeam?.WidthType, touch.LoserBeam?.WidthType) / JwFileConsts.JwScale;
 
-        /// <summary>2026年12月10日 BR8 连结孔・取付点离败方孔组中心（G 孔）的距离（图面单位），按该接触的胜方・败方宽度。</summary>
-        private static double AlongOffsetOf(JwTouch touch) =>
-            JwFileConsts.LianjieAlongMm(touch.WinnerBeam?.WidthType, touch.LoserBeam?.WidthType) / JwFileConsts.JwScale;
+        /// <summary>2026年12月16日 有连结线的接触（按线所在的一侧），「200 侧是否有连结」的判定用。</summary>
+        private readonly HashSet<JwTouch> _linkedTouches = new();
+
+        private void CollectLinkedTouches(LianjieParsingMethod method, List<JwChengduiXian> pairs)
+        {
+            _linkedTouches.Clear();
+            foreach (var line in pairs.SelectMany(p => new[] { p.XianOne, p.XianTwo }))
+            {
+                if (line?.Pone == null || line.Ptwo == null) continue;
+                JwTouch? a, b;
+                if (method == LianjieParsingMethod.CenterPoint)
+                {
+                    a = Touchs.FirstOrDefault(t => line.Pone.IsEqualsWithError(t.JieChuPoint));
+                    b = Touchs.FirstOrDefault(t => line.Ptwo.IsEqualsWithError(t.JieChuPoint));
+                    if (a != null) a = CenterLineTouch(a, line.Ptwo);
+                    if (b != null) b = CenterLineTouch(b, line.Pone);
+                }
+                else
+                {
+                    a = FindTouchForPoint(line.Pone);
+                    b = FindTouchForPoint(line.Ptwo);
+                }
+                if (a == null || b == null) continue; // 两端都有接触才会成为连结
+                _linkedTouches.Add(a);
+                _linkedTouches.Add(b);
+            }
+        }
+
+        /// <summary>
+        /// 2026年12月16日 同一胜方、同一接触位置上，败方在对侧的接触（没有则为 null）。
+        /// 「同一位置」= 两侧败方中心线的差不到 toleranceMm；有多个时取最近的。
+        /// 胜方用登记接触时的 ParentBeamId 比较：切断后 WinnerBeam 会换成子梁，两侧可能不同。
+        /// </summary>
+        private JwTouch? OppositeTouch(JwTouch touch, double toleranceMm)
+        {
+            TaggDirect? opposite = touch.JwBeamVertical?.Position switch
+            {
+                TaggDirect.Up => TaggDirect.Down,
+                TaggDirect.Down => TaggDirect.Up,
+                TaggDirect.Left => TaggDirect.Right,
+                TaggDirect.Right => TaggDirect.Left,
+                _ => null,
+            };
+            if (opposite == null) return null;
+            double tolerance = toleranceMm / JwFileConsts.JwScale;
+            return Touchs.Where(t => t.JwBeamVertical?.ParentBeamId == touch.JwBeamVertical!.ParentBeamId
+                                     && t.JwBeamVertical?.Position == opposite
+                                     && Math.Abs(t.BFCenter - touch.BFCenter) < tolerance)
+                         .OrderBy(t => Math.Abs(t.BFCenter - touch.BFCenter))
+                         .FirstOrDefault();
+        }
+
+        /// <summary>
+        /// 2026年12月16日 中心法：两侧败方的接触点坐标相同，按线的另一端（other）在胜方的哪一侧选出线所在一侧的接触。
+        /// 对侧没有败方时就是 touch 本身。
+        /// </summary>
+        private JwTouch CenterLineTouch(JwTouch touch, JWPoint other)
+        {
+            var winner = touch.WinnerBeam;
+            var side = winner.DirectionType == BeamDirectionType.Horizontal
+                ? (other.Y > winner.Center ? TaggDirect.Up : TaggDirect.Down)
+                : (other.X > winner.Center ? TaggDirect.Right : TaggDirect.Left);
+            if (touch.JwBeamVertical?.Position == side) return touch;
+            // 这里是找线端点所在的接触，用与 IsEqualsWithError 相同的固定误差（10mm），不随设置变化
+            var opposite = OppositeTouch(touch, 10);
+            return opposite?.JwBeamVertical?.Position == side ? opposite : touch;
+        }
+
+        /// <summary>
+        /// 2026年12月10日 BR8 连结孔・取付点离败方孔组中心（G 孔）的距离（mm），按该接触的胜方・败方宽度。
+        /// 2026年12月16日 同一位置两侧都有败方且宽度为 100 和 200 时，以败方 200 的值为优先。只有 100 侧有连结线时，
+        /// 按「連結の設定」的 LianjieOpposite200Always 决定（true = 也用 200 的值，false = 用 100 的值）。
+        /// 使用 200 的值时，两侧都以败方 200 的中心线为基准（Anchor = 200 侧的接触），中心错开时孔也对齐成一排。
+        /// lineTouch：连结线所在一侧的接触（中心法时可能与 touch 不同）。
+        /// Other：使用 200 的值时为 100 侧的接触，其他情况为 null。
+        /// </summary>
+        private (JwTouch Anchor, double AlongMm, JwTouch? Other) ResolveAlong(JwTouch touch, JwTouch lineTouch)
+        {
+            var winnerType = touch.WinnerBeam?.WidthType;
+            var opposite = OppositeTouch(lineTouch, JwFileConsts.LianjieSamePositionTolerance);
+            if (opposite?.LoserBeam == null || lineTouch.LoserBeam == null
+                || opposite.LoserBeam.WidthType == lineTouch.LoserBeam.WidthType)
+                return (touch, JwFileConsts.LianjieAlongMm(winnerType, (lineTouch.LoserBeam ?? touch.LoserBeam)?.WidthType), null);
+
+            bool lineIs200 = lineTouch.LoserBeam.WidthType == BeamWidthType.W200;
+            bool use200 = lineIs200
+                          || JwFileConsts.LianjieOpposite200Always
+                          || _linkedTouches.Contains(opposite);
+            if (!use200) return (lineTouch, JwFileConsts.LianjieAlongMm(winnerType, BeamWidthType.W100), null);
+            double along200 = JwFileConsts.LianjieAlongMm(winnerType, BeamWidthType.W200);
+            return lineIs200 ? (lineTouch, along200, opposite) : (opposite, along200, lineTouch);
+        }
 
         /// <summary>
         /// 2026年12月10日 连结（BR8）端点孔的上下孔距 mm：胜方为 200 时 = 2 × 取付点离胜方中心线的距离（默认 156 = ±78），
@@ -280,14 +373,25 @@ namespace JwShapeCommon
                 : JwFileConsts.EllipseSpacing;
 
         /// <summary>
-        /// 在接触点 G 孔的前/后追加连结孔并挂到胜方梁；胜方梁已被切断时，同时挂到包含该孔的子梁上。
+        /// 在基准接触（anchor，通常就是 touch）的 G 孔的前/后追加连结孔并挂到胜方梁；胜方梁已被切断时，同时挂到包含该孔的子梁上。
         /// </summary>
-        private JwHole AppendLianjieHole(JwTouch touch, bool before, bool resetPaired, out double shift)
+        private JwHole AppendLianjieHole(JwTouch touch, JwTouch anchor, bool onAnchorCenter, double alongMm, bool before, bool resetPaired, out double shift)
         {
             var winner = touch.WinnerBeam;
-            var hole = touch.JwHoleG.AppendHole(before, winner, AlongOffsetOf(touch) * JwFileConsts.JwScale);
+            var hole = anchor.JwHoleG.AppendHole(before, winner, alongMm);
+            double gCenter = winner.DirectionType == BeamDirectionType.Horizontal ? anchor.JwHoleG.Location.X : anchor.JwHoleG.Location.Y;
+            if (onAnchorCenter)
+            {
+                // 两侧败方中心相差很小时 G 孔会合并成一个（位置是先登记的一侧），所以直接从败方 200 的中心线计算
+                gCenter = anchor.LoserBeam.Center;
+                double along = gCenter + (before ? -1 : 1) * alongMm / JwFileConsts.JwScale;
+                hole.HoleCenter = along;
+                hole.Location = hole.LocationCenter = winner.DirectionType == BeamDirectionType.Horizontal
+                    ? new JWPoint(along, hole.Location.Y)
+                    : new JWPoint(hole.Location.X, along);
+            }
             hole.PairPitch = LianjiePairPitch(touch);
-            shift = ShiftPastNearPillarHole(touch, hole, before);
+            shift = ShiftPastNearPillarHole(touch, gCenter, hole, alongMm, before);
             hole.Beam = winner;
             if (resetPaired) hole.IsPairedChanged = false;
             winner.Holes.Add(hole);
@@ -322,7 +426,7 @@ namespace JwShapeCommon
         /// 移动后超出所在梁（被切断时为所在的子梁）的范围时不移动，作为要確認通知。
         /// 返回连结孔沿梁方向的移动量（图面单位，未移动为 0），连结取付点需同样移动。
         /// </summary>
-        private double ShiftPastNearPillarHole(JwTouch touch, JwHole hole, bool before)
+        private double ShiftPastNearPillarHole(JwTouch touch, double gCenter, JwHole hole, double alongMm, bool before)
         {
             var winner = touch.WinnerBeam;
             bool horizontal = winner.DirectionType == BeamDirectionType.Horizontal;
@@ -331,9 +435,8 @@ namespace JwShapeCommon
             double offset = JwFileConsts.PianchaLianjieValue / JwFileConsts.JwScale;
             // 2026年12月10日 判定范围 = 连结孔的距离 + 84（100 败方：84 + 84 = 168，与原来相同；200 败方：134 + 84）。
             // 外挪量仍为 84（暂时与 100 相同的标准）。
-            double limit = AlongOffsetOf(touch) + offset;
+            double limit = alongMm / JwFileConsts.JwScale + offset;
             double dir = before ? -1 : 1;
-            double gCenter = Along(touch.JwHoleG);
 
             var candidates = winner.Holes.AsEnumerable();
             if (winner.IsParentBeam)
@@ -574,7 +677,8 @@ namespace JwShapeCommon
                 double scale = (JwFileConsts.JwScale == 0 || double.IsNaN(JwFileConsts.JwScale)) ? 1 : JwFileConsts.JwScale;
                 // 2026年12月10日 按胜方・败方宽度取值（100/100 时与原来相同：EllipseSpacing/2、84、168）
                 double sideMm = JwFileConsts.LianjieSideMm(touch.WinnerBeam?.WidthType, touch.LoserBeam?.WidthType);
-                double alongMm = JwFileConsts.LianjieAlongMm(touch.WinnerBeam?.WidthType, touch.LoserBeam?.WidthType);
+                // 2026年12月16日 两侧败方 100／200 时以 200 的值和中心线为优先
+                var (anchor, alongMm, other) = ResolveAlong(touch, touch);
                 double halfSpacing = sideMm / scale;
                 double shift = alongMm / scale;
                 double nearLimitMm = alongMm + JwFileConsts.PianchaLianjieValue;
@@ -583,7 +687,11 @@ namespace JwShapeCommon
                 var winner = touch.WinnerBeam;
                 if (winner == null) return new LinkEnd(pb, null, 0, 0);
 
-                bool IsNearLoser(JwHole h) => Math.Abs(h.HoleCenter - touch.BFCenter) * JwFileConsts.JwScale <= nearLimitMm;
+                bool IsNearLoser(JwHole h) => Math.Abs(h.HoleCenter - anchor.BFCenter) * JwFileConsts.JwScale <= nearLimitMm;
+
+                // 两侧败方中心错开时，这两个接触自身的 G 孔不作为基准孔（否则会从它再外挪一次）
+                bool IsOwnTouchHole(JwHole h) => other != null && h.FirstCreateFrom == HoleCreateFrom.JieChu
+                    && (Math.Abs(h.HoleCenter - anchor.BFCenter) * scale < 0.1 || Math.Abs(h.HoleCenter - other.BFCenter) * scale < 0.1);
 
                 // 以柱（K柱・下階柱）孔组为基准时外挪 84（暂时与 100 相同的标准）；其他按败方宽度（84 / 134）
                 double BaseOffset(JwHole? nearest) =>
@@ -599,14 +707,14 @@ namespace JwShapeCommon
                     double y = center + (pb.Position == LianjiePosition.Up ? halfSpacing : -halfSpacing);
 
                     var nearest = winner.Holes?
-                        .Where(h => h != null && h.FirstCreateFrom != HoleCreateFrom.Lianjie)
+                        .Where(h => h != null && h.FirstCreateFrom != HoleCreateFrom.Lianjie && !IsOwnTouchHole(h))
                         .Where(h => isStart ? h.HoleCenter > pt.X : h.HoleCenter < pt.X)
                         .OrderBy(h => h.HoleCenter * (isStart ? 1 : -1))
                         .FirstOrDefault();
                     double offset = (isStart ? 1 : -1) * BaseOffset(nearest);
                     double x = (nearest != null && IsNearLoser(nearest))
-                        ? (nearest.Location?.X ?? touch.JieChuPoint?.X ?? 0) + offset
-                        : (touch.JieChuPoint?.X ?? 0) + offset;
+                        ? (nearest.Location?.X ?? anchor.JieChuPoint?.X ?? 0) + offset
+                        : (anchor.JieChuPoint?.X ?? 0) + offset;
 
                     return new LinkEnd(pb, CreateLianjieHole(touch, x, center, isStart), x, y);
                 }
@@ -619,14 +727,14 @@ namespace JwShapeCommon
                     double loserCenter = touch.LoserBeam?.Center ?? double.NaN;
                     bool upward = pt.Y > loserCenter;
                     var nearest = winner.Holes?
-                        .Where(h => h != null && h.FirstCreateFrom != HoleCreateFrom.Lianjie)
+                        .Where(h => h != null && h.FirstCreateFrom != HoleCreateFrom.Lianjie && !IsOwnTouchHole(h))
                         .Where(h => !double.IsNaN(loserCenter) && (upward ? h.HoleCenter > pt.Y : h.HoleCenter < pt.Y))
                         .OrderBy(h => h.HoleCenter * (upward ? 1 : -1))
                         .FirstOrDefault();
                     double offset = (upward ? 1 : -1) * BaseOffset(nearest);
                     double y = (nearest != null && IsNearLoser(nearest))
-                        ? (nearest.Location?.Y ?? touch.JieChuPoint?.Y ?? 0) + offset
-                        : (touch.JieChuPoint?.Y ?? 0) + offset;
+                        ? (nearest.Location?.Y ?? anchor.JieChuPoint?.Y ?? 0) + offset
+                        : (anchor.JieChuPoint?.Y ?? 0) + offset;
 
                     return new LinkEnd(pb, CreateLianjieHole(touch, center, y, isStart), x, y);
                 }
