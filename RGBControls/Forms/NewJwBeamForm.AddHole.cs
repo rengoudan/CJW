@@ -213,11 +213,16 @@ namespace RGBJWMain.Forms
             double endX = _jwbeam.EndCenter - origin;
             if (startX > endX) (startX, endX) = (endX, startX);
             // 4 穴は両側の列（±28）が始芯～終芯の内側に入るように（範囲外の列は加工点にならない）
-            // 既存の加工穴（図の座標）。前の穴との間距表示に使う（JwBeam.holeorder / 加工点と同じく IsMachining の穴）
-            bool horizontal = _jwbeam.DirectionType == JwCore.BeamDirectionType.Horizontal;
-            var existingXs = _jwbeam.Holes
-                .Where(h => h?.Location != null && h.IsMachining && h.Id != _editingHoleId)
-                .Select(h => (horizontal ? h.Location.X : h.Location.Y) - origin)
+            // 選んだ面の既存の穴組の中心・穴の列（調整中の穴は除く）。前の穴組・前の穴との間隔表示に使う
+            var existing = (BeamPreviewModel.Create(_jwbeam)?.Faces ?? new())
+                .Where(f => f.CsvName switch { "右面" => rule.Top, "上面" => rule.Center, _ => rule.Bottom })
+                .Select(f =>
+                {
+                    var groups = f.Groups.Where(g => _editingHoleId == null || g.HoleId != _editingHoleId).ToList();
+                    return new SingleBeamShow.FaceHoles(f.Name,
+                        groups.Select(g => g.CenterMm).ToArray(),
+                        groups.SelectMany(g => g.Columns).Select(c => c.CsvX).Distinct().ToArray());
+                })
                 .ToArray();
             double half = rule.KongNum == 4 ? JwFileConsts.Kongjing / 2 / unit : 0;
             double margin = 1 / unit;
@@ -247,7 +252,7 @@ namespace RGBJWMain.Forms
                 HalfSpacing = JwFileConsts.EllipseSpacing / 2 / unit,
                 Radius = JwFileConsts.EllipseDiameter / 2 / unit,
                 MmPerUnit = unit,
-                ExistingXs = existingXs,
+                ExistingHoles = existing,
                 OriginalX = originalX,
             });
         }

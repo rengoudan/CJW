@@ -69,8 +69,9 @@ namespace RGBJWMain.Forms
             this.pageHeader1.Text += ManualHoleSuffix(); // 2026年12月4日 手動追加穴のある梁（NewJwBeamForm.AddHole.cs）
 
             this.panel6.Controls.Remove(_singleBeamShow);
-            var lst = this._jwbeam.DrawToJwwwSingle();
-            _singleBeamShow = new SingleBeamShow(lst);
+            // 2026年12月17日 プレビューは表示専用の内容（芯・面ごとの穴・部材長）で作る。JWW 出力は従来どおり DrawToJwwwSingle
+            var model = BeamPreviewModel.Create(this._jwbeam);
+            _singleBeamShow = model != null ? new SingleBeamShow(model) : new SingleBeamShow(this._jwbeam.DrawToJwwwSingle());
             AttachManualHolePicking(_singleBeamShow); // 手動追加の穴をクリックして調整（NewJwBeamForm.AddHole.cs）
             _singleBeamShow.Dock = DockStyle.Fill;
             this.panel6.Controls.Add(_singleBeamShow);

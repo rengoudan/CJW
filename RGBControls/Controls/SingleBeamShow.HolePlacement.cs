@@ -27,11 +27,14 @@ namespace RGBJWMain.Controls
             public double Radius;
             /// <summary>図の 1 単位あたりの mm（JwScale）</summary>
             public double MmPerUnit = 100;
-            /// <summary>既存の加工穴の中心の X（図の座標）。手前（始芯側）で一番近い穴との間距を表示する。</summary>
-            public double[] ExistingXs = Array.Empty<double>();
+            /// <summary>選んだ面（上・中・下）ごとの既存の穴。手前（始芯側）の穴組の中心・穴との間隔を表示する。</summary>
+            public FaceHoles[] ExistingHoles = Array.Empty<FaceHoles>();
             /// <summary>調整中の穴の元の中心 X（図の座標）。新規追加のときは null。</summary>
             public double? OriginalX;
         }
+
+        /// <summary>1 つの面の既存の穴組の中心と穴の列（先端からの mm。調整中の穴は含まない）。</summary>
+        public sealed record FaceHoles(string FaceName, double[] GroupCenters, double[] Columns);
 
         /// <summary>調整できる穴（手動追加の穴）の当たり判定。座標は図の座標、MinX～MaxY は円の外接範囲。</summary>
         public sealed class ManualHoleTarget
@@ -107,22 +110,23 @@ namespace RGBJWMain.Controls
 
         private bool TryGetTransform(out float scale)
         {
-            scale = 0;
-            double w = _maxx - _minx, h = _maxy - _miny;
-            if (w <= 0 || h <= 0 || Width <= 0 || Height <= 0) return false;
-            scale = (float)Math.Min(Width / w, Height / h);
+            scale = GetLayout()?.Scale ?? 0; // 描画と同じ配置（SingleBeamShow.DimLayout.cs）
             return scale > 0;
         }
 
         // 2026年12月7日 図をコントロールの中央に置くための余白（図の範囲 × scale が収まらない方向は 0）
-        private float OffsetX(float scale) => Math.Max(0f, (float)((Width - (_maxx - _minx) * scale) / 2));
-        private float OffsetY(float scale) => Math.Max(0f, (float)((Height - (_maxy - _miny) * scale) / 2));
+        // 寸法を段に分けた表示では、左に見出しの幅、左右に寸法値の余白を取る
+        private float OffsetX(float scale)
+        {
+            float pad = _model != null ? SidePad : 0f;
+            return _gutter + pad + Math.Max(0f, (float)((Width - _gutter - pad * 2 - (_maxx - _minx) * scale) / 2));
+        }
 
         private float ToScreenX(double x, float scale) => (float)((x - _minx) * scale) + OffsetX(scale);
-        private float ToScreenY(double y, float scale) => (float)((_maxy - y) * scale) + OffsetY(scale);
+        private float ToScreenY(double y, float scale) => GetLayout() is { } l ? MapY(l, y) : 0f; // 縦は面の間だけ伸縮する
         // ToScreenX / ToScreenY の逆変換（画面 → 図の座標）
         private double ToModelX(float sx, float scale) => (sx - OffsetX(scale)) / scale + _minx;
-        private double ToModelY(float sy, float scale) => _maxy - (sy - OffsetY(scale)) / scale;
+        private double ToModelY(float sy, float scale) => GetLayout() is { } l ? UnmapY(l, sy) : 0d;
 
         private double SnapX(double x)
         {
@@ -174,6 +178,7 @@ namespace RGBJWMain.Controls
         protected override void OnMouseMove(MouseEventArgs e)
         {
             base.OnMouseMove(e);
+            UpdateHoleTip(e.Location);
             if (_placement == null || !TryGetTransform(out var scale)) return;
             if (!_clipped && (_hookedForm == null || _hookedForm.ContainsFocus)) ApplyClip(scale);
             if (_lastMouseX == e.X && _hoverX != null) return;
@@ -229,6 +234,7 @@ namespace RGBJWMain.Controls
         protected override void OnMouseLeave(EventArgs e)
         {
             base.OnMouseLeave(e);
+            UpdateHoleTip(new Point(-1, -1));
             if (_placement == null || _clipped) return;
             _hoverX = null;
             Invalidate();
@@ -323,6 +329,8 @@ namespace RGBJWMain.Controls
         protected override void OnHandleDestroyed(EventArgs e)
         {
             ReleaseClip();
+            _holeTip?.Dispose();
+            _holeTip = null;
             if (_hookedForm != null) { _hookedForm.Deactivate -= OnFormDeactivate; _hookedForm = null; }
             base.OnHandleDestroyed(e);
         }
@@ -396,35 +404,60 @@ namespace RGBJWMain.Controls
                 originText = $"　元の位置から {(moved >= 0 ? "+" : "")}{moved:0} mm";
             }
 
-            // 手前（始芯側）で一番近い既存の穴（中心）との間距
-            double? prevX = null;
-            foreach (var ex in p.ExistingXs)
-                if (ex < hx - 1e-6 && (prevX == null || ex > prevX.Value)) prevX = ex;
-            string prevText;
-            if (prevX is double pv)
+            // 手前（始芯側）の穴組の中心・穴との間隔（2026年12月17日 穴組の中心は実際に開ける 4 穴／2 穴の中心）
+            var prevGroups = PreviousGaps(p, hx, true);
+            var prevHoles = PreviousGaps(p, hx, false);
+            float rowY = dimY + 20;
+            void DrawPrevRows(List<PreviousGap> gaps, string name, Color color)
             {
-                double gap = Math.Round((hx - pv) * p.MmPerUnit);
-                prevText = $"前の穴から {gap:0} mm（中心間）";
+                using var gapPen = new Pen(color, 1);
+                using var tick = new Pen(color, 1) { DashStyle = DashStyle.Dot };
+                using var brush = new SolidBrush(color);
+                gapPen.StartCap = gapPen.EndCap = LineCap.ArrowAnchor;
+                foreach (var gap in gaps)
+                {
+                    float fromX = ToScreenX(gap.FromMm / p.MmPerUnit, scale), toX = ToScreenX(gap.ToMm / p.MmPerUnit, scale);
+                    if (Math.Abs(toX - fromX) > 2) g.DrawLine(gapPen, fromX, rowY, toX, rowY);
+                    g.DrawLine(tick, fromX, lineY, fromX, rowY + 4);
+                    g.DrawLine(tick, toX, dimY + 4, toX, rowY + 4);
+                    DrawLabel(g, font, GapText(gap, name, gaps.Count > 1), (fromX + toX) / 2, rowY + 2, brush);
+                    rowY += 20;
+                }
+            }
+            DrawPrevRows(prevGroups, "前の穴組芯", GroupColor);
+            DrawPrevRows(prevHoles, "前の穴", Color.LightGreen);
 
-                float psx = ToScreenX(pv, scale);
-                float rowY = dimY + 20;
-                using (var gapPen = new Pen(Color.LightGreen, 1))
-                {
-                    gapPen.StartCap = gapPen.EndCap = LineCap.ArrowAnchor;
-                    if (Math.Abs(sx - psx) > 2) g.DrawLine(gapPen, psx, rowY, sx, rowY);
-                }
-                using (var tick = new Pen(Color.LightGreen, 1) { DashStyle = DashStyle.Dot })
-                {
-                    g.DrawLine(tick, psx, lineY, psx, rowY + 4);
-                    g.DrawLine(tick, sx, dimY + 4, sx, rowY + 4);
-                }
-                DrawLabel(g, font, $"前の穴 {gap:0}", (psx + sx) / 2, rowY + 2, Brushes.LightGreen);
-            }
-            else
-            {
-                prevText = "前の穴：なし（始芯側）";
-            }
+            string prevText = prevGroups.Count == 0
+                ? "前の穴組：なし（始芯側）"
+                : string.Join("・", prevGroups.Select(t => GapText(t, "前の穴組芯から", prevGroups.Count > 1) + " mm"))
+                  + " ／ " + string.Join("・", prevHoles.Select(t => GapText(t, "前の穴から", prevHoles.Count > 1) + " mm"));
             DrawLabel(g, font, $"始芯から {toStart:0} mm ／ 終芯まで {toEnd:0} mm ／ {prevText}{originText}", sx, Math.Max(2, topY + 2));
+        }
+
+        private sealed record PreviousGap(double FromMm, double ToMm, string Faces)
+        {
+            public double Gap => ToMm - FromMm;
+        }
+
+        private static string GapText(PreviousGap gap, string name, bool withFace) =>
+            $"{name}{(withFace ? $"（{gap.Faces}）" : "")} {BeamPreviewModel.Mm(gap.Gap)}";
+
+        /// <summary>
+        /// 選んだ面ごとに、手前（始芯側）で一番近い穴組の中心（group）／穴の列との間隔を求める。
+        /// 穴組は中心どうし、穴は追加する穴の始芯側の列との間隔。面によって違うとき（G 端など）は別々に返す。
+        /// 追加する列は加工点（JwBeam.addMachining）と同じ 1mm 単位に丸めるので、配置後の寸法と一致する。
+        /// </summary>
+        private static List<PreviousGap> PreviousGaps(HolePlacementSpec p, double hx, bool group)
+        {
+            var cols = p.ColumnOffsets.Select(o => Math.Round(hx + o, 2) * p.MmPerUnit).ToArray();
+            double to = group ? cols.Average() : cols.Min();
+            return p.ExistingHoles
+                .Select(f => (f.FaceName, From: (group ? f.GroupCenters : f.Columns).Where(v => v < to - 0.05).Select(v => (double?)v).Max()))
+                .Where(t => t.From != null)
+                .GroupBy(t => Math.Round(t.From!.Value, 1))
+                .OrderByDescending(t => t.Key)
+                .Select(t => new PreviousGap(t.Key, to, string.Join("・", t.Select(v => v.FaceName))))
+                .ToList();
         }
 
         /// <summary>手動追加の穴（マゼンタ）が図にあれば右上に凡例を出す。</summary>
