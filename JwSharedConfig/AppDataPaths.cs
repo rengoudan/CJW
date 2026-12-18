@@ -10,7 +10,13 @@ namespace JwSharedConfig
     {
         public const string DataDirEnvironmentVariable = "RGBJW_DATA_DIR";
 
-        public static string DataDirectory
+        /// <summary>
+        /// 2026年12月19日 いま使うデータの置き場所。通常は RootDirectory、検証モード中は RootDirectory\verify\（取り込んだデータ）。
+        /// データベース・設定・バックアップ・図面の控えがすべてここに入るので、検証モードは通常のデータに触れない。
+        /// </summary>
+        public static string DataDirectory => Verify?.Directory ?? RootDirectory;
+
+        public static string RootDirectory
         {
             get
             {
@@ -22,6 +28,64 @@ namespace JwSharedConfig
                 return dir;
             }
         }
+
+        #region 検証モード（サーバーから受け取ったデータで再現確認する）
+
+        /// <param name="Directory">検証データのフォルダ。</param>
+        /// <param name="Source">取得元（表示用）。</param>
+        /// <param name="CapturedAt">取得日時（表示用）。</param>
+        public sealed record VerifyInfo(string Directory, string Source, string CapturedAt);
+
+        public const string VerifyInfoFile = "verify-info.json";
+        public static string VerifyRoot => Path.Combine(RootDirectory, "verify");
+        private static string VerifyMarker => Path.Combine(RootDirectory, "verify-mode.txt");
+
+        // 起動中に切り替わると通常と検証のデータが混ざるので、プロセスで 1 回だけ決める（切り替えは再起動後に有効）
+        private static readonly Lazy<VerifyInfo?> VerifyLazy = new(() =>
+        {
+            try
+            {
+                if (!File.Exists(VerifyMarker)) return null;
+                return ReadVerifyInfo(Path.Combine(VerifyRoot, Path.GetFileName(File.ReadAllText(VerifyMarker).Trim())));
+            }
+            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+            {
+                return null;
+            }
+        });
+
+        /// <summary>検証モード中なら、そのデータの情報。通常は null。</summary>
+        public static VerifyInfo? Verify => VerifyLazy.Value;
+
+        private static VerifyInfo? ReadVerifyInfo(string dir)
+        {
+            string file = Path.Combine(dir, VerifyInfoFile);
+            if (!File.Exists(file) || !File.Exists(Path.Combine(dir, "jwdata.db"))) return null;
+            try
+            {
+                var info = System.Text.Json.JsonSerializer.Deserialize<VerifyInfo>(File.ReadAllText(file));
+                return info == null ? null : info with { Directory = dir };
+            }
+            catch (System.Text.Json.JsonException) { return null; }
+        }
+
+        /// <summary>取り込み済みの検証データ（新しい順）。</summary>
+        public static List<VerifyInfo> ListVerifyData() =>
+            !Directory.Exists(VerifyRoot) ? new()
+            : Directory.GetDirectories(VerifyRoot).OrderByDescending(d => d, StringComparer.Ordinal)
+                .Select(ReadVerifyInfo).OfType<VerifyInfo>().ToList();
+
+        /// <summary>次回の起動から使うデータを決める。null = 通常のデータ。</summary>
+        public static void SetNextStart(VerifyInfo? info)
+        {
+            if (info == null) File.Delete(VerifyMarker);
+            else File.WriteAllText(VerifyMarker, Path.GetFileName(info.Directory));
+        }
+
+        #endregion
+
+        /// <summary>2026年12月19日 取り込んだ図面（JWW）の控え。</summary>
+        public static string DrawingDirectory => Path.Combine(DataDirectory, "drawings");
 
         public static string SqliteFile => Path.Combine(DataDirectory, "jwdata.db");
         public static string BackupDirectory => Path.Combine(DataDirectory, "backup");
@@ -37,6 +101,7 @@ namespace JwSharedConfig
         public static List<string> MigrateLegacyData()
         {
             var copied = new List<string>();
+            if (Verify != null) return copied; // 検証モード中は引き継がない
             bool needDb = !File.Exists(SqliteFile);
             bool needConfig = !File.Exists(ConfigFile);
             if (!needDb && !needConfig) return copied;

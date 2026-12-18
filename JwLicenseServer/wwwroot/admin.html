@@ -162,6 +162,18 @@
   .desc > .k { background:#fafafa; color:var(--ink2); border-right:1px solid var(--line); }
   .desc > div:nth-last-child(-n+2) { border-bottom:0; }
 
+  /* ── 设备详情 ── */
+  .tabs { display:flex; gap:24px; border-bottom:1px solid var(--line); margin:-8px 0 20px; }
+  .tabs button { border:0; background:none; font:inherit; padding:8px 0; cursor:pointer; color:var(--ink2); border-bottom:2px solid transparent; margin-bottom:-1px; }
+  .tabs button:hover { color:var(--primary-hover); }
+  .tabs button.on { color:var(--primary); border-color:var(--primary); font-weight:600; }
+  .toolbar { display:flex; flex-wrap:wrap; align-items:center; gap:16px; margin-bottom:16px; }
+  .minis { display:grid; grid-template-columns:repeat(8,minmax(0,1fr)); gap:8px; }
+  .mini { border:1px solid var(--line); border-radius:8px; padding:10px 12px; }
+  .mini b { font-size:20px; }
+  .drawer th, .drawer td { padding:9px 12px; }
+  h3.sec { font-size:15px; margin:28px 0 12px; }
+
   /* ── 上传 ── */
   .upload { display:grid; grid-template-columns:380px minmax(0,1fr); gap:16px; }
   .dropzone { border:1px dashed var(--border); border-radius:8px; background:#fafafa; padding:18px; text-align:center; cursor:pointer; transition:border-color .2s; }
@@ -322,6 +334,12 @@
                 <option value="pending">待审核</option>
                 <option value="revoked">已吊销</option>
               </select></div>
+            <div class="item"><label>在线</label>
+              <select id="onlineFilter" style="width:120px">
+                <option value="">全部</option>
+                <option value="online">在线</option>
+                <option value="offline">离线</option>
+              </select></div>
             <div class="ops"><button class="btn" id="devReset">重置</button><button class="btn primary" id="devSearch">查询</button></div>
           </div>
         </div>
@@ -330,7 +348,7 @@
             <button class="btn" id="reload">刷新</button></div>
           <div class="table-wrap"><table class="fix-ops">
             <thead><tr>
-              <th>状态</th><th>机器码</th><th>备注（客户名等）</th><th>级别</th><th>计算机名 \ 用户</th>
+              <th>状态</th><th>在线</th><th>机器码</th><th>备注（客户名等）</th><th>级别</th><th>计算机名 \ 用户</th>
               <th>版本</th><th>更新渠道</th><th>最后在线</th><th>IP</th><th>首次登记</th><th>次数</th><th>操作</th>
             </tr></thead>
             <tbody id="deviceRows"></tbody>
@@ -475,6 +493,17 @@
           </div>
         </div>
         <div class="card">
+          <div class="card-head"><h3>在线记录与业务数据</h3></div>
+          <div class="card-body form">
+            <div class="row"><label>在线记录保存天数</label><div><input type="number" id="preRetention" min="1" max="3650" style="width:120px"> 天</div></div>
+            <div class="row"><label>快照保存天数</label><div><input type="number" id="snapDays" min="1" max="3650" style="width:120px"> 天</div></div>
+            <div class="row"><label>每台设备保留快照</label>
+              <div><input type="number" id="snapKeep" min="1" max="100" style="width:120px"> 份
+                <div class="hint">抓取的业务数据含顾客信息，超过天数或份数自动删除。</div></div></div>
+            <div class="actions"><button class="btn primary" id="preSave">保存</button></div>
+          </div>
+        </div>
+        <div class="card">
           <div class="card-head"><h3>客户端公钥</h3><span class="grow"></span><button class="btn" id="copyKey">复制</button></div>
           <div class="card-body">
             <textarea id="publicKey" rows="3" class="mono" readonly></textarea>
@@ -494,7 +523,7 @@ const STATUS = { allowed: '允许', revoked: '已吊销', pending: '待审核' }
 const STATUS_TAG = { allowed: 'green', revoked: 'red', pending: 'orange' };
 const PAGES = {
   overview: { title: '概况', desc: '设备、异常与版本的整体情况' },
-  devices: { title: '设备', desc: '已登记的客户端设备：放行、吊销、调整级别与更新渠道' },
+  devices: { title: '设备', desc: '已登记的客户端设备：在线状态、业务数据，放行、吊销、调整级别与更新渠道' },
   levels: { title: '级别', desc: '每个级别可以使用的功能' },
   releases: { title: '版本管理', desc: '上传、发布、撤回客户端安装包（Velopack）' },
   errors: { title: '异常', desc: '客户端自动上报的异常，按类型合并' },
@@ -650,13 +679,14 @@ async function refreshBadges() {
 
 // ───── 概况 ─────
 async function loadOverview() {
-  const [devices, errs, rel, events] = await Promise.all([
-    api('GET', 'api/devices'), api('GET', 'api/errors?status=open&days=0'), api('GET', 'api/releases'), api('GET', 'api/events?limit=8')]);
+  const [presence, devices, errs, rel, events] = await Promise.all([
+    api('GET', 'api/presence'), api('GET', 'api/devices'), api('GET', 'api/errors?status=open&days=0'), api('GET', 'api/releases'), api('GET', 'api/events?limit=8')]);
   const now = Date.now();
   const count = s => devices.filter(d => d.status === s).length;
-  const online = devices.filter(d => d.lastSeen && now - new Date(d.lastSeen).getTime() < 864e5).length;
+  const online = devices.filter(d => (presence[d.machineId] || {}).online).length;
+  const today = devices.filter(d => d.lastSeen && now - new Date(d.lastSeen).getTime() < 864e5).length;
   $('stDevices').textContent = devices.length;
-  $('stDevicesSub').textContent = `24 小时内在线 ${online} 台・已吊销 ${count('revoked')} 台`;
+  $('stDevicesSub').textContent = `当前在线 ${online} 台・24 小时内 ${today} 台・已吊销 ${count('revoked')} 台`;
   $('stPending').textContent = count('pending');
   setBadge('badgePending', count('pending'));
 
@@ -702,10 +732,12 @@ async function loadDevices() {
   if ($('q').value.trim()) params.set('q', $('q').value.trim());
   if ($('statusFilter').value) params.set('status', $('statusFilter').value);
   const rows = $('deviceRows');
-  loadingRow(rows, 12);
-  const list = await api('GET', 'api/devices?' + params);
+  loadingRow(rows, 13);
+  const [all, presence] = await Promise.all([api('GET', 'api/devices?' + params), api('GET', 'api/presence')]);
+  const want = $('onlineFilter').value;
+  const list = all.filter(d => !want || !!(presence[d.machineId] || {}).online === (want === 'online'));
   $('deviceCount').textContent = `共 ${list.length} 台`;
-  if (!list.length) { emptyRow(rows, 12, '没有设备'); return; }
+  if (!list.length) { emptyRow(rows, 13, '没有设备'); return; }
   rows.replaceChildren(...list.map(d => {
     const setStatus = (status, text) => run(async () => {
       await api('PUT', 'api/devices/' + d.id, { status, levelId: d.levelId, note: d.note, updateChannel: d.updateChannel });
@@ -716,7 +748,7 @@ async function loadDevices() {
         setStatus('revoked', '已吊销');
     };
     const remove = async () => {
-      if (await confirmBox(`删除 ${d.machineId} 的记录？\n该设备再次联网时会按「新设备」重新登记，吊销状态不会保留。`, { title: '删除设备记录', okText: '删除', danger: true }))
+      if (await confirmBox(`删除 ${d.machineId} 的记录？\n该设备再次联网时会按「新设备」重新登记，吊销状态不会保留。\n在线记录和已抓取的业务数据也会一起删除。`, { title: '删除设备记录', okText: '删除', danger: true }))
         run(async () => { await api('DELETE', 'api/devices/' + d.id); await loadDevices(); refreshBadges(); }, '已删除');
     };
     const main = d.status === 'pending' ? link('放行', () => setStatus('allowed', '已放行'))
@@ -724,6 +756,7 @@ async function loadDevices() {
       : link('吊销', revoke, true);
     const tr = el('tr', {},
       el('td', {}, tag(STATUS[d.status] || d.status, STATUS_TAG[d.status])),
+      el('td', {}, onlineTag(presence[d.machineId]), (presence[d.machineId] || {}).isTest ? el('div', {}, tag('测试设备', 'blue')) : null),
       el('td', { class: 'mono' }, d.machineId),
       el('td', { class: 'wrap', style: 'min-width:140px;max-width:260px' }, d.note || el('span', { class: 'muted' }, '—')),
       el('td', {}, levelName(d.levelId)),
@@ -734,7 +767,7 @@ async function loadDevices() {
       el('td', { class: 'mono' }, d.lastIp),
       el('td', {}, localTime(d.firstSeen)),
       el('td', {}, String(d.checkins)),
-      ops(link('编辑', () => editDevice(d)), main,
+      ops(link('详情', () => run(() => showDevice(d.id))), link('编辑', () => editDevice(d)), main,
         moreMenu([d.status === 'pending' && { text: '吊销', danger: true, onclick: revoke }, { text: '删除记录', danger: true, onclick: remove }])));
     tr.addEventListener('dblclick', () => editDevice(d));
     return tr;
@@ -765,6 +798,220 @@ function editDevice(d) {
   }, '已保存') }, '保存');
   openDrawer({ title: '编辑设备', body, footer: [cancelBtn(), save] });
   note.focus();
+}
+
+// ───── 设备详情（在线记录・业务数据・推送） ─────
+const OFFLINE = { exit: '正常退出', lost: '失联', crash: '异常结束' };
+const OFFLINE_HINT = { exit: '程序正常关闭', lost: '3 分钟以上没有心跳：断网、关机或程序异常结束', crash: '下次启动时补报：断电、强制结束或崩溃' };
+const SNAP = { requested: '等待设备', uploading: '上传中', ready: '可用', failed: '失败', cancelled: '已取消' };
+const SNAP_TAG = { requested: 'orange', uploading: 'blue', ready: 'green', failed: 'red' };
+const PUSH = { pending: '等待设备', downloading: '已接收，导入中', imported: '已导入', declined: '对方拒绝', failed: '失败', cancelled: '已取消', expired: '已过期' };
+const PUSH_TAG = { pending: 'orange', downloading: 'blue', imported: 'green', declined: 'red', failed: 'red' };
+const PROJECT_STATUS = ['新建', '已解析', '已预算'];
+const KONGZU = ['中心', 'B', 'J', 'G', 'BC', 'BP', '追加孔'];
+const HOLE_FROM = ['柱', '接触 G', '分割 J', '接触（胜方）', '追加孔', '連結', '下柱', '手动'];
+const DIRECTION = ['横', '纵', '右上', '右下', '斜'];
+
+function onlineTag(p) {
+  if (!p || !p.supported) return el('span', { class: 'muted', title: '旧版客户端只上报最后在线时间' }, '版本不支持');
+  if (p.online) return el('span', {}, tag('在线', 'green'), p.verifyMode ? ' ' : null, p.verifyMode ? tag('检证模式', 'orange') : null);
+  return el('span', { title: OFFLINE_HINT[p.offlineReason] || '' }, tag('离线'), el('span', { class: 'sub' }, ' ' + (OFFLINE[p.offlineReason] || '')));
+}
+function durationText(ms) {
+  const m = Math.round(ms / 60000);
+  if (m < 1) return '不到 1 分钟';
+  const d = Math.floor(m / 1440), h = Math.floor(m % 1440 / 60);
+  return (d ? d + ' 天 ' : '') + (h ? h + ' 小时 ' : '') + (d ? '' : m % 60 + ' 分钟');
+}
+// 使用时长：会话去掉睡眠时段后合并（同时开多个程序不重复计算）
+function usedSince(sessions, from) {
+  const parts = [];
+  for (const s of sessions) {
+    let a = Date.parse(s.startedAt);
+    const end = Date.parse(s.endedAt);
+    for (const g of s.gaps.filter(g => g.kind === 'sleep')) {
+      if (Date.parse(g.from) > a) parts.push([a, Date.parse(g.from)]);
+      a = Math.max(a, Date.parse(g.to));
+    }
+    if (end > a) parts.push([a, end]);
+  }
+  let total = 0, last = from;
+  for (const [a, b] of parts.sort((x, y) => x[0] - y[0])) {
+    if (b > last) { total += b - Math.max(a, last); last = b; }
+  }
+  return total;
+}
+const simpleTable = (heads, rows, emptyText) => el('div', { class: 'table-wrap auto' }, el('table', {},
+  el('thead', {}, el('tr', {}, ...heads.map(h => el('th', {}, h)))),
+  el('tbody', {}, ...(rows.length ? rows : [el('tr', {}, el('td', { colspan: heads.length, class: 'empty' }, emptyText))]))));
+const kvs = pairs => el('div', { class: 'desc' }, ...pairs.flatMap(([k, v]) => [el('div', { class: 'k' }, k), el('div', {}, v || el('span', { class: 'muted' }, '—'))]));
+
+async function showDevice(deviceId, tab = 'overview') {
+  let data = await api('GET', `api/devices/${deviceId}/detail`);
+  const body = el('div', {}), tabs = el('div', { class: 'tabs' }), pane = el('div', {});
+  const TABS = { overview: ['概要', overview], sessions: ['在线记录', sessionList], data: ['业务数据', business] };
+  let timer = 0, closed = false;
+  function render() {
+    tabs.replaceChildren(...Object.entries(TABS).map(([k, [text]]) =>
+      el('button', { class: k === tab ? 'on' : '', onclick: () => { tab = k; render(); } }, text)));
+    pane.replaceChildren(TABS[tab][1]());
+  }
+  async function refresh() { data = await api('GET', `api/devices/${deviceId}/detail`); if (!closed) render(); }
+  const act = (fn, text) => run(async () => { await fn(); await refresh(); }, text);
+
+  function overview() {
+    const d = data.device, p = data.presence, s = data.sessions;
+    const midnight = new Date(); midnight.setHours(0, 0, 0, 0);
+    const test = el('input', { type: 'checkbox', checked: p.isTest, onchange: () => act(() => api('PUT', `api/devices/${deviceId}/test`, { isTest: test.checked }), '已保存') });
+    return el('div', {},
+      kvs([['在线状态', onlineTag(p)], ['授权状态', tag(STATUS[d.status] || d.status, STATUS_TAG[d.status])], ['机器码', el('span', { class: 'mono' }, d.machineId)],
+        ['备注', d.note], ['级别', d.levelName], ['计算机 \\ 用户', `${d.machineName} \\ ${d.userName}`], ['系统', d.os], ['版本', d.appVersion],
+        ['数据库', p.database.startsWith('sqlserver:') ? `共用数据库 ${p.database.slice(10)}` : p.database ? '本机' : ''],
+        ['IP', d.lastIp], ['最后在线', localTime(d.lastSeen)], ['首次登记', localTime(d.firstSeen)],
+        ['今日使用', p.supported ? durationText(usedSince(s, midnight.getTime())) : ''],
+        ['近 30 天使用', p.supported ? durationText(usedSince(s, Date.now() - 30 * 864e5)) : '']]),
+      el('label', { class: 'check' }, test, '测试设备（可以接收推送的业务数据）'));
+  }
+
+  function sessionList() {
+    const rows = data.sessions.map(s => {
+      const offline = s.gaps.filter(g => g.kind === 'offline'), sleep = s.gaps.filter(g => g.kind === 'sleep');
+      const span = g => `${localTime(g.from)} 〜 ${localTime(g.to)}（${durationText(Date.parse(g.to) - Date.parse(g.from))}）`;
+      return el('tr', {},
+        el('td', {}, localTime(s.startedAt)),
+        el('td', {}, s.state === 'online' ? '—' : localTime(s.endedAt)),
+        el('td', {}, durationText(Date.parse(s.endedAt) - Date.parse(s.startedAt))),
+        el('td', { title: OFFLINE_HINT[s.state] || '' }, s.state === 'online' ? tag('在线', 'green') : tag(OFFLINE[s.state] || s.state, s.state === 'exit' ? '' : 'orange')),
+        el('td', { class: 'wrap' }, ...offline.map(g => el('div', { class: 'small' }, '断网使用中 ' + span(g))), ...sleep.map(g => el('div', { class: 'small muted' }, '睡眠 ' + span(g)))),
+        el('td', { class: 'mono' }, s.ip), el('td', { class: 'mono' }, s.appVersion));
+    });
+    return el('div', {}, simpleTable(['启动', '结束', '时长', '状态', '中断', 'IP', '版本'], rows, data.presence.supported ? '没有记录' : '该设备的客户端版本不支持在线记录'),
+      el('div', { class: 'muted small', style: 'margin-top:12px' }, '断网期间的启动、退出和中断，由客户端联网后补报。'));
+  }
+
+  function business() {
+    const p = data.presence, sum = data.summary;
+    const active = data.snapshots.find(s => s.status === 'requested' || s.status === 'uploading');
+    const drawings = el('input', { type: 'checkbox' });
+    const why = !p.supported ? '该设备的客户端版本不支持抓取' : p.verifyMode ? '该设备正处于检证模式' : !p.allowCapture ? '该设备已关闭数据获取（客户端 appconfig.json 的 Support.AllowDataCapture 为 false）' : '';
+    const capture = el('button', { class: 'btn primary', onclick: () => act(() => api('POST', `api/devices/${deviceId}/capture`, { includeDrawings: drawings.checked }),
+      p.online ? '已请求，在线设备约 1 分钟内响应' : '已请求，设备下次上线时上传') }, '抓取业务数据');
+    if (why || active) capture.disabled = true;
+    const cell = (text, v) => el('div', { class: 'mini' }, el('div', { class: 'muted small' }, text), el('b', {}, String(v ?? '—')));
+    return el('div', {},
+      sum ? el('div', { class: 'minis' }, cell('顾客', sum.customers), cell('工事', sum.projects), cell('进行中', sum.active), cell('未导入楼层', sum.missingFloors),
+        cell('要确认楼层', sum.needCheck), cell('CSV 未输出', sum.noCsv), cell('本月导入', sum.thisMonth), cell('梁', sum.beams)) : null,
+      el('div', { class: 'muted small', style: 'margin:8px 0 20px' }, sum ? `汇总自动上报于 ${localTime(data.summaryAt)}` : '还没有汇总数据'),
+      el('div', { class: 'toolbar' }, capture, el('label', { class: 'check' }, drawings, '附带原始图纸（JWW）'), why ? el('span', { class: 'muted small' }, why) : null),
+      p.database.startsWith('sqlserver:') ? el('div', { class: 'muted small', style: 'margin-bottom:12px' }, '该设备使用共用数据库，抓取的是整个共用库。') : null,
+      simpleTable(['抓取时间', '状态', '大小', '版本', '操作'], data.snapshots.map(s => el('tr', {},
+        el('td', {}, localTime(s.capturedAt || s.requestedAt)),
+        el('td', { class: 'wrap' }, tag(SNAP[s.status] || s.status, SNAP_TAG[s.status]),
+          s.status === 'uploading' ? ` ${Math.floor(s.received / s.size * 100)}%` : null, s.includeDrawings ? ' 含图纸' : null,
+          s.error ? el('div', { class: 'sub' }, s.error) : null),
+        el('td', {}, s.size ? sizeText(s.size) : '—'), el('td', { class: 'mono' }, s.appVersion),
+        s.status === 'ready' ? ops(link('查看', () => run(() => showSnapshot(deviceId, s))), link('推送到设备', () => run(() => pushSnapshot(deviceId, s))),
+            el('a', { href: `api/snapshots/${s.id}/file` }, '下载'), link('删除', () => removeSnapshot(s), true))
+          : s === active ? ops(link('取消', () => act(() => api('POST', `api/snapshots/${s.id}/cancel`), '已取消'), true))
+          : ops(link('删除', () => removeSnapshot(s), true)))), '还没有抓取过'),
+      data.pushes.length ? el('h3', { class: 'sec' }, '推送记录') : null,
+      data.pushes.length ? simpleTable(['时间', '方向', '状态', '操作'], data.pushes.map(x => el('tr', {},
+        el('td', {}, localTime(x.createdAt)),
+        el('td', { class: 'mono' }, x.machineId === data.device.machineId ? '来自 ' + x.sourceMachineId : '推送到 ' + x.machineId),
+        el('td', { class: 'wrap' }, tag(PUSH[x.status] || x.status, PUSH_TAG[x.status]), x.error ? el('div', { class: 'sub' }, x.error) : null),
+        x.status === 'pending' || x.status === 'downloading'
+          ? ops(link('取消', () => act(() => api('POST', `api/pushes/${x.id}/cancel`), '已取消'), true)) : el('td', {}))), '') : null);
+  }
+  const removeSnapshot = async s => {
+    if (await confirmBox('删除这份快照？删除后不能恢复，未完成的推送也会取消。', { title: '删除快照', okText: '删除', danger: true }))
+      act(() => api('DELETE', `api/snapshots/${s.id}`), '已删除');
+  };
+
+  body.append(tabs, pane);
+  render();
+  openDrawer({
+    title: `设备详情　${data.device.note || data.device.machineName}`, width: '1080px', body,
+    onClose: () => { closed = true; clearInterval(timer); },
+  });
+  // 等待抓取・推送期间自动刷新
+  timer = setInterval(() => {
+    const busy = data.snapshots.some(s => s.status === 'requested' || s.status === 'uploading') || data.pushes.some(x => x.status === 'pending' || x.status === 'downloading');
+    if (busy && tab === 'data' && !$('login').offsetParent) refresh().catch(() => { });
+  }, 5000);
+}
+
+async function pushSnapshot(deviceId, s) {
+  const [devices, presence] = await Promise.all([api('GET', 'api/devices'), api('GET', 'api/presence')]);
+  const targets = devices.filter(d => presence[d.machineId] && presence[d.machineId].isTest);
+  const back = () => run(() => showDevice(deviceId, 'data'));
+  const select = el('select', {}, ...targets.map(d => el('option', { value: d.id },
+    `${d.note || d.machineName}（${d.machineId}）${presence[d.machineId].online ? '在线' : '离线'}`)));
+  const send = el('button', { class: 'btn primary', onclick: () => run(async () => {
+    await api('POST', `api/snapshots/${s.id}/push`, { deviceId: Number(select.value) });
+    await showDevice(deviceId, 'data');
+  }, '已推送，等待目标设备确认') }, '推送');
+  if (!targets.length) send.disabled = true;
+  openDrawer({
+    title: '推送业务数据到设备',
+    body: el('div', {}, kvs([['抓取时间', localTime(s.capturedAt)], ['大小', sizeText(s.size)], ['客户端版本', s.appVersion], ['原始图纸', s.includeDrawings ? '包含' : '不包含']]),
+      el('div', { class: 'form vertical' }, targets.length ? formRow('目标设备', select, '只列出标记为「测试设备」的机器。')
+        : el('div', { class: 'muted' }, '还没有测试设备。请先在目标设备的「详情」→「概要」中勾选「测试设备」。')),
+      el('div', { class: 'muted small' }, '目标设备会弹出确认，同意后导入到独立的检证用数据库，不影响它原来的数据。24 小时内没有完成则自动失效。')),
+    footer: [el('button', { class: 'btn', onclick: back }, '返回'), send],
+  });
+}
+
+async function showSnapshot(deviceId, s) {
+  const data = await api('GET', `api/snapshots/${s.id}/projects`);
+  const customers = new Map(data.customers.map(c => [c.id, c]));
+  const pane = el('div', {}), q = el('input', { type: 'text', placeholder: '顾客名／工事名／地址', style: 'width:280px' });
+  const floorsOf = id => data.floors.filter(f => f.jwProjectMainDataId === id);
+
+  function projects() {
+    const text = q.value.trim().toLowerCase();
+    const list = data.projects.filter(p => !text || [p.projectName, p.siteAddress, (customers.get(p.jwCustomerDataId) || {}).companyName].some(v => (v || '').toLowerCase().includes(text)));
+    pane.replaceChildren(simpleTable(['工事名', '顾客', '状态', '楼层', '工事地址', '创建时间', '操作'], list.map(p => el('tr', {},
+      el('td', { class: 'wrap' }, p.projectName), el('td', { class: 'wrap' }, (customers.get(p.jwCustomerDataId) || {}).companyName || '—'),
+      el('td', {}, PROJECT_STATUS[p.projectStatus] ?? String(p.projectStatus)), el('td', {}, `${floorsOf(p.id).length} / ${p.floorQuantity}`),
+      el('td', { class: 'wrap' }, p.siteAddress || ''), el('td', {}, (p.creationTime || '').slice(0, 16)),
+      ops(link('查看楼层', () => project(p))))), '没有工事'));
+  }
+  function project(p) {
+    const c = customers.get(p.jwCustomerDataId);
+    pane.replaceChildren(el('div', { class: 'toolbar' }, link('← 工事列表', projects), el('b', {}, p.projectName)),
+      c ? kvs([['顾客名', c.companyName], ['地址', c.companyAddress], ['联系人', c.contact], ['电话', c.telephone]]) : null,
+      simpleTable(['楼层', '梁', '柱', 'CSV 输出次数', '原始图纸', '导入时间', '操作'], floorsOf(p.id).map(f => el('tr', {},
+        el('td', {}, f.floorName), el('td', {}, String(f.beamCount)), el('td', {}, String(f.pillarCount)), el('td', {}, String(f.exportCount)),
+        el('td', { class: 'wrap' }, (data.drawings[f.id] || []).join('、') || '—'), el('td', {}, (f.creationTime || '').slice(0, 16)),
+        ops(link('梁明细', () => run(() => floor(p, f)))))), '没有楼层'));
+  }
+  async function floor(p, f) {
+    const r = await api('GET', `api/snapshots/${s.id}/floors/${encodeURIComponent(f.id)}`);
+    const holes = new Map();
+    for (const h of r.holes) holes.set(h.jwBeamDataId, [...(holes.get(h.jwBeamDataId) || []), h]);
+    const num = v => v === null || v === undefined ? '—' : String(Math.round(v * 100) / 100);
+    const rows = r.beams.flatMap(b => {
+      const list = holes.get(b.id) || [];
+      const detail = el('tr', { hidden: '' }, el('td', { colspan: 11, class: 'wrap' }, simpleTable(['孔组', '来源', '上', '中', '下', '孔数', '端部', '间距'], list.map(h => el('tr', {},
+        el('td', {}, KONGZU[h.holeType] ?? String(h.holeType)), el('td', {}, HOLE_FROM[h.firstCreateFrom] ?? String(h.firstCreateFrom)),
+        ...[h.hasTop, h.hasCenter, h.hasBottom].map(v => el('td', {}, v ? '○' : '')), el('td', {}, String(h.kongNum)),
+        el('td', {}, h.isStart ? '始端' : h.isEnd ? '终端' : ''), el('td', {}, num(h.pairPitch)))), '没有孔')));
+      return [el('tr', {}, el('td', { class: 'mono' }, b.beamCode), el('td', {}, b.gongQu || '—'), el('td', {}, DIRECTION[b.directionType] ?? ''), el('td', {}, String(b.widthType ?? '')),
+        el('td', {}, num(b.length)), el('td', {}, num(b.xXLength)),
+        el('td', {}, KONGZU[b.startTelosType] ?? ''), el('td', {}, KONGZU[b.endTelosType] ?? ''), el('td', {}, b.beamXHName || '—'), el('td', {}, b.hasCsv ? '○' : ''),
+        ops(link(`孔 ${list.length}`, () => { detail.hidden = !detail.hidden; }))), detail];
+    });
+    pane.replaceChildren(el('div', { class: 'toolbar' }, link('← 楼层列表', () => project(p)), el('b', {}, `${p.projectName}　${f.floorName}`), el('span', { class: 'muted' }, `梁 ${r.beams.length} 根・孔组 ${r.holes.length}`)),
+      simpleTable(['梁符号', '工区', '方向', '宽度', '长度', '芯芯长度', '始端', '终端', '型号', 'CSV', '操作'], rows, '没有梁'));
+  }
+  q.addEventListener('input', projects);
+  projects();
+  openDrawer({
+    title: `业务数据　${localTime(s.capturedAt)} 抓取`, width: '1180px', body: el('div', {}, el('div', { class: 'toolbar' }, q,
+      el('span', { class: 'muted' }, `顾客 ${data.customers.length}・工事 ${data.projects.length}・楼层 ${data.floors.length}`)), pane),
+    footer: [el('button', { class: 'btn', onclick: () => run(() => showDevice(deviceId, 'data')) }, '返回设备详情'),
+      el('button', { class: 'btn primary', onclick: () => run(() => pushSnapshot(deviceId, s)) }, '推送到设备')],
+  });
 }
 
 // ───── 级别 ─────
@@ -813,13 +1060,16 @@ function editLevel(l) {
 // ───── 设置 ─────
 async function loadSettings() {
   await fetchLevels();
-  const [s, info, errs] = await Promise.all([api('GET', 'api/settings'), api('GET', 'api/info'), api('GET', 'api/errors?status=open&days=1')]);
+  const [pre, s, info, errs] = await Promise.all([api('GET', 'api/presence-settings'), api('GET', 'api/settings'), api('GET', 'api/info'), api('GET', 'api/errors?status=open&days=1')]);
   $('setStatus').value = s.newDeviceStatus;
   $('setLevel').replaceChildren(...levels.map(l => el('option', { value: l.id, selected: l.id === s.defaultLevelId }, l.name)));
   $('setDays').value = s.tokenDays;
   $('setRefresh').value = s.refreshMinutes;
   $('publicKey').value = info.publicKey;
   $('errRetention').value = errs.retentionDays;
+  $('preRetention').value = pre.retentionDays;
+  $('snapDays').value = pre.snapshotDays;
+  $('snapKeep').value = pre.snapshotKeep;
 }
 
 // ───── 版本管理 ─────
@@ -1072,7 +1322,7 @@ async function start() {
 window.addEventListener('hashchange', () => { if (!$('app').hidden) showPage(location.hash.slice(1)); });
 for (const s of document.querySelectorAll('[data-go]')) s.addEventListener('click', () => {
   const [page, filter] = s.dataset.go.split(':');
-  if (page === 'devices') { $('q').value = ''; $('statusFilter').value = filter || ''; }
+  if (page === 'devices') { $('q').value = ''; $('onlineFilter').value = ''; $('statusFilter').value = filter || ''; }
   go(page);
 });
 if (localStorage.getItem('admin.collapsed') === '1') document.body.classList.add('collapsed');
@@ -1080,8 +1330,9 @@ $('collapse').addEventListener('click', () => localStorage.setItem('admin.collap
 
 $('devSearch').addEventListener('click', () => run(loadDevices));
 $('reload').addEventListener('click', () => run(loadDevices));
-$('devReset').addEventListener('click', () => { $('q').value = ''; $('statusFilter').value = ''; run(loadDevices); });
+$('devReset').addEventListener('click', () => { $('q').value = ''; $('onlineFilter').value = ''; $('statusFilter').value = ''; run(loadDevices); });
 $('statusFilter').addEventListener('change', () => run(loadDevices));
+$('onlineFilter').addEventListener('change', () => run(loadDevices));
 $('q').addEventListener('keydown', e => { if (e.key === 'Enter') run(loadDevices); });
 
 $('levelAdd').addEventListener('click', () => editLevel(null));
@@ -1117,6 +1368,11 @@ $('saveSettings').addEventListener('click', () => run(async () => {
 }, '已保存'));
 $('errRetentionSave').addEventListener('click', () => run(async () => {
   await api('PUT', 'api/errors-settings', { retentionDays: Number($('errRetention').value) });
+}, '已保存'));
+$('preSave').addEventListener('click', () => run(async () => {
+  await api('PUT', 'api/presence-settings', {
+    retentionDays: Number($('preRetention').value), snapshotKeep: Number($('snapKeep').value), snapshotDays: Number($('snapDays').value),
+  });
 }, '已保存'));
 $('copyKey').addEventListener('click', () => run(() => navigator.clipboard.writeText($('publicKey').value), '已复制'));
 

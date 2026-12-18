@@ -46,6 +46,12 @@ namespace JwServices
         }
 
 
+        /// <summary>
+        /// 2026年12月19日 画面と別の DbContext（バックグラウンドの集計・データ取得用。画面が使う Context は同時に使えない）。
+        /// 呼び出し側で Dispose する。
+        /// </summary>
+        public JwDataContext CreateContext() => _contextFactory.CreateDbContext();
+
         public JwProjectMainService CreateJwProjectMainService() 
         {
             //return new JwProjectMainService(_contextFactory);

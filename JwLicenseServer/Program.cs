@@ -13,6 +13,7 @@ using Microsoft.AspNetCore.RateLimiting;
 // 2026年12月8日 RGBJW 授权服务端。
 // ・POST /api/checkin   客户端上报机器码，返回签名令牌（允许／吊销／待审核 + 功能列表）。
 // ・POST /api/errors    2026年12月13日 客户端异常上报（管理页面「异常」）。
+// ・POST /api/heartbeat 2026年12月19日 在线记录；/api/snapshots・/api/pushes 业务数据的抓取和推送（DeviceData.cs）。
 // ・/admin/             管理页面（设备・级别・设置・版本管理）。需要管理员密码。
 // ・/updates/…、/download  2026年12月13日 安装包更新（Velopack 清单和文件）、最新安装程序下载。
 // ・POST /api/releases/upload  打包脚本上传安装包（Authorization: Bearer <Upload:Token>）。
@@ -36,6 +37,8 @@ var signer = new TokenSigner(Path.Combine(dataDir, "signing-key.pem"));
 byte[] adminPasswordHash = SHA256.HashData(Encoding.UTF8.GetBytes(ResolveAdminPassword(config, dataDir, out string? passwordFile)));
 var releases = new ReleaseStore(db, dataDir);
 string uploadToken = config["Upload:Token"] ?? "";
+// 2026年12月19日 业务数据快照（客户端分块上传；Snapshot:MaxMB = 单个数据包的上限）
+var snapshots = new SnapshotStore(db, dataDir, Math.Clamp(config.GetValue<long?>("Snapshot:MaxMB") ?? 1024, 1, 8192) * 1024 * 1024);
 long uploadMaxBytes = Math.Clamp(config.GetValue<long?>("Upload:MaxMB") ?? 1024, 1, 8192) * 1024 * 1024;
 
 builder.Services.AddSingleton(db);
@@ -62,6 +65,9 @@ builder.Services.AddRateLimiter(o =>
         _ => new FixedWindowRateLimiterOptions { PermitLimit = 10, Window = TimeSpan.FromMinutes(5) }));
     o.AddPolicy("updates", c => RateLimitPartition.GetFixedWindowLimiter(ClientIp(c),
         _ => new FixedWindowRateLimiterOptions { PermitLimit = 120, Window = TimeSpan.FromMinutes(1) }));
+    // 心跳・快照・推送。同一公司的多台设备共用一个 IP，所以放宽
+    o.AddPolicy("devices", c => RateLimitPartition.GetFixedWindowLimiter(ClientIp(c),
+        _ => new FixedWindowRateLimiterOptions { PermitLimit = 1200, Window = TimeSpan.FromMinutes(1) }));
     o.AddPolicy("errors", c => RateLimitPartition.GetFixedWindowLimiter(ClientIp(c),
         _ => new FixedWindowRateLimiterOptions { PermitLimit = 30, Window = TimeSpan.FromMinutes(1) }));
 });
@@ -138,6 +144,8 @@ app.MapPost("/api/errors", async (HttpContext http) =>
     return Results.Ok(new { accepted });
 }).RequireRateLimiting("errors");
 
+DeviceData.MapClient(app, db, snapshots, machineIdPattern, ClientIp);
+
 // ───────── 管理：登录 ─────────
 
 // 根地址给客户看下载页面；管理页面在 /admin/
@@ -179,7 +187,12 @@ admin.MapGet("/info", () => Results.Ok(new
 
 admin.MapGet("/devices", (string? q, string? status) => Results.Ok(db.GetDevices(q, status)));
 admin.MapPut("/devices/{id:long}", (long id, DeviceUpdate req) => Reply(db.UpdateDevice(id, req.Status, req.LevelId, req.Note, req.UpdateChannel)));
-admin.MapDelete("/devices/{id:long}", (long id) => Reply(db.DeleteDevice(id)));
+admin.MapDelete("/devices/{id:long}", (long id) =>
+{
+    if (db.GetDevice(id) is { } d) snapshots.DeleteDevice(d.MachineId);
+    return Reply(db.DeleteDevice(id));
+});
+DeviceData.MapAdmin(admin, db, snapshots);
 
 admin.MapGet("/levels", () => Results.Ok(db.GetLevels()));
 admin.MapPost("/levels", (LevelUpdate req) => Reply(db.SaveLevel(null, req.Name, req.Features)));
@@ -311,6 +324,12 @@ app.MapGet("/downloads/{version}/{type}", (string version, string type) =>
 }).RequireRateLimiting("updates");
 
 static bool IsPublicFile(string type) => type is "Setup" or "Portable";
+
+using var purgeTimer = new Timer(_ =>
+{
+    try { snapshots.PurgeAll(); }
+    catch (Exception ex) { app.Logger.LogWarning(ex, "清理快照失败"); }
+}, null, TimeSpan.FromSeconds(10), TimeSpan.FromHours(1));
 
 app.Run();
 

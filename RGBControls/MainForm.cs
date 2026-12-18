@@ -41,6 +41,7 @@ namespace RGBControls
             InstallExportRootButton(); // 2026年12月5日 出力フォルダ設定（MainForm.ExportRoot.cs）
             // 2026年12月15日 ライセンス情報のボタンは「設定」画面の「ライセンス・バージョン」へ移動（Pages/SettingsPage.Info.cs）
             InstallUpdateButton(); // 2026年12月13日 バージョン情報・アップデート（MainForm.Update.cs）
+            InstallVerifyBanner(); // 2026年12月19日 検証モードの表示（MainForm.Verify.cs）
             InstallSideNav(); // 2026年12月11日 左メニュー＋右に画面（MainForm.SideNav.cs）
 
             _factories[WorkbenchNav.Projects] = () => ProjectsPage;

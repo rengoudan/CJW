@@ -30,6 +30,8 @@ namespace RGBControls.Classes
             LicenseManager.Configure(LicenseDefaults.CreateOptions(version));
             // 2026年12月13日 异常上报：本地待发队列 → 服务器（与授权检查开关无关，一直开启）
             ErrorUploader.Start(LicenseDefaults.ResolveServerUrl(), () => LicenseManager.MachineCode);
+            // 2026年12月19日 在线记录（心跳）・业务数据的抓取和推送。断网不影响启动和使用
+            SupportAgent.Start(version);
 
             if (!Enabled)
             {

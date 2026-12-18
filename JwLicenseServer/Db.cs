@@ -105,6 +105,8 @@ CREATE TABLE IF NOT EXISTS events(
             cmd.ExecuteNonQuery();
         InitReleases(c);
         InitErrors(c);
+        InitPresence(c);
+        InitSnapshots(c);
 
         using (var count = Cmd(c, "SELECT COUNT(*) FROM levels"))
         {
@@ -362,6 +364,8 @@ FROM devices d JOIN levels l ON l.id = d.level_id";
             machineId = get.ExecuteScalar() as string;
         if (machineId == null) return "设备不存在";
         using (var cmd = Cmd(c, "DELETE FROM devices WHERE id = @id", ("@id", id)))
+            cmd.ExecuteNonQuery();
+        using (var cmd = Cmd(c, "DELETE FROM device_sessions WHERE machine_id = @m", ("@m", machineId)))
             cmd.ExecuteNonQuery();
         AddEvent(c, machineId, "device", "删除记录（该设备再次上报时会按新设备登记）");
         return null;

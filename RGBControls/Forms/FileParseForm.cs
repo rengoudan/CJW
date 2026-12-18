@@ -246,6 +246,8 @@ namespace RGBJWMain.Forms
                         if (sbd == null)
                         {
                             await SaveDataAsync();
+                            // 2026年12月19日 図面の控え（解析の問題を再現するため。JwData/SupportPackage.cs の DrawingArchive）
+                            SupportAgent.ArchiveDrawing(_jwFileHandle._subData.Id, jwProjectPathModel.Path);
                             await SavePendingSettingsAsync(); // 2026年11月29日 使った解析設定を顧客設定として保存
                         }
                         else

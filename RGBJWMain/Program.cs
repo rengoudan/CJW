@@ -35,6 +35,7 @@ namespace RGBJWMain
             // 2026-12-08 license check: machine code -> server (RGBControls/Classes/LicenseStartup.cs)
             if (!RGBControls.Classes.LicenseStartup.Initialize()) return;
             if (!RGBControls.Classes.DatabaseStartup.Initialize()) return;
+            RGBControls.Classes.SupportAgent.DatabaseReady(); // 2026-12-19 device presence / support data (RGBControls/Classes/SupportAgent.cs)
             Application.Run(new MainForm());
             //Application.Run(new Form123());
         }

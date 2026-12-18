@@ -122,7 +122,7 @@ namespace RGBControls.Pages
             SettingsSection.About => Section("ライセンス・バージョン", ApplyTiming.Info,
                 "この PC のライセンスと、プログラムのバージョン。", BuildAbout()),
             SettingsSection.Maintenance => Section("メンテナンス", ApplyTiming.Info,
-                "設定のバックアップ・取り込み、画面の記憶の消去。", BuildMaintenance()),
+                "設定のバックアップ・取り込み、検証データ、画面の記憶の消去。", BuildMaintenance()),
             _ => new Panel(),
         };
 

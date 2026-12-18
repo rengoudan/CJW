@@ -20,6 +20,9 @@ namespace JwSharedConfig.Config
 
         /// <summary>2026年12月10日 連結（BR8）取付点の位置（勝方・敗方の幅の組み合わせごと）。再解析後に反映。</summary>
         public LianjieOffsetSettings LianjieOffsets { get; set; } = new();
+
+        /// <summary>2026年12月19日 サポート（データ取得の許可）</summary>
+        public SupportSettings Support { get; set; } = new();
         //public FeatureFlags Features { get; set; } = new();
     }
 }

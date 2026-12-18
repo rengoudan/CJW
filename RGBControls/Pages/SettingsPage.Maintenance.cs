@@ -44,7 +44,7 @@ namespace RGBControls.Pages
             folder.Controls.Add(Buttons(S(94),
                 WorkbenchTheme.ActionButton("フォルダを開く", AntdUI.TTypeMini.Default, () => ProjectWorkFolder.OpenFolder(AppDataPaths.DataDirectory), _k, ghost: true)));
 
-            return Stack(backup, memory, folder);
+            return Stack(backup, BuildVerify(), memory, folder); // 2026年12月19日 検証データ（SettingsPage.Support.cs）
         }
 
         private WLabel Note(int y, int height, string text) => new()
