@@ -13,6 +13,7 @@ namespace RGBControls.Classes
         public const string BanzukeTop = "BanzukeTop";       // 番付図上JW
         public const string BanzukeBottom = "BanzukeBottom"; // 番付図下JW
         public const string Brace = "Brace";                 // ブレース施工図
+        public const string Kanamono = "Kanamono";           // 金物伏図（2026年12月21日）
         public const string BraceExcel = "BraceExcel";       // ブレース寸法 Excel
         public const string Csv = "Csv";                     // 梁製造 CSV
         public const string BeamListExcel = "BeamListExcel"; // 梁統計の梁リスト Excel

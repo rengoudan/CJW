@@ -139,6 +139,25 @@ namespace RGBJWMain.Controls
             bar.Controls.Add(_needCheckLabel);
             bar.Controls.Add(_needPrev);
             bar.Controls.Add(_needNext);
+            // 2026年12月21日 レイヤー・◀ ▶ の高さを前の「標準」などの表示ボタンにそろえる（Button の AutoSize は少し高くなる）。
+            // 範囲選択は ◀▶ の高さに合わせるので、あわせてそろう
+            var segment = _modeButtons.Values.FirstOrDefault();
+            if (segment != null)
+            {
+                var sized = new[] { layerButton, _needPrev, _needNext };
+                foreach (var b in sized)
+                {
+                    b.AutoSize = false;
+                    b.Margin = segment.Margin;
+                }
+                void SyncNeedSize()
+                {
+                    foreach (var b in sized)
+                        b.Size = new Size(b.GetPreferredSize(Size.Empty).Width, segment.Height);
+                }
+                SyncNeedSize();
+                segment.SizeChanged += (s, e) => SyncNeedSize();
+            }
             InitRangeSelectButton(bar); // 2026年12月2日 範囲選択（JwCanvasControl.RangeSelect.cs）
             panel2.Controls.Add(bar);
             bar.BringToFront();

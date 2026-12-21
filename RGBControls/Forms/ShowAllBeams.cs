@@ -28,6 +28,9 @@ namespace RGBControls.Forms
         private List<string> _floors = new();
         private Dictionary<string, JwProjectSubData> _subs = new();
         private Dictionary<string, int> _holeCounts = new();
+        /// <summary>2026年12月21日 階名 → 梁全長 mm（梁の Length の合計。200×100／200×200 の内訳付き）。</summary>
+        private Dictionary<string, FloorBeamLength> _floorMm = new();
+        private FloorBeamLength FloorLen(string floor) => _floorMm.TryGetValue(floor, out var l) ? l : new FloorBeamLength();
 
         // 画面（コードで構築）
         private System.Windows.Forms.Label _summary = null!;
@@ -113,6 +116,7 @@ namespace RGBControls.Forms
 
             var beams = await JwProjectMainService.GetBeamDatasByMainAsync(_selectedMainData.Id);
             _holeCounts = JwProjectMainService.GetSavedHoleCounts(beams.Select(b => b.Id));
+            _floorMm = beams.GroupBy(b => b.FloorName ?? "").ToDictionary(g => g.Key, g => FloorBeamLength.Of(g)); // 2026年12月21日
             int Holes(JwBeamData b) => _holeCounts.TryGetValue(b.Id, out var n) ? n : 0;
 
             foreach (var group in beams.GroupBy(t => t.BeamCode))
@@ -320,7 +324,8 @@ namespace RGBControls.Forms
             int need = _rows.Count(r => r.NeedCheck);
             _summary.Text = $"梁種類 {kinds}・総本数 {total} 本・総長 {meters:0.00} m・CSV対象 {csv} 本" + (need > 0 ? $"・要確認 {need} 種類" : "");
             _summary.ForeColor = need > 0 ? Color.Firebrick : SystemColors.ControlText;
-            _footer.Text = "階別本数：" + string.Join("　", _floors.Select(f => $"{f} {_rows.Sum(r => r.FloorCounts.GetValueOrDefault(f))}本"))
+            // 2026年12月21日 階別の梁全長も表示
+            _footer.Text = "階別：" + string.Join("　", _floors.Select(f => $"{f} {_rows.Sum(r => r.FloorCounts.GetValueOrDefault(f))}本 {FloorLen(f).Total / 1000.0:#,0.00}m（100：{FloorLen(f).W100 / 1000.0:#,0.00}・200：{FloorLen(f).W200 / 1000.0:#,0.00}）"))
                            + (_floors.Count > MaxFloorColumns ? $"（表の階の列は先頭 {MaxFloorColumns} 階まで）" : "");
 
             ApplyFilter(keepCode);
@@ -557,6 +562,32 @@ namespace RGBControls.Forms
                 for (int c = 0; c < headers.Count; c++) sh.SetColumnWidth(c, (c < 2 ? 14 : headers[c].Length > 4 ? 11 : 8) * 256);
                 sh.SetColumnWidth(headers.Count - 1, 24 * 256);
                 sh.CreateFreezePane(1, 4);
+
+                // 2026年12月21日 階別合計（本数・梁全長）
+                var fs2 = wb.CreateSheet("階別合計");
+                var fr0 = fs2.CreateRow(0); fr0.CreateCell(0).SetCellValue($"階別合計　{_selectedMainData.ProjectName}"); fr0.GetCell(0).CellStyle = title;
+                var fh = fs2.CreateRow(2);
+                string[] fheads = { "階", "本数", "梁全長(m)", "200×100(m)", "200×200(m)" };
+                for (int c = 0; c < fheads.Length; c++) { var x = fh.CreateCell(c); x.SetCellValue(fheads[c]); x.CellStyle = head; }
+                int fi = 3;
+                foreach (var f in _floors)
+                {
+                    var row = fs2.CreateRow(fi++);
+                    var c0 = row.CreateCell(0); c0.SetCellValue(f); c0.CellStyle = cell;
+                    var c1 = row.CreateCell(1); c1.SetCellValue(_rows.Sum(r => r.FloorCounts.GetValueOrDefault(f))); c1.CellStyle = cell;
+                    var len = FloorLen(f);
+                    var c2 = row.CreateCell(2); c2.SetCellValue(Math.Round(len.Total / 1000.0, 3)); c2.CellStyle = num2;
+                    var c3 = row.CreateCell(3); c3.SetCellValue(Math.Round(len.W100 / 1000.0, 3)); c3.CellStyle = num2;
+                    var c4 = row.CreateCell(4); c4.SetCellValue(Math.Round(len.W200 / 1000.0, 3)); c4.CellStyle = num2;
+                }
+                var ft = fs2.CreateRow(fi);
+                var t0f = ft.CreateCell(0); t0f.SetCellValue("合計"); t0f.CellStyle = totalInt;
+                var t1f = ft.CreateCell(1); t1f.SetCellValue(_rows.Sum(r => r.BeamCount)); t1f.CellStyle = totalInt;
+                var t2f = ft.CreateCell(2); t2f.SetCellValue(Math.Round(_floorMm.Values.Sum(x => x.Total) / 1000.0, 3)); t2f.CellStyle = totalStyle;
+                var t3f = ft.CreateCell(3); t3f.SetCellValue(Math.Round(_floorMm.Values.Sum(x => x.W100) / 1000.0, 3)); t3f.CellStyle = totalStyle;
+                var t4f = ft.CreateCell(4); t4f.SetCellValue(Math.Round(_floorMm.Values.Sum(x => x.W200) / 1000.0, 3)); t4f.CellStyle = totalStyle;
+                fs2.SetColumnWidth(0, 16 * 256); fs2.SetColumnWidth(1, 10 * 256);
+                for (int c = 2; c <= 4; c++) fs2.SetColumnWidth(c, 14 * 256);
 
                 using (var fs = new FileStream(path, FileMode.Create)) wb.Write(fs);
             }

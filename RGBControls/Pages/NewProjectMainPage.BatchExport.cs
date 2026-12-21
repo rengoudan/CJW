@@ -195,6 +195,7 @@ namespace RGBControls.Pages
             Kind.BanzukeTop => Path.Combine(ProjectWorkFolder.FloorDir(projectFolder, sub.FloorName, ProjectWorkFolder.Kind.Jww), ProjectWorkFolder.TopFileName(sub)),
             Kind.BanzukeBottom => Path.Combine(ProjectWorkFolder.FloorDir(projectFolder, sub.FloorName, ProjectWorkFolder.Kind.Jww), ProjectWorkFolder.BottomFileName(sub)),
             Kind.Brace => Path.Combine(ProjectWorkFolder.FloorDir(projectFolder, sub.FloorName, ProjectWorkFolder.Kind.Jww), ProjectWorkFolder.BraceFileName(sub)),
+            Kind.Kanamono => Path.Combine(ProjectWorkFolder.FloorDir(projectFolder, sub.FloorName, ProjectWorkFolder.Kind.Jww), ProjectWorkFolder.KanamonoFileName(sub)),
             _ => Path.Combine(ProjectWorkFolder.FloorDir(projectFolder, sub.FloorName, ProjectWorkFolder.Kind.Csv), ProjectWorkFolder.CsvFileName(sub)),
         };
 
@@ -234,6 +235,10 @@ namespace RGBControls.Pages
                 case Kind.Brace:
                     if (sub.JwLianjieDatas.Count == 0) return "ブレースデータがありません"; // 単階の出力と同じ判定
                     await SaveSubCanvasLinesTo(sub, dir);
+                    return null;
+                case Kind.Kanamono:
+                    if (sub.JwBeamDatas.Count == 0) return "梁がありません";
+                    await SaveSubKanamonoTo(sub, dir);
                     return null;
                 case Kind.Csv:
                     if (sub.JwBeamDatas.Count == 0) return "梁がありません";

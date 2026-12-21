@@ -51,6 +51,16 @@ namespace JwServices
             return await GetAllAsync<JwBeamData>(t=>subidlst.Contains(t.JwProjectSubDataId));
         }
 
+        /// <summary>
+        /// 2026年12月21日 階（JwProjectSubData.Id）ごとの梁全長 mm（梁の Length の合計。梁統計の総長と同じ数え方）。
+        /// W100＝200×100、W200＝200×200（梁の WidthType。CSV の鋼材名と同じ判定）。
+        /// </summary>
+        public async Task<Dictionary<string, FloorBeamLength>> GetFloorBeamLengthsAsync(long mainid)
+        {
+            var beams = await GetBeamDatasByMainAsync(mainid);
+            return beams.GroupBy(b => b.JwProjectSubDataId).ToDictionary(g => g.Key, g => FloorBeamLength.Of(g));
+        }
+
         public async Task<List<JwPillarData>> GetPillarDatasAsync(Expression<Func<JwPillarData, bool>> predicate)
         {
             return await GetAllAsync<JwPillarData>(predicate);

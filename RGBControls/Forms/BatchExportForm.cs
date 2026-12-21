@@ -9,7 +9,7 @@ namespace RGBControls.Forms
     /// </summary>
     public class BatchExportForm : Form
     {
-        public enum Kind { BeamJw, BanzukeTop, BanzukeBottom, Brace, Csv }
+        public enum Kind { BeamJw, BanzukeTop, BanzukeBottom, Brace, Csv, Kanamono }
 
         public static readonly (Kind Kind, string Name)[] Kinds =
         {
@@ -17,6 +17,7 @@ namespace RGBControls.Forms
             (Kind.BanzukeTop, "番付図上JW"),
             (Kind.BanzukeBottom, "番付図下JW"),
             (Kind.Brace, "ブレース施工図"),
+            (Kind.Kanamono, "金物伏図JW"), // 2026年12月21日
             (Kind.Csv, "梁製造CSV"),
         };
 

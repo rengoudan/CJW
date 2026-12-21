@@ -117,19 +117,21 @@ namespace RGBJWMain.Controls
             m.Rows.Add(new Row { Y = y += 1, Kind = RowKind.Core, Label = "芯々", Dims = Chain(new() { cores[0], cores[^1] }) });
             m.MaxY = y + 1;
 
-            // 部材長と端部の逃げ：一番下。芯が部材の内側にある端（B 端）は部材長と重なるので、逃げを別の行にする
+            // 部材長と端部の逃げ：一番下。逃げ（部材の端 ～ 芯）は部材長と別の行にする。
+            // 2026年12月21日 芯が部材の外にある端（G 端など）の逃げも部材長と同じ行に並べていたため、
+            // 部材長の始点・終点が逃げの寸法とつながって分かりにくかった。逃げは内外とも「端 ～ 芯」の行、部材長はその下の 1 行だけにする
             double z = bottom.Lo - 1;
             var length = new Row { Kind = RowKind.Length, Label = $"部材長（端部 {EndName(beam.HasStartSide, beam.StartTelosType)}・{EndName(beam.HasEndSide, beam.EndTelosType)}）" };
             length.Dims.Add(new Dim(0, m.BeamEndX, Mm(beam.Length)));
             var inside = new Row { Kind = RowKind.Length, Label = "端 ～ 芯" };
-            void AddEnd(double edge, double core, bool outside)
+            void AddEnd(double edge, double core)
             {
                 double mm = Math.Round(Math.Abs(core - edge) * unit);
                 if (mm < 0.5) return;
-                (outside ? length : inside).Dims.Add(new Dim(Math.Min(edge, core), Math.Max(edge, core), Mm(mm)));
+                inside.Dims.Add(new Dim(Math.Min(edge, core), Math.Max(edge, core), Mm(mm)));
             }
-            AddEnd(0, m.StartCoreX, m.StartCoreX < 0);
-            AddEnd(m.BeamEndX, m.EndCoreX, m.EndCoreX > m.BeamEndX);
+            AddEnd(0, m.StartCoreX);
+            AddEnd(m.BeamEndX, m.EndCoreX);
             if (inside.Dims.Count > 0) { inside.Y = z; m.Rows.Add(inside); z -= 1; }
             length.Y = z;
             m.Rows.Add(length);
@@ -140,7 +142,9 @@ namespace RGBJWMain.Controls
             foreach (var c in cores)
             {
                 bool end = c.Equals(cores[0]) || c.Equals(cores[^1]);
-                m.Guides.Add(new Guide(c.X, y, end ? z : bottom.Lo, RowKind.Core)); // 芯は全部の面を通す
+                // 芯は全部の面を通す。始芯・終芯は「端 ～ 芯」の行まで（部材長の行には下ろさない）
+                double endY = inside.Dims.Count > 0 ? inside.Y : bottom.Lo;
+                m.Guides.Add(new Guide(c.X, y, end ? endY : bottom.Lo, RowKind.Core));
             }
             return m;
         }

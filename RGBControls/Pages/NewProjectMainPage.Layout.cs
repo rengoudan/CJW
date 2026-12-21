@@ -131,7 +131,7 @@ namespace RGBControls.Pages
         {
             _projectsTitle.Text = $"工事一覧（{jwProjectMainDataBindingSource.Count} 件）";
             _floorsTitle.Text = table1.DataSource is List<JwProjectSubData> floors && _selectedMainData != null
-                ? $"階一覧：{_selectedMainData.ProjectName}（{floors.Count} 件）"
+                ? $"階一覧：{_selectedMainData.ProjectName}（{floors.Count} 件）" + FloorBeamLengthText(floors) // 2026年12月21日
                 : "階一覧";
         }
     }

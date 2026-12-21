@@ -14,7 +14,7 @@ namespace RGBControls.Pages
 
         private static readonly string[] ExportBarItems =
         {
-            "要確認の梁を表示", "梁製造CSV", "梁JW出力", "番付図上JW出力", "番付図下JW出力", "ブレース施工図",
+            "要確認の梁を表示", "梁製造CSV", "梁JW出力", "番付図上JW出力", "番付図下JW出力", "ブレース施工図", "金物伏図JW出力",
         };
 
         private void InitExportBar()

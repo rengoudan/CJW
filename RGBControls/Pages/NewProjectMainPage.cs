@@ -70,6 +70,9 @@ namespace RGBControls.Pages
         }
                                 },
                                 new AntdUI.Column("BeamCount", "梁数"),
+                                new AntdUI.Column("Width", "梁全長(m)") { Render = RenderFloorBeamLength }, // 2026年12月21日 NewProjectMainPage.BeamLength.cs
+                                new AntdUI.Column("Height", "200×100(m)") { Render = RenderFloorBeamLength100 },
+                                new AntdUI.Column("Scale", "200×200(m)") { Render = RenderFloorBeamLength200 },
                                 new AntdUI.Column("HorizontalBeamsCount", "水平梁数"),
                                 new AntdUI.Column("VerticalBeamsCount", "垂直梁数"),
                                 new AntdUI.Column("KPillarCount", "K柱トータル"),
@@ -87,6 +90,7 @@ namespace RGBControls.Pages
                 new AntdUI.ContextMenuStripItem("番付図上JW出力", ""),
                 new AntdUI.ContextMenuStripItem("番付図下JW出力", ""),
                 new AntdUI.ContextMenuStripItem("ブレース施工図", ""),
+                new AntdUI.ContextMenuStripItem("金物伏図JW出力", ""), // 2026年12月21日
                 new AntdUI.ContextMenuStripItemDivider(),
                 new AntdUI.ContextMenuStripItem("梁製造CSV", ""),
                 new AntdUI.ContextMenuStripItem("削除", ""),
@@ -98,7 +102,7 @@ namespace RGBControls.Pages
                 new ContextMenuStripItem(DodaiMenu,""), // 2026年12月10日 土台梁符号
                 new ContextMenuStripItem("梁番号の一括付け直し",""),
                 new ContextMenuStripItem("梁統計",""),
-                //new ContextMenuStripItem("3D 表示（建物全体）",""), // 2026年11月27日
+                new ContextMenuStripItem("3D 表示（建物全体）",""), // 2026年11月27日
                 new ContextMenuStripItem("一括出力",""), // 2026年11月22日
                 new ContextMenuStripItem("CSV出力",""), // 2026年12月11日 梁製造CSV だけ（Forms/CsvExportForm.cs）
                 new ContextMenuStripItem("階数を変更",""), // 2026年11月22日
@@ -196,6 +200,7 @@ namespace RGBControls.Pages
                 if (_selectedMainData != null)
                 {
                     await JwProjectMainService.LoadSubDataAsync(_selectedMainData);
+                    await LoadFloorBeamLengthsAsync(); // 2026年12月21日
                     //this.dbContext.Entry(selecteddata).Collection(e => e.JwProjectSubDatas).Load();
                     this.table1.DataSource = _selectedMainData.JwProjectSubDatas.ToList();
                     selectedsubData = null!; // 2026年11月22日 別の工事を選んだら階の選択を解除
@@ -266,6 +271,13 @@ namespace RGBControls.Pages
                     }
                     await Progress(async () => { await SaveSubCanvasLines(selectedsubData); });
                     //SaveSubCanvasLines(selectedsubData);
+                }
+            }
+            if (e.Text.Equals("金物伏図JW出力"))
+            {
+                if (selectedsubData != null)
+                {
+                    await Progress(async () => { await SaveSubKanamono(selectedsubData); });
                 }
             }
             if (e.Text.Equals("削除"))
@@ -460,6 +472,7 @@ namespace RGBControls.Pages
                 {
                     _selectedMainData = refreshedMainData;
                     await JwProjectMainService.LoadSubDataAsync(_selectedMainData);
+                    await LoadFloorBeamLengthsAsync(); // 2026年12月21日
                     this.table1.DataSource = _selectedMainData.JwProjectSubDatas.ToList();
                     this.table1.Refresh();
                 }

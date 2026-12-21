@@ -168,6 +168,7 @@ namespace RGBControls.Classes
         public static string TopFileName(JwProjectSubData sub) => sub.FloorName + " 上F孔伏図.jww";
         public static string BottomFileName(JwProjectSubData sub) => sub.FloorName + " 下F孔伏図.jww";
         public static string BraceFileName(JwProjectSubData sub) => string.Format("{0}_ブレース施工図.jww", sub.FloorName);
+        public static string KanamonoFileName(JwProjectSubData sub) => string.Format("{0}_金物伏図.jww", sub.FloorName); // 2026年12月21日
         public static string CsvFileName(JwProjectSubData sub) => string.Format("{0}-3015-2.csv", sub.FloorName);
 
         #endregion
