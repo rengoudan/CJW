@@ -8,6 +8,7 @@ using System.Windows.Input;
 using System.Windows.Media;
 using System.Windows.Media.Media3D;
 using HelixToolkit.Wpf;
+using JwBeam3D.Building;
 
 namespace JwBeam3D
 {
@@ -31,6 +32,17 @@ namespace JwBeam3D
         private readonly CheckBox _showDims;
         private readonly Dictionary<GeometryModel3D, PlacedHole> _holeModels = new();
         private ModelVisual3D? _dims;
+
+        // 2026年12月21日 この梁の金物（B・BG）。建物全体の 3D と同じ形（FittingKit.cs）で、梁の局所座標に移した階のデータから作る
+        private readonly CheckBox _showFittings;
+        private readonly Dictionary<GeometryModel3D, string> _tips = new();
+        private readonly FittingDemoController _demo;
+        private BuildingFloor? _fitFloor;
+        private BuildingBeam? _fitBeam;
+        private string? _fitNote;
+        private Model3DGroup? _group;
+        private string _infoText = "";
+        private static readonly Color GhostColor = Color.FromArgb(0x50, 0x6A, 0x7F, 0xA8);
 
         // 2026年11月23日 穴間隔の寸法（鋼材の青・穴の黄・問題の赤と区別できる濃い橙）
         private static readonly Color DimColor = Color.FromRgb(0xE6, 0x51, 0x00);
@@ -109,6 +121,111 @@ namespace JwBeam3D
             _showDims.Checked += (s, e) => ApplyDimsVisibility();
             _showDims.Unchecked += (s, e) => ApplyDimsVisibility();
             Children.Add(_showDims);
+
+            // 2026年12月21日 金物（B・BG）の表示切り替え（既定は表示）。マウスを合わせると分解表示
+            _showFittings = new CheckBox
+            {
+                Content = "金物（B・BG）",
+                IsChecked = true,
+                Margin = new Thickness(10, 58, 140, 10),
+                FontSize = 13,
+                VerticalAlignment = VerticalAlignment.Top,
+                HorizontalAlignment = HorizontalAlignment.Right,
+                Padding = new Thickness(4, 0, 0, 0),
+            };
+            _showFittings.Checked += (s, e) => Rebuild();
+            _showFittings.Unchecked += (s, e) => Rebuild();
+            Children.Add(_showFittings);
+
+            _demo = new FittingDemoController(_viewport, _tips,
+                () => _group != null && _root.Content == _group ? _group : null,
+                text => _info.Text = text == null ? _infoText : _infoText + "\n\n" + text,
+                ToModel);
+        }
+
+        /// <summary>ヒット位置（ビューポート座標）→ 梁の局所座標（加工機の向きの回転を戻す）。</summary>
+        private Point3D ToModel(Point3D p)
+        {
+            var t = _root.Transform;
+            if (t == null || t.Value.IsIdentity) return p;
+            var m = t.Value;
+            if (!m.HasInverse) return p;
+            m.Invert();
+            return m.Transform(p);
+        }
+
+        private CsvProduct? _lastProduct;
+        private IReadOnlyList<PlacedHole>? _lastHoles;
+
+        private void Rebuild()
+        {
+            if (_lastProduct != null && _lastHoles != null) Show(_lastProduct, _lastHoles, keepCamera: true);
+        }
+
+        /// <summary>
+        /// 2026年12月21日 この梁の金物。floor・beam は梁の局所座標に移したもの（FittingGeometry.ToBeamLocal）。
+        /// null なら金物を表示しない。note は金物を出せないときの説明（情報パネルに出す）。
+        /// </summary>
+        public void SetFittings(BuildingFloor? floor, BuildingBeam? beam, string? note)
+        {
+            _fitFloor = floor;
+            _fitBeam = beam;
+            _fitNote = note;
+        }
+
+        /// <summary>B・BG にマウスを合わせたとき、金物の分解とボルトの着脱を再生するか。</summary>
+        public bool FittingDemoEnabled { get => _demo.Enabled; set => _demo.Enabled = value; }
+
+        /// <summary>
+        /// この梁に付く金物（勝方として）と、この梁のウェブにリブが付く BG（敗方として）を作る。
+        /// 相手の梁は接合の近くだけ半透明で添える（参考表示）。
+        /// </summary>
+        /// <returns>(B の数, BG の数)</returns>
+        private (int B, int BG) AddFittings(Model3DGroup group, GeometryModel3D steelModel, double H)
+        {
+            if (_fitFloor == null || _fitBeam == null || _showFittings.IsChecked != true) return (0, 0);
+            var target = _fitBeam;
+            var joints = new List<FittingJoint>();
+            var own = new List<GeometryModel3D> { steelModel };
+            own.AddRange(_holeModels.Keys);
+            FittingGeometry.Build(_fitFloor, new FloorOffset(), H, group, _tips, _demo.JointOf,
+                b => ReferenceEquals(b, target) ? own : Enumerable.Empty<GeometryModel3D>(),
+                (host, loser) => ReferenceEquals(host, target) || ReferenceEquals(loser, target),
+                joints);
+
+            // 相手の梁（接合の中心から ±400 の範囲だけ）
+            var ghostMat = FittingGeometry.Freeze(MaterialHelper.CreateMaterial(GhostColor));
+            foreach (var j in joints)
+            {
+                foreach (var other in j.Losers.Prepend(j.Host).Where(b => !ReferenceEquals(b, target)).Distinct())
+                {
+                    var gm = GhostBeam(other, j.Center, 400, H, ghostMat);
+                    if (gm == null) continue;
+                    group.Children.Add(gm);
+                    _tips[gm] = $"{(ReferenceEquals(other, j.Host) ? "勝方" : "敗方")} 梁 {other.Code}（接合の近くだけ参考表示）";
+                }
+            }
+            int nb = joints.Sum(j => j.Parts.Count(p => p.Kind == FittingKind.B && ReferenceEquals(j.Host, target)));
+            int ng = joints.Sum(j => j.Parts.Count(p => p.Kind == FittingKind.BG));
+            return (nb, ng);
+        }
+
+        /// <summary>局所座標の梁を、材軸方向に center ±half の範囲だけ H 形で作る（範囲が梁に重ならなければ null）。</summary>
+        private static GeometryModel3D? GhostBeam(BuildingBeam b, Point3D center, double half, double zTop, Material mat)
+        {
+            var s = b.Size;
+            double c = b.Horizontal ? center.X : center.Y;
+            double t0 = Math.Max(b.Horizontal ? b.X0 : b.Y0, c - half), t1 = Math.Min(b.Horizontal ? b.X1 : b.Y1, c + half);
+            if (t1 - t0 < 1) return null;
+            double L = t1 - t0, tm = (t0 + t1) / 2, zb = zTop - s.H;
+            var p = b.Horizontal ? new Point3D(tm, b.Y0, 0) : new Point3D(b.X0, tm, 0);
+            var mb = new MeshBuilder(false, false);
+            double lx(double along, double across) => b.Horizontal ? along : across;
+            double ly(double along, double across) => b.Horizontal ? across : along;
+            mb.AddBox(new Point3D(p.X, p.Y, zb + s.Tf / 2), lx(L, s.B), ly(L, s.B), s.Tf);
+            mb.AddBox(new Point3D(p.X, p.Y, zTop - s.Tf / 2), lx(L, s.B), ly(L, s.B), s.Tf);
+            mb.AddBox(new Point3D(p.X, p.Y, zb + s.H / 2), lx(L, s.Tw), ly(L, s.Tw), s.H - 2 * s.Tf);
+            return new GeometryModel3D(FittingGeometry.Freeze(mb.ToMesh()), mat) { BackMaterial = mat };
         }
 
         private void ApplyDimsVisibility()
@@ -192,6 +309,11 @@ namespace JwBeam3D
         /// <summary>メッセージのみ表示（解析できない場合など）。</summary>
         public void ShowMessage(string message)
         {
+            _demo.Reset();
+            _tips.Clear();
+            _group = null;
+            _lastProduct = null;
+            _lastHoles = null;
             _root.Content = null;
             _root.Children.Clear();
             _dims = null;
@@ -200,8 +322,14 @@ namespace JwBeam3D
             _hover.Visibility = Visibility.Collapsed;
         }
 
-        public void Show(CsvProduct product, IReadOnlyList<PlacedHole> holes)
+        public void Show(CsvProduct product, IReadOnlyList<PlacedHole> holes) => Show(product, holes, keepCamera: false);
+
+        private void Show(CsvProduct product, IReadOnlyList<PlacedHole> holes, bool keepCamera)
         {
+            _demo.Reset();
+            _tips.Clear();
+            _lastProduct = product;
+            _lastHoles = holes;
             var s = product.Size!;
             double H = s.H, B = s.B, tw = s.Tw, tf = s.Tf, L = Math.Max(product.Length, 1);
 
@@ -213,10 +341,11 @@ namespace JwBeam3D
             steel.AddBox(new Point3D(L / 2, 0, tf / 2), L, B, tf);
             steel.AddBox(new Point3D(L / 2, 0, H - tf / 2), L, B, tf);
             steel.AddBox(new Point3D(L / 2, 0, H / 2), L, tw, H - 2 * tf);
-            group.Children.Add(new GeometryModel3D(steel.ToMesh(), MaterialHelper.CreateMaterial(SteelColor))
+            var steelModel = new GeometryModel3D(steel.ToMesh(), MaterialHelper.CreateMaterial(SteelColor))
             {
                 BackMaterial = MaterialHelper.CreateMaterial(SteelColor),
-            });
+            };
+            group.Children.Add(steelModel);
 
             // 先端の目印（材端に薄い緑の板）
             var head = new MeshBuilder(false, false);
@@ -237,6 +366,10 @@ namespace JwBeam3D
                 _holeModels[gm] = h;
             }
 
+            // 2026年12月21日 この梁の金物（B・BG）
+            var (fitB, fitBG) = AddFittings(group, steelModel, H);
+
+            _group = group;
             _root.Content = group;
             _root.Children.Clear();
             _root.Children.Add(Label("先端", new Point3D(-90, -B / 2 - 60, H + 60), HeadColor));
@@ -276,10 +409,20 @@ namespace JwBeam3D
             if (bad > 0) sb.AppendLine($"⚠ 位置に問題のある穴 {bad} 個（赤表示）");
             foreach (var w in product.Warnings.Take(3)) sb.AppendLine("⚠ " + w);
             if (product.Warnings.Count > 3) sb.AppendLine($"⚠ ほか {product.Warnings.Count - 3} 件");
+            if (_showFittings.IsChecked == true)
+            {
+                if (fitB + fitBG > 0) sb.AppendLine($"金物 B {fitB} 個・BG {fitBG} 個（マウスを合わせると分解とボルトの着脱を表示）");
+                else if (_fitNote != null) sb.AppendLine(_fitNote);
+                else if (_fitBeam != null) sb.AppendLine("この梁に付く金物はありません");
+            }
             sb.AppendLine("操作：左ドラッグ＝回転　右ドラッグ＝移動　ホイール＝拡大縮小");
-            _info.Text = sb.ToString().TrimEnd();
+            _infoText = sb.ToString().TrimEnd();
+            _info.Text = _infoText;
 
-            ApplyOrientation(_machineView.IsChecked == true);
+            if (keepCamera) _root.Transform = _machineView.IsChecked == true
+                ? new RotateTransform3D(new AxisAngleRotation3D(new Vector3D(1, 0, 0), 90))
+                : Transform3D.Identity;
+            else ApplyOrientation(_machineView.IsChecked == true);
         }
 
         /// <summary>X 位置での I 形断面の外形（12 点、フィレットは省略）。</summary>
@@ -339,9 +482,16 @@ namespace JwBeam3D
                            .Where(m => m != null && _holeModels.ContainsKey(m))
                            .Select(m => _holeModels[m!])
                            .FirstOrDefault();
+            _demo.OnMouseMove(hits, e); // 2026年12月21日 金物の分解表示
             if (hole == null)
             {
-                _hover.Visibility = Visibility.Collapsed;
+                // 金物・相手の梁の説明
+                var tip = hits.Select(h => h.Model as GeometryModel3D)
+                              .Where(m => m != null && _tips.ContainsKey(m))
+                              .Select(m => _tips[m!])
+                              .FirstOrDefault();
+                if (tip == null) _hover.Visibility = Visibility.Collapsed;
+                else { _hover.Text = tip; _hover.Visibility = Visibility.Visible; }
                 return;
             }
             var sb = new StringBuilder();

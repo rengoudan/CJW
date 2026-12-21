@@ -24,6 +24,25 @@ namespace JwBeam3D
         /// </summary>
         public double PairPitch { get; set; }
 
+        /// <summary>
+        /// 2026年12月21日 この梁の金物（B・BG）を建物全体の 3D と同じ形で表示する。floor は階のデータ（実寸 mm、穴は不要）、
+        /// beamId は表示中の梁。floor が null なら金物を出さず、note を情報パネルに出す。次の ShowCsv から反映。
+        /// </summary>
+        public void SetFittings(Building.BuildingFloor? floor, string? beamId, string? note = null)
+        {
+            var beam = floor?.Beams.FirstOrDefault(b => b.Id == beamId);
+            if (floor == null || beam == null)
+            {
+                _view.SetFittings(null, null, note ?? (floor != null ? "金物：この梁は階のデータに見つかりません（分割前の親梁など）" : null));
+                return;
+            }
+            var (local, localBeam) = Building.FittingGeometry.ToBeamLocal(floor, beam);
+            _view.SetFittings(local, localBeam, note);
+        }
+
+        /// <summary>B・BG にマウスを合わせたとき、金物の分解とボルトの着脱を再生するか。</summary>
+        public bool FittingDemoEnabled { get => _view.FittingDemoEnabled; set => _view.FittingDemoEnabled = value; }
+
         /// <summary>CSV を解析して表示する。複数製品が含まれる場合は先頭の 1 本を表示。</summary>
         public void ShowCsv(string? csv)
         {

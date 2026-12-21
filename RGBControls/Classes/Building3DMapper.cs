@@ -31,7 +31,8 @@ namespace RGBControls.Classes
             return OrderFloors(result);
         }
 
-        public static BuildingFloor ToFloor(JwProjectSubData sub)
+        /// <param name="withHoles">梁の穴を作るか（2026年12月21日 単梁の 3D の金物だけなら不要）。</param>
+        public static BuildingFloor ToFloor(JwProjectSubData sub, bool withHoles = true)
         {
             double s = sub.Scale > 0 ? sub.Scale
                      : double.TryParse(sub.Biaochi, NumberStyles.Float, CultureInfo.InvariantCulture, out var bs) && bs > 0 ? bs : 1;
@@ -43,7 +44,7 @@ namespace RGBControls.Classes
                 if (b.Location == null || b.IsParentBeam) continue;
                 double x = b.Location.X, y = b.Location.Y, w = b.Width, h = b.Height;
                 bool horizontal = b.DirectionType == BeamDirectionType.Horizontal;
-                var (holes, holeError) = Holes(b, s);
+                var (holes, holeError) = withHoles ? Holes(b, s) : (Array.Empty<PlacedHole>(), null);
                 floor.Beams.Add(new BuildingBeam
                 {
                     Id = b.Id,

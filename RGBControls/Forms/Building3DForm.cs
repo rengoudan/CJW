@@ -85,6 +85,10 @@ namespace RGBControls.Forms
             _showFittings = new CheckBox { Text = "金物を表示（B・BG）", Checked = true, AutoSize = true };
             _showFittings.CheckedChanged += (s, e) => { if (!_loading) Render(); };
             left.Controls.Add(_showFittings);
+            // 2026年12月21日 金物の分解表示（マウスを B・BG に合わせると再生）
+            var fittingDemo = new CheckBox { Text = "金物の分解表示（マウスを B・BG に合わせる）", Checked = true, AutoSize = true };
+            fittingDemo.CheckedChanged += (s, e) => _view.FittingDemoEnabled = fittingDemo.Checked;
+            left.Controls.Add(fittingDemo);
 
             left.Controls.Add(Caption("階（上が上の階）　☑＝表示"));
             _floorList = new CheckedListBox { Width = S(250), Height = S(200), CheckOnClick = true, IntegralHeight = false };
@@ -148,7 +152,7 @@ namespace RGBControls.Forms
                 MaximumSize = new Size(S(260), 0),
                 ForeColor = Color.DimGray,
                 Margin = new Padding(0, S(14), 0, 0),
-                Text = "黄：梁の穴（CSV と同じ位置）。赤い穴は位置に問題があります。\n紫：連接線（始点・終点とも梁の左面）。\n琥珀：B 金物　珊瑚：BG 金物（長いリブが敗方のウェブに付く）。黒はボルト。\n橙の柱：上の階の叉線と位置が合いません。\n赤の印：下の階に柱が無い叉線です。\n位置合わせがずれている場合は ΔX・ΔY で調整してください。",
+                Text = "黄：梁の穴（CSV と同じ位置）。赤い穴は位置に問題があります。\n紫：連接線（始点・終点とも梁の左面）。\n琥珀：B 金物　珊瑚：BG 金物（長いリブが敗方のウェブに付く）。黒はボルト。\nB・BG にマウスを合わせると、金物の分解とボルトの着脱を再生します（ほかの部材は半透明）。\n橙の柱：上の階の叉線と位置が合いません。\n赤の印：下の階に柱が無い叉線です。\n位置合わせがずれている場合は ΔX・ΔY で調整してください。",
             });
 
             Controls.Add(_view);

@@ -32,6 +32,9 @@ namespace JwBeam3D.Building
         /// <summary>梁 1 本ごとの構築間隔（秒）。</summary>
         public double BuildInterval { get => _view.BuildInterval; set => _view.BuildInterval = value; }
 
+        /// <summary>2026年12月21日 B・BG にマウスを合わせたとき、金物の分解とボルトの着脱を再生するか（表示のみ）。</summary>
+        public bool FittingDemoEnabled { get => _view.FittingDemoEnabled; set => _view.FittingDemoEnabled = value; }
+
         /// <summary>表示する。最初の 1 回だけ視点を全体が見える位置にする。</summary>
         public void ShowBuilding(IReadOnlyList<BuildingFloor> floors, IReadOnlyList<FloorOffset> offsets, BuildingViewOptions options)
         {

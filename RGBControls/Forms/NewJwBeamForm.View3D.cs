@@ -1,4 +1,5 @@
 using JwBeam3D;
+using JwBeam3D.Building;
 
 namespace RGBJWMain.Forms
 {
@@ -71,9 +72,52 @@ namespace RGBJWMain.Forms
                 {
                     _beam3D.BringToFront();
                     _beam3D.ShowCsv(uiTextBox1.Text);
+                    _ = ShowBeamFittingsAsync();
                 }
             }
             if (_singleBeamShow != null) _singleBeamShow.Visible = !show3D;
+        }
+
+        // 2026年12月21日 3D にこの梁の金物（B・BG）を建物全体の 3D と同じ形で出す。階のデータは保存済みのもの（階ごとに 1 回だけ読む）
+        private BuildingFloor? _fitFloor;
+        private string? _fitFloorSubId;
+        private int _fitRequest;
+
+        private async Task ShowBeamFittingsAsync()
+        {
+            if (_beam3D == null) return;
+            int req = ++_fitRequest;
+            string? subId = beamData?.JwProjectSubDataId;
+            try
+            {
+                if (string.IsNullOrEmpty(subId))
+                {
+                    _beam3D.SetFittings(null, null, "金物：この梁はまだ保存されていないため表示できません");
+                }
+                else
+                {
+                    if (_fitFloorSubId != subId)
+                    {
+                        var service = _jwProjectMainService;
+                        var sub = await service.FindSubData(s => s.Id == subId);
+                        if (sub != null)
+                        {
+                            await service.LoadSubCollectionAsync(sub);
+                            _fitFloor = RGBControls.Classes.Building3DMapper.ToFloor(sub, withHoles: false);
+                        }
+                        else _fitFloor = null;
+                        _fitFloorSubId = subId;
+                    }
+                    if (req != _fitRequest) return; // 読み込み中に梁が切り替わった
+                    _beam3D.SetFittings(_fitFloor, _jwbeam.Id, _fitFloor == null ? "金物：階のデータを読めません" : null);
+                }
+            }
+            catch (Exception ex)
+            {
+                JwLogging.AppLog.Warn(ex, "梁の 3D：金物を読み込めません {Beam}", _jwbeam?.BeamCode);
+                _beam3D.SetFittings(null, null, "金物を読み込めませんでした");
+            }
+            if (req == _fitRequest && _radio3D?.Checked == true) _beam3D.ShowCsv(uiTextBox1.Text);
         }
     }
 }

@@ -31,16 +31,17 @@ namespace JwBeam3D.Building
         private static readonly Color HoleColor = Color.FromRgb(0xFF, 0xD6, 0x00);
         private static readonly Color HoleProblemColor = Color.FromRgb(0xFF, 0x2D, 0x2D);
         private static readonly Color LinkColor = Color.FromRgb(0x53, 0x4A, 0xB7); // 連接線＝紫（鋼材の青・柱の緑と区別）
-        // 2026年12月8日 金物：docs/b-bg-fittings.svg と同じ色（B＝琥珀、BG＝珊瑚、ボルト＝黒）
-        private static readonly Color FittingBColor = Color.FromRgb(0xFA, 0xC7, 0x75);
-        private static readonly Color FittingBGColor = Color.FromRgb(0xF0, 0x99, 0x7B);
-        private static readonly Color BoltColor = Color.FromRgb(0x2C, 0x2C, 0x2A);
+        // 2026年12月8日 金物の色・形は FittingKit.cs（単梁の 3D と共用）
 
         private readonly HelixViewport3D _viewport;
         private readonly ModelVisual3D _root = new();
         private readonly TextBlock _info;
         private readonly TextBlock _hover;
         private readonly Dictionary<GeometryModel3D, string> _tips = new();
+        private readonly FittingDemoController _demo;
+        private readonly Dictionary<BuildingBeam, List<GeometryModel3D>> _beamModels = new();
+        /// <summary>B・BG にマウスを合わせたとき、金物の分解とボルトの着脱を再生するか。</summary>
+        public bool FittingDemoEnabled { get => _demo.Enabled; set => _demo.Enabled = value; }
         private bool _hasContent;
 
         // 2026年12月3日 構築過程：完成形の部材を下の階から 1 本ずつ組み上げて見せる（表示のみ）
@@ -97,11 +98,17 @@ namespace JwBeam3D.Building
                 Visibility = Visibility.Collapsed,
             };
             Children.Add(_hover);
+            // 2026年12月21日 金物の分解表示（FittingKit.cs）
+            _demo = new FittingDemoController(_viewport, _tips,
+                () => _fullGroup != null && !IsBuilding && _root.Content == _fullGroup ? _fullGroup : null,
+                text => { if (!IsBuilding && _hasContent) _info.Text = text == null ? _summary : _summary + "\n\n" + text; });
         }
 
         public void ShowMessage(string message)
         {
             StopBuildTimer();
+            _demo.Reset();
+            _beamModels.Clear();
             _fullGroup = null;
             _labelAt.Clear();
             _root.Content = null;
@@ -118,6 +125,8 @@ namespace JwBeam3D.Building
         public void Show(IReadOnlyList<BuildingFloor> floors, IReadOnlyList<FloorOffset> offsets, BuildingViewOptions opt, bool resetCamera)
         {
             StopBuildTimer();
+            _demo.Reset();
+            _beamModels.Clear();
             _tips.Clear();
             _labelAt.Clear();
             _steps.Clear();
@@ -131,9 +140,6 @@ namespace JwBeam3D.Building
             var holeBadMat = Freeze(MaterialHelper.CreateMaterial(HoleProblemColor));
             var linkMat = Freeze(MaterialHelper.CreateMaterial(LinkColor));
             int linkTotal = 0;
-            var fitBMat = Freeze(MaterialHelper.CreateMaterial(FittingBColor));
-            var fitBGMat = Freeze(MaterialHelper.CreateMaterial(FittingBGColor));
-            var boltMat = Freeze(MaterialHelper.CreateMaterial(BoltColor));
             int fitB = 0, fitBG = 0, fitMiss = 0;
 
             for (int i = 0; i < floors.Count; i++)
@@ -153,6 +159,8 @@ namespace JwBeam3D.Building
                     var gm = BeamModel(b, o, zt, steelMat);
                     if (gm == null) continue;
                     group.Children.Add(gm);
+                    var beamModels = new List<GeometryModel3D> { gm };
+                    _beamModels[b] = beamModels;
                     int bad = b.Holes.Count(h => h.Problems.Count > 0);
                     string tip = $"{f.Name}　梁 {b.Code}　{b.Size.Raw}　長さ {b.Length:0}　穴 {b.Holes.Count}"
                                  + (bad > 0 ? $"（⚠ 位置に問題 {bad}）" : "")
@@ -167,6 +175,7 @@ namespace JwBeam3D.Building
                         {
                             group.Children.Add(hm);
                             _tips[hm] = tip;
+                            beamModels.Add(hm);
                         }
                     }
                     _steps.Add((stepStart, group.Children.Count, true));
@@ -200,31 +209,10 @@ namespace JwBeam3D.Building
                 // 2026年12月8日 金物（B・BG）：取り付く梁のウェブの片側に 1 個ずつ。ボルトは階ごとに 1 つにまとめる
                 fitB += f.Fittings.Count(x => x.Kind == FittingKind.B);
                 fitBG += f.Fittings.Count(x => x.Kind == FittingKind.BG);
+                // 2026年12月21日 同じ接合（同じ梁・同じ位置の表裏）の金物を 1 組にまとめ、ボルトは接合ごとに 1 つ（分解表示で組ごとに動かすため。見た目は従来と同じ）
                 if (opt.ShowFittings && f.Fittings.Count > 0)
-                {
-                    var bolts = new MeshBuilder(false, false);
-                    bool anyBolt = false;
-                    foreach (var ft in f.Fittings)
-                    {
-                        var host = FindFittingHost(f, ft);
-                        if (host == null) { fitMiss++; continue; }
-                        var loser = ft.Kind == FittingKind.BG ? FindFittingLoser(f, ft, host) : null;
-                        var mb = new MeshBuilder(false, false);
-                        AddFitting(mb, bolts, ft, host, loser, o, zt);
-                        anyBolt = true;
-                        var mat = ft.Kind == FittingKind.BG ? fitBGMat : fitBMat;
-                        var gm = new GeometryModel3D(Freeze(mb.ToMesh()), mat) { BackMaterial = mat };
-                        group.Children.Add(gm);
-                        string side = ft.Nx > 0 ? "＋X" : ft.Nx < 0 ? "－X" : ft.Ny > 0 ? "＋Y" : "－Y";
-                        _tips[gm] = $"{f.Name}　{ft.Kind} 金物　梁 {host.Code} のウェブ {side} 側"
-                                    + (ft.IsSplit ? "（梁の分割位置）" : "")
-                                    + (ft.Kind != FittingKind.BG ? ""
-                                       : loser != null ? $"\n長いリブ → 敗方 梁 {loser.Value.Beam.Code} のウェブ（端面から {FittingDefaults.GEdge:0} の 2 穴）"
-                                       : "\n⚠ 敗方の梁が見つかりません（リブは既定の長さで表示）");
-                    }
-                    if (anyBolt)
-                        group.Children.Add(new GeometryModel3D(Freeze(bolts.ToMesh()), boltMat) { BackMaterial = boltMat });
-                }
+                    fitMiss += FittingGeometry.Build(f, o, zt, group, _tips, _demo.JointOf,
+                        bm => _beamModels.TryGetValue(bm, out var ms) ? ms : Enumerable.Empty<GeometryModel3D>(), null);
 
                 var bb = FloorAligner.Bbox(f);
                 if (bb != null)
@@ -347,6 +335,7 @@ namespace JwBeam3D.Building
         {
             if (_fullGroup == null || _fullGroup.Children.Count == 0) return;
             StopBuildTimer();
+            _demo.Stop();
             // 視点は完成形が全部入る位置に決めてから、空の状態で始める
             _root.Children.Clear();
             _root.Content = _fullGroup;
@@ -456,116 +445,6 @@ namespace JwBeam3D.Building
         }
 
         /// <summary>
-        /// 金物が取り付く梁（勝方）。金物の向きが上下なら水平梁、左右なら垂直梁で、接合の中心がその梁の上にあるもの。
-        /// 保存されている BeamId は分割前の親梁のことがあるので位置で探し、Id が合う梁を優先する。
-        /// </summary>
-        private static BuildingBeam? FindFittingHost(BuildingFloor f, BuildingFitting ft)
-        {
-            bool horizontal = ft.Ny != 0;
-            BuildingBeam? best = null;
-            double bestScore = double.MaxValue;
-            foreach (var b in f.Beams)
-            {
-                if (b.Horizontal != horizontal || b.Length < 1) continue;
-                double cross = Math.Abs(horizontal ? ft.Y - b.Y0 : ft.X - b.X0);
-                if (cross > b.Size.B / 2 + 10) continue;
-                double t = horizontal ? ft.X : ft.Y, t0 = horizontal ? b.X0 : b.Y0, t1 = horizontal ? b.X1 : b.Y1;
-                double outside = t < t0 ? t0 - t : t > t1 ? t - t1 : 0;
-                if (outside > FittingDefaults.HostTolerance) continue;
-                double score = cross + outside - (b.Id == ft.BeamId ? 1000 : 0);
-                if (score < bestScore) { bestScore = score; best = b; }
-            }
-            return best;
-        }
-
-        /// <summary>
-        /// BG の敗方：取り付く梁と直交し、中心線が接合の中心を通り、金物の側で端が勝方のすぐ外にある梁。
-        /// EndDist＝勝方の中心線から敗方の端面まで（勝方の幅/2＋隙間）。
-        /// </summary>
-        private static (BuildingBeam Beam, double EndDist)? FindFittingLoser(BuildingFloor f, BuildingFitting ft, BuildingBeam host)
-        {
-            (BuildingBeam Beam, double EndDist)? best = null;
-            foreach (var b in f.Beams)
-            {
-                if (b.Horizontal == host.Horizontal || b.Length < 1) continue;
-                double d;
-                if (host.Horizontal)
-                {
-                    if (Math.Abs(b.X0 - ft.X) > 10) continue;
-                    d = ft.Ny > 0 ? b.Y0 - host.Y0 : host.Y0 - b.Y1;
-                }
-                else
-                {
-                    if (Math.Abs(b.Y0 - ft.Y) > 10) continue;
-                    d = ft.Nx > 0 ? b.X0 - host.X0 : host.X0 - b.X1;
-                }
-                if (d <= 0 || d > host.Size.B / 2 + 150) continue;
-                if (best == null || d < best.Value.EndDist) best = (b, d);
-            }
-            return best;
-        }
-
-        /// <summary>
-        /// 金物 1 個の形（docs/b-bg-fittings.svg）。局所座標：a＝取り付く梁の材軸方向（接合の中心が 0）、n＝ウェブ中心から外向き、z＝鉛直。
-        ///   底板：ウェブに密着（4 穴＝a ±28・梁せい中央 ±28、ボルトは表裏の金物とウェブを貫通）
-        ///   上下の板：上下フランジの内面に沿う
-        ///   中リブ：上下の板の間。B はフランジの内側まで。BG は外へ伸ばし、敗方のウェブの横に重ねて 2 穴で留める
-        ///           （リブは敗方のウェブの材軸 + 側の面に当てる。図と同じく十字でも両側とも同じ側）。
-        /// </summary>
-        private static void AddFitting(MeshBuilder mb, MeshBuilder bolts, BuildingFitting ft, BuildingBeam host,
-            (BuildingBeam Beam, double EndDist)? loser, FloorOffset o, double zTop)
-        {
-            var s = host.Size;
-            bool hz = host.Horizontal;
-            double ax = hz ? 1 : 0, ay = hz ? 0 : 1;
-            double nx = ft.Nx, ny = ft.Ny;
-            // 接合の中心は取り付く梁の中心線上に寄せる（柱の中心が少しずれていることがある）
-            double cx = (hz ? ft.X : host.X0) + o.Dx, cy = (hz ? host.Y0 : ft.Y) + o.Dy;
-            Point3D P(double a, double n, double z) => new(cx + ax * a + nx * n, cy + ay * a + ny * n, z);
-            void Box(double a0, double a1, double n0, double n1, double z0, double z1)
-            {
-                double la = a1 - a0, ln = n1 - n0;
-                mb.AddBox(P((a0 + a1) / 2, (n0 + n1) / 2, (z0 + z1) / 2), hz ? la : ln, hz ? ln : la, z1 - z0);
-            }
-
-            double w = s.Tw / 2;
-            double zLo = zTop - s.H + s.Tf, zHi = zTop - s.Tf, zMid = zTop - s.H / 2;
-            double cap = Math.Min(FittingDefaults.CapThickness, (zHi - zLo) / 4);
-            double depth = Math.Clamp((s.B - s.Tw) / 2 - FittingDefaults.FlangeClearance, 15, FittingDefaults.MaxDepth);
-            double nBase = w + FittingDefaults.BaseThickness, nOut = w + depth;
-            double hb = FittingDefaults.BaseWidth / 2, hc = FittingDefaults.CapWidth / 2, hr = FittingDefaults.RibThickness / 2;
-            double bp = FittingDefaults.BoltPitch / 2, br = FittingDefaults.BoltHeadRadius, bh = FittingDefaults.BoltHeadHeight;
-
-            Box(-hb, hb, w, nBase, zLo + cap, zHi - cap);   // 底板
-            Box(-hc, hc, w, nOut, zHi - cap, zHi);          // 上の板
-            Box(-hc, hc, w, nOut, zLo, zLo + cap);          // 下の板
-
-            // 底板の 4 本のボルト（頭だけ見える。軸は底板とウェブの中）
-            foreach (double a in new[] { -bp, bp })
-                foreach (double z in new[] { zMid - bp, zMid + bp })
-                    bolts.AddCylinder(P(a, nBase, z), P(a, nBase + bh, z), br, 6, true, true);
-
-            if (ft.Kind != FittingKind.BG)
-            {
-                Box(-hr, hr, nBase, nOut, zLo + cap, zHi - cap); // 中リブ
-                return;
-            }
-
-            // BG：長い中リブ。敗方の端面から GEdge の位置に 2 穴、そこから GEdge 先までリブ
-            double endDist = loser?.EndDist ?? s.B / 2 + FittingDefaults.DefaultGap;
-            double lw = (loser?.Beam.Size.Tw ?? s.Tw) / 2;
-            double nHole = endDist + FittingDefaults.GEdge, nEnd = nHole + FittingDefaults.GEdge;
-            double ra = lw + hr; // リブの厚さ中心（敗方のウェブの + 側の面に当てる）
-            Box(ra - hr, ra + hr, nBase, nEnd, zLo + cap, zHi - cap);
-            foreach (double z in new[] { zMid - bp, zMid + bp })
-            {
-                bolts.AddCylinder(P(ra + hr, nHole, z), P(ra + hr + bh, nHole, z), br, 6, true, true);        // リブ側の頭
-                if (loser != null)
-                    bolts.AddCylinder(P(-lw - bh, nHole, z), P(-lw, nHole, z), br, 6, true, true);            // 敗方のウェブ側のナット
-            }
-        }
-
-        /// <summary>
         /// 単柱：竖柱 1 本。K 柱：竖柱 2 本（A・B）＋斜撑 2 本（B の上端 → A の中間 → B の下端）。
         /// 向きは当面 A／B の順のまま（左右の入れ替えは考慮しない）。
         /// </summary>
@@ -619,9 +498,13 @@ namespace JwBeam3D.Building
                           .Where(m => m != null && _tips.ContainsKey(m))
                           .Select(m => _tips[m!])
                           .FirstOrDefault();
-            if (tip == null) { _hover.Visibility = Visibility.Collapsed; return; }
-            _hover.Text = tip;
-            _hover.Visibility = Visibility.Visible;
+            if (tip == null) _hover.Visibility = Visibility.Collapsed;
+            else
+            {
+                _hover.Text = tip;
+                _hover.Visibility = Visibility.Visible;
+            }
+            if (!IsBuilding) _demo.OnMouseMove(hits, e);
         }
     }
 }

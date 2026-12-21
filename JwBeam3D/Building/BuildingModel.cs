@@ -143,6 +143,7 @@ namespace JwBeam3D.Building
         public const double BoltPitch = 56;      // 穴の間隔（縦・横とも）
         public const double BoltHeadRadius = 13;
         public const double BoltHeadHeight = 10;
+        public const double BoltShankRadius = 8;  // 2026年12月21日 分解表示のボルト軸（M16）
         public const double GEdge = 35;          // 敗方の端面から G 穴まで／G 穴からリブ先端まで
         public const double DefaultGap = 5;      // 勝方のフランジ縁と敗方の端面の隙間（敗方が見つからないとき）
         public const double HostTolerance = 60;  // 取り付く梁を位置から探すときの材軸方向の許容差
