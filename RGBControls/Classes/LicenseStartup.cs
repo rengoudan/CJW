@@ -175,6 +175,9 @@ namespace RGBControls.Classes
     /// </summary>
     public static class LicenseGate
     {
+        /// <summary>使えるか（案内は出さない）。</summary>
+        public static bool Has(string feature) => !LicenseStartup.Enabled || LicenseManager.Has(feature);
+
         /// <summary>使えなければ案内を出して false。</summary>
         public static bool Require(string feature)
         {

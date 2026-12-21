@@ -43,6 +43,7 @@ namespace RGBControls
             InstallUpdateButton(); // 2026年12月13日 バージョン情報・アップデート（MainForm.Update.cs）
             InstallVerifyBanner(); // 2026年12月19日 検証モードの表示（MainForm.Verify.cs）
             InstallSideNav(); // 2026年12月11日 左メニュー＋右に画面（MainForm.SideNav.cs）
+            InstallWarmup3D(); // 2026年12月22日 梁画面の 3D を前もって読み込む（MainForm.Warmup3D.cs）
 
             _factories[WorkbenchNav.Projects] = () => ProjectsPage;
             _factories[WorkbenchNav.Budget] = () => new JwBudgePage();

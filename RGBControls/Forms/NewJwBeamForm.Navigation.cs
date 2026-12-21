@@ -88,10 +88,13 @@ namespace RGBJWMain.Forms
             tip.SetToolTip(_prevButton, "前の梁（← キー）");
             tip.SetToolTip(_nextButton, "次の梁（→ キー）");
 
-            var bar = new FlowLayoutPanel { Dock = DockStyle.Top, Height = 36, Padding = new Padding(8, 2, 8, 0), WrapContents = false };
-            bar.Controls.AddRange(new Control[] { _prevButton, _nextButton, _navNeedCheckOnly, _navPosition });
-            panel6.Controls.Add(bar);
-            bar.SendToBack(); // 図より先に Dock=Top を確定させる
+            // 2026年12月22日 2D・3D の上の帯（viewBar）に、穴追加より前に並べる
+            int i = 0;
+            foreach (var c in new Control[] { _prevButton, _nextButton, _navNeedCheckOnly, _navPosition })
+            {
+                viewBar.Controls.Add(c);
+                viewBar.Controls.SetChildIndex(c, i++);
+            }
             UpdateNavState();
         }
 
@@ -168,7 +171,7 @@ namespace RGBJWMain.Forms
                 _drawError.BringToFront();
             }
             uiTextBox1.Text = _jwbeam.ToProcessCsv(); // 3D はこの CSV から描く
-            ApplyViewMode();
+            Update3D();
         }
     }
 }

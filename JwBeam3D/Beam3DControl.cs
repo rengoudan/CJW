@@ -18,6 +18,32 @@ namespace JwBeam3D
             Controls.Add(new ElementHost { Dock = DockStyle.Fill, Child = _view });
         }
 
+        private static bool _warmedUp;
+
+        /// <summary>
+        /// 2026年12月22日 WPF・HelixToolkit の初回読み込み（アセンブリの読み込み・JIT・WPF の初期化）を前もって済ませる。
+        /// 原来程序启动后第一次打开梁画面时，3D 要多等 1 秒以上。主画面を表示した後、UI スレッドで 1 回だけ呼ぶ。
+        /// 見えない 3D コントロールを 1 つ作って捨てるだけ（表示・データには影響しない）。
+        /// </summary>
+        public static void Warmup()
+        {
+            if (_warmedUp) return;
+            _warmedUp = true;
+            var sw = System.Diagnostics.Stopwatch.StartNew();
+            try
+            {
+                using var c = new Beam3DControl { Size = new System.Drawing.Size(200, 150), Visible = true };
+                c.CreateControl(); // ElementHost のハンドル作成で WPF（HwndSource）も初期化される
+                c.ShowCsv(null);   // 描画経路（メッセージ表示）も一度通す
+                JwLogging.AppLog.Info("3D 表示の事前読み込み {Ms}ms", sw.ElapsedMilliseconds);
+            }
+            catch (Exception ex)
+            {
+                // 事前読み込みに失敗しても、実際に 3D を開いたときに通常どおり読み込むだけ
+                JwLogging.AppLog.Warn(ex, "3D 表示の事前読み込みに失敗");
+            }
+        }
+
         /// <summary>
         /// 縦穴数 1 の CSV 行を 2 穴（Y と Y+PairPitch）で表示するときのピッチ mm。0 なら CSV どおり 1 穴。
         /// 2D 図と合わせるため、呼び出し側から JwFileConsts.EllipseSpacing を渡す。
@@ -39,6 +65,9 @@ namespace JwBeam3D
             var (local, localBeam) = Building.FittingGeometry.ToBeamLocal(floor, beam);
             _view.SetFittings(local, localBeam, note);
         }
+
+        /// <summary>2026年12月22日 今の梁をカメラはそのままで描き直す（SetFittings の後、金物をすぐ反映するとき）。</summary>
+        public void RefreshKeepCamera() => _view.RefreshKeepCamera();
 
         /// <summary>B・BG にマウスを合わせたとき、金物の分解とボルトの着脱を再生するか。</summary>
         public bool FittingDemoEnabled { get => _view.FittingDemoEnabled; set => _view.FittingDemoEnabled = value; }

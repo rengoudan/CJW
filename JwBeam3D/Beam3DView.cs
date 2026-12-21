@@ -157,6 +157,9 @@ namespace JwBeam3D
         private CsvProduct? _lastProduct;
         private IReadOnlyList<PlacedHole>? _lastHoles;
 
+        /// <summary>2026年12月22日 今の梁をカメラはそのままで描き直す（後から読み込んだ金物を足すときなど）。</summary>
+        public void RefreshKeepCamera() => Rebuild();
+
         private void Rebuild()
         {
             if (_lastProduct != null && _lastHoles != null) Show(_lastProduct, _lastHoles, keepCamera: true);
@@ -462,9 +465,11 @@ namespace JwBeam3D
         private void ResetView(bool machine)
         {
             if (_root.Content == null) return;
-            // 取付け姿勢：「上面」（ウェブの加工面、+Y 側）から斜め上に見下ろす。
+            // 取付け姿勢：ウェブの横から斜め上に見下ろす。
             // 加工機の向き：先端側から材軸方向に見る（断面形状と 3 面の位置関係が分かりやすい）。
-            var dir = machine ? new Vector3D(1.5, -0.6, -0.9) : new Vector3D(1, -1.6, -1.2);
+            // 2026年12月22日 初期表示は 先端＝左・尾端＝右（2D 図と同じ並び）。Z を上に保ったまま +X を画面右へ向けるため、
+            // 視点は -Y 側（原来是 +Y 側「上面」から見ていたので先端が右に出ていた）。ウェブの穴は貫通なのでこちらからも見える。
+            var dir = machine ? new Vector3D(1.5, 0.6, -0.9) : new Vector3D(1, 1.6, -1.2);
             _viewport.Camera = new PerspectiveCamera
             {
                 Position = new Point3D(-dir.X, -dir.Y, -dir.Z),

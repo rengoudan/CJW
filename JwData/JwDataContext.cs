@@ -99,6 +99,28 @@ namespace JwData
         /// <summary>SQL Server のみの隠し列（登録順）。</summary>
         public const string RowNoColumn = "RowNo";
 
+        private static long _dataVersion;
+
+        /// <summary>
+        /// 2026年12月22日 データの変更回数（このプロセス内で SaveChanges が変更を書き込むたびに増える）。
+        /// 読み込んだデータの使い回し（梁画面 3D の金物用の階データなど）が古くなっていないかの判定に使う。
+        /// </summary>
+        public static long DataVersion => Interlocked.Read(ref _dataVersion);
+
+        public override int SaveChanges(bool acceptAllChangesOnSuccess)
+        {
+            bool changed = ChangeTracker.HasChanges();
+            try { return base.SaveChanges(acceptAllChangesOnSuccess); }
+            finally { if (changed) Interlocked.Increment(ref _dataVersion); }
+        }
+
+        public override async Task<int> SaveChangesAsync(bool acceptAllChangesOnSuccess, CancellationToken cancellationToken = default)
+        {
+            bool changed = ChangeTracker.HasChanges();
+            try { return await base.SaveChangesAsync(acceptAllChangesOnSuccess, cancellationToken); }
+            finally { if (changed) Interlocked.Increment(ref _dataVersion); }
+        }
+
         //public JwDataContext()
         //{
         //    DbPath = Environment.CurrentDirectory + @"\jwdata.db";

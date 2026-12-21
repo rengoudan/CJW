@@ -72,7 +72,6 @@ namespace RGBJWMain.Forms
             _pendingHoleRule = rule;
             _editingHoleId = holeId;
 
-            if (_radio3D?.Checked == true) _radio2D!.Checked = true; // 位置決めは 2D 図で行う
             BeginHolePlacement(_singleBeamShow, originalX);
         }
 
@@ -193,7 +192,6 @@ namespace RGBJWMain.Forms
             _pendingHoleRule = dlg.Result;
             _editingHoleId = null; // 新規追加（調整ではない）
 
-            if (_radio3D?.Checked == true) _radio2D!.Checked = true; // 位置決めは 2D 図で行う
             if (_singleBeamShow == null)
             {
                 UiMsg.ShowError("2D 図が無いため穴を追加できません。");
