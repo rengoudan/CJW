@@ -18,6 +18,9 @@ namespace RGBControls.Classes
 
         public static bool IsRemote { get; private set; }
 
+        /// <summary>2026年12月24日 いま実際に使っている接続先（起動時の設定の控え）。保存済みの設定と違えば再起動待ち。</summary>
+        public static DatabaseSettings Active { get; private set; } = new();
+
         /// <returns>false = 利用者が中止した（プログラムを終了する）。</returns>
         public static bool Initialize()
         {
@@ -32,7 +35,10 @@ namespace RGBControls.Classes
                     // 2026年12月1日 jwdata.db が無ければ作成、古ければ未適用のマイグレーションを適用
                     var localError = RunWithWait("データベースを準備しています…", PrepareLocal);
                     if (localError == null)
+                    {
+                        Active = s.Clone();
                         return true;
+                    }
                     MessageBox.Show(localError, "データベース", MessageBoxButtons.OK, MessageBoxIcon.Error);
                     return false;
                 }
@@ -42,6 +48,7 @@ namespace RGBControls.Classes
                 {
                     IsRemote = true;
                     Description = $"リモート：{s.Server} / {s.Database}";
+                    Active = s.Clone();
                     return true;
                 }
 

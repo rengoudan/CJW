@@ -52,6 +52,8 @@ namespace JwData
             var copy = typeof(DatabaseSnapshot).GetMethod(nameof(CopySet), BindingFlags.NonPublic | BindingFlags.Static)!;
             foreach (var entity in ParentsFirst(source.Model))
             {
+                // SQL Server だけの表（利用者とパスワードのハッシュ：JwUserData）は渡さない
+                if (target.Model.FindEntityType(entity.ClrType) == null) continue;
                 try { copy.MakeGenericMethod(entity.ClrType).Invoke(null, new object[] { source, target }); }
                 catch (TargetInvocationException ex) when (ex.InnerException != null)
                 {
@@ -81,7 +83,7 @@ namespace JwData
         }
 
         /// <summary>外部キーの参照先が先になる順番。</summary>
-        private static List<IEntityType> ParentsFirst(IModel model)
+        internal static List<IEntityType> ParentsFirst(IModel model)
         {
             var rest = model.GetEntityTypes().Where(e => e.BaseType == null && !e.IsOwned()).ToList();
             var ordered = new List<IEntityType>();

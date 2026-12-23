@@ -128,7 +128,7 @@ namespace JwServices
         protected Task UpdateAsync<T>(T entity) where T : class => WriteAsync(async () =>
         {
             //using var context = CreateContext();
-            context.Set<T>().Attach(entity);
+            await context.AttachForUpdateAsync(entity);
             context.Entry(entity).State = EntityState.Modified;
             await context.SaveChangesAsync();
         }, $"Update<{typeof(T).Name}>");

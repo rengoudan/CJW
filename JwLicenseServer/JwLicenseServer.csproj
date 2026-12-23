@@ -4,11 +4,18 @@
     <TargetFramework>net10.0</TargetFramework>
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
-    <InvariantGlobalization>true</InvariantGlobalization>
+    <!-- 2026年12月24日 Microsoft.Data.SqlClient 不支持 InvariantGlobalization，改为在 Program.cs 里固定用不变区域性 -->
+    <SatelliteResourceLanguages>zh-Hans</SatelliteResourceLanguages>
   </PropertyGroup>
 
   <ItemGroup>
     <PackageReference Include="Microsoft.Data.Sqlite" Version="10.0.15" />
+    <PackageReference Include="Microsoft.Data.SqlClient" Version="6.1.8" />
+  </ItemGroup>
+
+  <!-- 密码哈希和客户端用同一个文件（不引用 JwCore 整个工程） -->
+  <ItemGroup>
+    <Compile Include="..\JwCore\PasswordHasher.cs" Link="PasswordHasher.cs" />
   </ItemGroup>
 
 </Project>

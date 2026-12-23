@@ -30,7 +30,7 @@ namespace RGBControls.Pages
             (SettingsSection.HoleRules, "穴の設定", "AimOutlined"),
             (SettingsSection.Lianjie, "連結の設定", "LinkOutlined"),
             (SettingsSection.Experimental, "試験機能", "ExperimentOutlined"),
-            (SettingsSection.Database, "データベース", "DatabaseOutlined"), // 2026年12月15日 表示のみ（SettingsPage.Info.cs）
+            (SettingsSection.Database, "データベース", "DatabaseOutlined"), // 2026年12月24日 SQLite／SQL Server の切り替え（SettingsPage.Info.cs）
             (SettingsSection.About, "ライセンス・バージョン", "SafetyCertificateOutlined"), // 2026年12月15日 SettingsPage.Info.cs
             (SettingsSection.Maintenance, "メンテナンス", "ToolOutlined"), // 2026年12月15日 SettingsPage.Maintenance.cs
         };
@@ -118,7 +118,7 @@ namespace RGBControls.Pages
             SettingsSection.Experimental => Section("試験機能", ApplyTiming.AfterReparse,
                 "動作を確認中の機能。実際の図面で結果を確かめてから使用してください。", BuildExperimental()),
             SettingsSection.Database => Section("データベース", ApplyTiming.Info,
-                "データの保存先（表示のみ）。", BuildDatabase()),
+                "データの保存先（ローカル SQLite／リモート SQL Server）。変更は再起動後に反映されます。", BuildDatabase()),
             SettingsSection.About => Section("ライセンス・バージョン", ApplyTiming.Info,
                 "この PC のライセンスと、プログラムのバージョン。", BuildAbout()),
             SettingsSection.Maintenance => Section("メンテナンス", ApplyTiming.Info,

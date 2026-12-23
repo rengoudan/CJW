@@ -43,14 +43,17 @@ namespace JwServices
             try
             {
                 await using var tx = await context.Database.BeginTransactionAsync();
+                context.BeginOperation(operation); // 2026年12月24日 操作履歴（SQL Server でログインしているときだけ）
                 try
                 {
                     var result = await work();
+                    await context.CompleteOperationAsync();
                     await tx.CommitAsync();
                     return result;
                 }
                 catch (Exception ex)
                 {
+                    context.DiscardOperation();
                     AppLog.Error(ex, "DB書き込み失敗 {Operation}、ロールバックします", operation);
                     try { await tx.RollbackAsync(); }
                     catch (Exception rbEx) { AppLog.Error(rbEx, "ロールバック失敗 {Operation}", operation); }

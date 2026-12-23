@@ -17,6 +17,9 @@ namespace JwSharedConfig.Models
         /// <summary>2026年11月23日 図の表示モード・レイヤー（キー：画面の種類 parse／floor／canvas）。</summary>
         public Dictionary<string, string> CanvasViews { get; set; } = new();
 
+        /// <summary>2026年12月24日 最後にログインしたユーザー名（SQL Server のときのログイン画面の初期値。パスワードは保存しない）。</summary>
+        public string LastLoginAccount { get; set; } = "";
+
         /// <summary>2026年11月27日 建物全体の 3D 表示。</summary>
         public Building3DSettings Building3D { get; set; } = new();
     }

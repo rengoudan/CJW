@@ -2,13 +2,14 @@ using JwLicense;
 using JwSharedConfig;
 using JwSharedConfig.Config;
 using RGBControls.Classes;
+using RGBControls.Forms;
 using WLabel = System.Windows.Forms.Label;
 
 namespace RGBControls.Pages
 {
     /// <summary>
-    /// 2026年12月15日 「設定」画面の表示のみの分類：データベース（接続先）、ライセンス・バージョン。
-    /// データベースの接続先の変更は、リモート接続を一時的に止めているため画面には出さない（表示のみ）。
+    /// 2026年12月15日 「設定」画面のデータベース（接続先）、ライセンス・バージョン。
+    /// 2026年12月24日 データベースの接続先（ローカル SQLite／リモート SQL Server）をここから変更できるようにした（反映は再起動後）。
     /// ライセンス情報は顶部栏のボタン（旧 MainForm.License.cs）から移動。アップデートは顶部栏のボタンも残す。
     /// </summary>
     public partial class SettingsPage
@@ -17,8 +18,22 @@ namespace RGBControls.Pages
 
         private Control BuildDatabase()
         {
-            var s = AppConfigManager.Current.Database;
+            var host = new Panel { Dock = DockStyle.Fill, BackColor = PageBack };
+            void Load()
+            {
+                foreach (var old in host.Controls.Cast<Control>().ToList()) old.Dispose();
+                host.Controls.Add(Stack(BuildDatabaseCard(() => BeginInvoke((Action)Load))));
+            }
+            Load();
+            return host;
+        }
+
+        private Control BuildDatabaseCard(Action reload)
+        {
+            var s = DatabaseStartup.Active; // 保存済みの設定ではなく、いま使っている接続先を表示する
+            var saved = AppConfigManager.Current.Database;
             bool remote = DatabaseStartup.IsRemote;
+            bool verify = AppDataPaths.Verify != null;
             var card = FixedCard(S(720), S(100));
             card.Controls.Add(WorkbenchTheme.SectionTitle("接続先", _k));
             int y = S(44);
@@ -34,20 +49,51 @@ namespace RGBControls.Pages
                 y = InfoRow(card, y, "保存先", "ローカル（本機の SQLite）");
                 y = InfoRow(card, y, "ファイル", AppDataPaths.SqliteFile);
                 y = InfoRow(card, y, "バックアップ", AppDataPaths.BackupDirectory);
-                var open = WorkbenchTheme.ActionButton("フォルダを開く", AntdUI.TTypeMini.Default,
-                    () => ProjectWorkFolder.OpenFolder(AppDataPaths.DataDirectory), _k, ghost: true);
-                open.Location = new Point(S(8), y + S(6));
-                card.Controls.Add(open);
-                y = open.Bottom + S(6);
             }
-            var note = new WLabel
+
+            bool pending = !saved.SameTarget(s);
+            if (pending)
             {
-                Text = "接続先の変更は現在この画面では行えません。",
-                AutoSize = true, Location = new Point(S(14), y + S(4)), Font = new Font(FontName, 9.5f), ForeColor = Muted,
-            };
+                var wait = new WLabel
+                {
+                    Text = "再起動後の保存先：" + (saved.IsRemote ? $"リモート（{saved.Server} / {saved.Database}）" : "ローカル（本機の SQLite）"),
+                    AutoSize = true, MaximumSize = new Size(S(690), 0), Location = new Point(S(14), y + S(4)),
+                    Font = new Font(FontName, 10f), ForeColor = WorkbenchTheme.Orange,
+                };
+                card.Controls.Add(wait);
+                y = wait.Bottom + S(4);
+            }
+
+            var change = WorkbenchTheme.ActionButton("保存先を変更…", AntdUI.TTypeMini.Primary, () => ChangeDatabase(reload), _k);
+            change.Enabled = !verify;
+            var buttons = Buttons(y + S(6), change);
+            if (pending)
+                buttons.Controls.Add(WorkbenchTheme.ActionButton("今すぐ再起動", AntdUI.TTypeMini.Default, () => Application.Restart(), _k, ghost: true));
+            if (!remote)
+                buttons.Controls.Add(WorkbenchTheme.ActionButton("フォルダを開く", AntdUI.TTypeMini.Default,
+                    () => ProjectWorkFolder.OpenFolder(AppDataPaths.DataDirectory), _k, ghost: true));
+            card.Controls.Add(buttons);
+
+            var note = Note(buttons.Top + buttons.PreferredSize.Height + S(6), S(44), verify
+                ? "検証データを使用中は変更できません。「メンテナンス」で通常のデータに戻してから変更してください。"
+                : "ローカルとリモートのデータは別々に保存されます。切り替えてもデータは移動・コピーされません。\n元の保存先に戻すと、前のデータをそのまま使えます。");
             card.Controls.Add(note);
-            card.Height = note.Bottom + S(16);
-            return Stack(card);
+            card.Height = note.Bottom + S(12);
+            return card;
+        }
+
+        /// <summary>2026年12月24日 保存先（SQLite／SQL Server）の変更。接続は起動時に決まるので、反映は再起動後。</summary>
+        private void ChangeDatabase(Action reload)
+        {
+            using (var form = new DatabaseSettingsForm())
+                if (form.ShowDialog(FindForm()) != DialogResult.OK) return;
+            if (!AppConfigManager.Current.Database.SameTarget(DatabaseStartup.Active) // いまの接続先と同じなら再起動は不要
+                && ShowAskDialog("データベースの設定を保存しました。再起動すると反映されます。\n今すぐ再起動しますか？"))
+            {
+                Application.Restart();
+                return;
+            }
+            reload();
         }
 
         #endregion

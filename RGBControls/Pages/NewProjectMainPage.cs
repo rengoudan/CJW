@@ -117,6 +117,7 @@ namespace RGBControls.Pages
             
             GlobalEvent.GetGlobalEvent().UpdateCodeEvent.Subscribe(JwProjectMainPage_UpdateCodeEvent);
             GlobalEvent.GetGlobalEvent().RefreshDataEvent += GlobalEvent_RefreshDataEvent;
+            AddOperatorColumns(); // 2026年12月24日 SQL Server のときだけ（NewProjectMainPage.Operators.cs）
             BuildPage(); // 2026年12月11日 顧客管理と同じレイアウト（NewProjectMainPage.Layout.cs）
             InitExportBar(); // 2026年11月22日 NewProjectMainPage.ExportBar.cs
             SetupFloorsRowHeight(); // 2026年12月15日 階一覧は 5 行分、残りを工事一覧へ（NewProjectMainPage.Layout.cs）
@@ -345,6 +346,11 @@ namespace RGBControls.Pages
                 await ChangeFloorQuantityAsync(); // NewProjectMainPage.Floors.cs
                 return;
             }
+            if (e.Text.Equals(OperationLogMenu)) // 2026年12月24日
+            {
+                ShowOperationLog(); // NewProjectMainPage.Operators.cs
+                return;
+            }
             if (HandleWorkFolderMenu(e.Text)) return; // 2026年12月5日 NewProjectMainPage.WorkFolder.cs
             if (e.Text.Equals("削除"))
             {
@@ -462,6 +468,7 @@ namespace RGBControls.Pages
         private async Task ReloadData()
         {
             await RefreshFloorChecksAsync(); // 2026年11月22日 状態列の集計（読み取りのみ）
+            await LoadOperatorsAsync(); // 2026年12月24日 作成者・取込者（SQL Server のときだけ）
             this.jwProjectMainDataBindingSource.DataSource = ApplyHomeFilter(await JwProjectMainService.GetAllAsync()); // 2026年11月24日 ワークベンチからの絞り込み
             this.projectmaintable.DataSource = this.jwProjectMainDataBindingSource;
             this.projectmaintable.Refresh();

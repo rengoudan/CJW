@@ -37,11 +37,11 @@ namespace RGBControls
             RGBControls.Classes.UiButtonFit.Install(); // 2026年12月3日 表示スケール 125%/150% でもボタンの文字が切れない・消えないように
             RGBControls.Classes.AntdJapanese.Install(); // 2026年11月22日 AntdUI の組み込み文言（データなし・OK/キャンセル）を日本語に
             InitializeComponent();
-            //InstallDatabaseButton(); // 2026年11月24日 データベース設定（MainForm.Database.cs）
             InstallExportRootButton(); // 2026年12月5日 出力フォルダ設定（MainForm.ExportRoot.cs）
             // 2026年12月15日 ライセンス情報のボタンは「設定」画面の「ライセンス・バージョン」へ移動（Pages/SettingsPage.Info.cs）
             InstallUpdateButton(); // 2026年12月13日 バージョン情報・アップデート（MainForm.Update.cs）
             InstallVerifyBanner(); // 2026年12月19日 検証モードの表示（MainForm.Verify.cs）
+            if (LoginStartup.CurrentUser is { } user) pageHeader1.SubText = "ログイン：" + (user.DisplayName.Length > 0 ? user.DisplayName : user.Account); // 2026年12月24日
             InstallSideNav(); // 2026年12月11日 左メニュー＋右に画面（MainForm.SideNav.cs）
             InstallWarmup3D(); // 2026年12月22日 梁画面の 3D を前もって読み込む（MainForm.Warmup3D.cs）
 

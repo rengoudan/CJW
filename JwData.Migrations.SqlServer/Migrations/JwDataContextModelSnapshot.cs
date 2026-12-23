@@ -18,10 +18,10 @@ namespace JwData.Migrations.SqlServer.Migrations
         {
 #pragma warning disable 612, 618
             modelBuilder
-                .HasAnnotation("ProductVersion", "6.0.30")
+                .HasAnnotation("ProductVersion", "10.0.15")
                 .HasAnnotation("Relational:MaxIdentifierLength", 128);
 
-            SqlServerModelBuilderExtensions.UseIdentityColumns(modelBuilder, 1L, 1);
+            SqlServerModelBuilderExtensions.UseIdentityColumns(modelBuilder);
 
             modelBuilder.Entity("JwCore.JwAddedHoleMarkData", b =>
                 {
@@ -75,7 +75,7 @@ namespace JwData.Migrations.SqlServer.Migrations
                         .ValueGeneratedOnAdd()
                         .HasColumnType("bigint");
 
-                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<long>("RowNo"), 1L, 1);
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<long>("RowNo"));
 
                     b.Property<double>("Scale")
                         .HasColumnType("float");
@@ -103,28 +103,6 @@ namespace JwData.Migrations.SqlServer.Migrations
                         .HasColumnType("nvarchar(450)");
 
                     b.Property<int>("BaiFangGTBDistance")
-                        .HasColumnType("int");
-
-                    b.Property<double>("EndGOffset")
-                        .HasColumnType("float");
-
-                    b.Property<bool>("HasDroppedGExtraHole")
-                        .HasColumnType("bit");
-
-                    b.Property<bool>("IsDodaiShifted")
-                        .HasColumnType("bit");
-
-                    b.Property<string>("RawInitialBeamCode")
-                        .IsRequired()
-                        .HasColumnType("nvarchar(max)");
-
-                    b.Property<double>("SectionWidth")
-                        .HasColumnType("float");
-
-                    b.Property<double>("StartGOffset")
-                        .HasColumnType("float");
-
-                    b.Property<int>("WidthType")
                         .HasColumnType("int");
 
                     b.Property<string>("BeamCode")
@@ -155,6 +133,9 @@ namespace JwData.Migrations.SqlServer.Migrations
                     b.Property<double>("EndCenter")
                         .HasColumnType("float");
 
+                    b.Property<double>("EndGOffset")
+                        .HasColumnType("float");
+
                     b.Property<int>("EndTelosType")
                         .HasColumnType("int");
 
@@ -172,6 +153,9 @@ namespace JwData.Migrations.SqlServer.Migrations
                     b.Property<bool>("HasCsv")
                         .HasColumnType("bit");
 
+                    b.Property<bool>("HasDroppedGExtraHole")
+                        .HasColumnType("bit");
+
                     b.Property<bool>("HasEndSide")
                         .HasColumnType("bit");
 
@@ -187,6 +171,9 @@ namespace JwData.Migrations.SqlServer.Migrations
                     b.Property<string>("InitialBeamCode")
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
+
+                    b.Property<bool>("IsDodaiShifted")
+                        .HasColumnType("bit");
 
                     b.Property<bool>("IsParentBeam")
                         .HasColumnType("bit");
@@ -210,16 +197,26 @@ namespace JwData.Migrations.SqlServer.Migrations
                     b.Property<int>("QieGeCount")
                         .HasColumnType("int");
 
+                    b.Property<string>("RawInitialBeamCode")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
                     b.Property<long>("RowNo")
                         .ValueGeneratedOnAdd()
                         .HasColumnType("bigint");
 
-                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<long>("RowNo"), 1L, 1);
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<long>("RowNo"));
 
                     b.Property<double>("Scale")
                         .HasColumnType("float");
 
+                    b.Property<double>("SectionWidth")
+                        .HasColumnType("float");
+
                     b.Property<double>("StartCenter")
+                        .HasColumnType("float");
+
+                    b.Property<double>("StartGOffset")
                         .HasColumnType("float");
 
                     b.Property<int>("StartTelosType")
@@ -227,6 +224,9 @@ namespace JwData.Migrations.SqlServer.Migrations
 
                     b.Property<double>("Width")
                         .HasColumnType("float");
+
+                    b.Property<int>("WidthType")
+                        .HasColumnType("int");
 
                     b.Property<double>("XXLength")
                         .HasColumnType("float");
@@ -273,7 +273,7 @@ namespace JwData.Migrations.SqlServer.Migrations
                         .ValueGeneratedOnAdd()
                         .HasColumnType("bigint");
 
-                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<long>("RowNo"), 1L, 1);
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<long>("RowNo"));
 
                     b.HasKey("Id");
 
@@ -298,6 +298,13 @@ namespace JwData.Migrations.SqlServer.Migrations
                         .HasPrecision(18, 4)
                         .HasColumnType("decimal(18,4)");
 
+                    b.Property<long?>("CreatedUserId")
+                        .HasColumnType("bigint");
+
+                    b.Property<string>("CreatedUserName")
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)");
+
                     b.Property<DateTime>("CreationTime")
                         .HasColumnType("datetime2");
 
@@ -312,7 +319,17 @@ namespace JwData.Migrations.SqlServer.Migrations
                         .ValueGeneratedOnAdd()
                         .HasColumnType("bigint");
 
-                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<long>("RowNo"), 1L, 1);
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<long>("RowNo"));
+
+                    b.Property<DateTime?>("UpdatedTime")
+                        .HasColumnType("datetime2");
+
+                    b.Property<long?>("UpdatedUserId")
+                        .HasColumnType("bigint");
+
+                    b.Property<string>("UpdatedUserName")
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)");
 
                     b.HasKey("Id");
 
@@ -370,7 +387,7 @@ namespace JwData.Migrations.SqlServer.Migrations
                         .ValueGeneratedOnAdd()
                         .HasColumnType("bigint");
 
-                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<long>("RowNo"), 1L, 1);
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<long>("RowNo"));
 
                     b.Property<string>("UnitName")
                         .IsRequired()
@@ -402,7 +419,7 @@ namespace JwData.Migrations.SqlServer.Migrations
                         .ValueGeneratedOnAdd()
                         .HasColumnType("bigint");
 
-                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<long>("Id"), 1L, 1);
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<long>("Id"));
 
                     b.Property<int>("BeamParseColorNumber")
                         .HasColumnType("int");
@@ -416,11 +433,21 @@ namespace JwData.Migrations.SqlServer.Migrations
                     b.Property<int>("BeamSymbolTextColorNumber")
                         .HasColumnType("int");
 
+                    b.Property<long?>("CreatedUserId")
+                        .HasColumnType("bigint");
+
+                    b.Property<string>("CreatedUserName")
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)");
+
                     b.Property<DateTime>("CreationTime")
                         .HasColumnType("datetime2");
 
                     b.Property<int>("DownPillarColorNumber")
                         .HasColumnType("int");
+
+                    b.Property<double>("Gap200")
+                        .HasColumnType("float");
 
                     b.Property<long?>("JwCustomerDataId")
                         .HasColumnType("bigint");
@@ -436,9 +463,6 @@ namespace JwData.Migrations.SqlServer.Migrations
 
                     b.Property<int>("LianjieCompentType")
                         .HasColumnType("int");
-
-                    b.Property<double>("Gap200")
-                        .HasColumnType("float");
 
                     b.Property<int>("LianjieParsingMethod")
                         .HasColumnType("int");
@@ -461,6 +485,16 @@ namespace JwData.Migrations.SqlServer.Migrations
                     b.Property<int>("SplitPenStyle")
                         .HasColumnType("int");
 
+                    b.Property<DateTime?>("UpdatedTime")
+                        .HasColumnType("datetime2");
+
+                    b.Property<long?>("UpdatedUserId")
+                        .HasColumnType("bigint");
+
+                    b.Property<string>("UpdatedUserName")
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)");
+
                     b.HasKey("Id");
 
                     b.HasIndex("JwCustomerDataId");
@@ -474,7 +508,7 @@ namespace JwData.Migrations.SqlServer.Migrations
                         .ValueGeneratedOnAdd()
                         .HasColumnType("bigint");
 
-                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<long>("Id"), 1L, 1);
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<long>("Id"));
 
                     b.Property<string>("CompanyAddress")
                         .IsRequired()
@@ -488,12 +522,29 @@ namespace JwData.Migrations.SqlServer.Migrations
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
 
+                    b.Property<long?>("CreatedUserId")
+                        .HasColumnType("bigint");
+
+                    b.Property<string>("CreatedUserName")
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)");
+
                     b.Property<DateTime>("CreationTime")
                         .HasColumnType("datetime2");
 
                     b.Property<string>("Telephone")
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
+
+                    b.Property<DateTime?>("UpdatedTime")
+                        .HasColumnType("datetime2");
+
+                    b.Property<long?>("UpdatedUserId")
+                        .HasColumnType("bigint");
+
+                    b.Property<string>("UpdatedUserName")
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)");
 
                     b.HasKey("Id");
 
@@ -517,7 +568,7 @@ namespace JwData.Migrations.SqlServer.Migrations
                         .ValueGeneratedOnAdd()
                         .HasColumnType("bigint");
 
-                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<long>("RowNo"), 1L, 1);
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<long>("RowNo"));
 
                     b.Property<Point>("SecondPoint")
                         .IsRequired()
@@ -563,7 +614,7 @@ namespace JwData.Migrations.SqlServer.Migrations
                         .ValueGeneratedOnAdd()
                         .HasColumnType("bigint");
 
-                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<long>("RowNo"), 1L, 1);
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<long>("RowNo"));
 
                     b.Property<int>("SortNo")
                         .HasColumnType("int");
@@ -629,7 +680,7 @@ namespace JwData.Migrations.SqlServer.Migrations
                         .ValueGeneratedOnAdd()
                         .HasColumnType("bigint");
 
-                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<long>("RowNo"), 1L, 1);
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<long>("RowNo"));
 
                     b.Property<double>("Scale")
                         .HasColumnType("float");
@@ -715,7 +766,7 @@ namespace JwData.Migrations.SqlServer.Migrations
                         .ValueGeneratedOnAdd()
                         .HasColumnType("bigint");
 
-                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<long>("RowNo"), 1L, 1);
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<long>("RowNo"));
 
                     b.Property<double>("Scale")
                         .HasColumnType("float");
@@ -774,7 +825,7 @@ namespace JwData.Migrations.SqlServer.Migrations
                         .ValueGeneratedOnAdd()
                         .HasColumnType("bigint");
 
-                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<long>("RowNo"), 1L, 1);
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<long>("RowNo"));
 
                     b.Property<Point>("Start")
                         .IsRequired()
@@ -852,7 +903,7 @@ namespace JwData.Migrations.SqlServer.Migrations
                         .ValueGeneratedOnAdd()
                         .HasColumnType("bigint");
 
-                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<long>("RowNo"), 1L, 1);
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<long>("RowNo"));
 
                     b.Property<double>("Scale")
                         .HasColumnType("float");
@@ -874,10 +925,61 @@ namespace JwData.Migrations.SqlServer.Migrations
                     b.ToTable("JwLinkPartDatas");
                 });
 
+            modelBuilder.Entity("JwCore.JwLocalSync", b =>
+                {
+                    b.Property<long>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<long>("Id"));
+
+                    b.Property<string>("MachineName")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
+
+                    b.Property<string>("SourceKey")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("nvarchar(64)");
+
+                    b.Property<string>("Summary")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<DateTime>("Time")
+                        .HasColumnType("datetime2");
+
+                    b.Property<long>("UserId")
+                        .HasColumnType("bigint");
+
+                    b.Property<string>("UserName")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("SourceKey")
+                        .IsUnique();
+
+                    b.ToTable("JwLocalSyncs", (string)null);
+                });
+
             modelBuilder.Entity("JwCore.JwMaterialData", b =>
                 {
                     b.Property<string>("Id")
                         .HasColumnType("nvarchar(450)");
+
+                    b.Property<int?>("BeamWidth")
+                        .HasColumnType("int");
+
+                    b.Property<long?>("CreatedUserId")
+                        .HasColumnType("bigint");
+
+                    b.Property<string>("CreatedUserName")
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)");
 
                     b.Property<DateTime>("CreationTime")
                         .HasColumnType("datetime2");
@@ -901,9 +1003,6 @@ namespace JwData.Migrations.SqlServer.Migrations
                     b.Property<int>("MaterialType")
                         .HasColumnType("int");
 
-                    b.Property<int?>("BeamWidth")
-                        .HasColumnType("int");
-
                     b.Property<double>("NumParameter")
                         .HasColumnType("float");
 
@@ -915,7 +1014,7 @@ namespace JwData.Migrations.SqlServer.Migrations
                         .ValueGeneratedOnAdd()
                         .HasColumnType("bigint");
 
-                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<long>("RowNo"), 1L, 1);
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<long>("RowNo"));
 
                     b.Property<string>("UnitName")
                         .IsRequired()
@@ -924,6 +1023,16 @@ namespace JwData.Migrations.SqlServer.Migrations
                     b.Property<decimal>("UnitPrice")
                         .HasPrecision(18, 4)
                         .HasColumnType("decimal(18,4)");
+
+                    b.Property<DateTime?>("UpdatedTime")
+                        .HasColumnType("datetime2");
+
+                    b.Property<long?>("UpdatedUserId")
+                        .HasColumnType("bigint");
+
+                    b.Property<string>("UpdatedUserName")
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)");
 
                     b.HasKey("Id");
 
@@ -943,6 +1052,13 @@ namespace JwData.Migrations.SqlServer.Migrations
                 {
                     b.Property<string>("Id")
                         .HasColumnType("nvarchar(450)");
+
+                    b.Property<long?>("CreatedUserId")
+                        .HasColumnType("bigint");
+
+                    b.Property<string>("CreatedUserName")
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)");
 
                     b.Property<DateTime>("CreationTime")
                         .HasColumnType("datetime2");
@@ -965,7 +1081,17 @@ namespace JwData.Migrations.SqlServer.Migrations
                         .ValueGeneratedOnAdd()
                         .HasColumnType("bigint");
 
-                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<long>("RowNo"), 1L, 1);
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<long>("RowNo"));
+
+                    b.Property<DateTime?>("UpdatedTime")
+                        .HasColumnType("datetime2");
+
+                    b.Property<long?>("UpdatedUserId")
+                        .HasColumnType("bigint");
+
+                    b.Property<string>("UpdatedUserName")
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)");
 
                     b.HasKey("Id");
 
@@ -1008,7 +1134,7 @@ namespace JwData.Migrations.SqlServer.Migrations
                         .ValueGeneratedOnAdd()
                         .HasColumnType("bigint");
 
-                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<long>("RowNo"), 1L, 1);
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<long>("RowNo"));
 
                     b.HasKey("Id");
 
@@ -1020,6 +1146,68 @@ namespace JwData.Migrations.SqlServer.Migrations
                     SqlServerIndexBuilderExtensions.IsClustered(b.HasIndex("RowNo"));
 
                     b.ToTable("JwOperateLogDatas");
+                });
+
+            modelBuilder.Entity("JwCore.JwOperationLog", b =>
+                {
+                    b.Property<long>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<long>("Id"));
+
+                    b.Property<string>("Action")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("nvarchar(20)");
+
+                    b.Property<string>("Detail")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("FloorId")
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)");
+
+                    b.Property<string>("FloorName")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
+
+                    b.Property<string>("MachineName")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
+
+                    b.Property<long?>("ProjectId")
+                        .HasColumnType("bigint");
+
+                    b.Property<string>("ProjectName")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("nvarchar(200)");
+
+                    b.Property<string>("Target")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("nvarchar(200)");
+
+                    b.Property<DateTime>("Time")
+                        .HasColumnType("datetime2");
+
+                    b.Property<long>("UserId")
+                        .HasColumnType("bigint");
+
+                    b.Property<string>("UserName")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("ProjectId", "Id");
+
+                    b.ToTable("JwOperationLogs", (string)null);
                 });
 
             modelBuilder.Entity("JwCore.JwPillarData", b =>
@@ -1084,7 +1272,7 @@ namespace JwData.Migrations.SqlServer.Migrations
                         .ValueGeneratedOnAdd()
                         .HasColumnType("bigint");
 
-                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<long>("RowNo"), 1L, 1);
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<long>("RowNo"));
 
                     b.Property<double>("Scale")
                         .HasColumnType("float");
@@ -1116,7 +1304,7 @@ namespace JwData.Migrations.SqlServer.Migrations
                         .ValueGeneratedOnAdd()
                         .HasColumnType("bigint");
 
-                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<long>("Id"), 1L, 1);
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<long>("Id"));
 
                     b.Property<int>("BCount")
                         .HasColumnType("int");
@@ -1129,6 +1317,13 @@ namespace JwData.Migrations.SqlServer.Migrations
 
                     b.Property<string>("Biaochi")
                         .HasColumnType("nvarchar(max)");
+
+                    b.Property<long?>("CreatedUserId")
+                        .HasColumnType("bigint");
+
+                    b.Property<string>("CreatedUserName")
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)");
 
                     b.Property<DateTime>("CreationTime")
                         .HasColumnType("datetime2");
@@ -1168,6 +1363,16 @@ namespace JwData.Migrations.SqlServer.Migrations
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
 
+                    b.Property<DateTime?>("UpdatedTime")
+                        .HasColumnType("datetime2");
+
+                    b.Property<long?>("UpdatedUserId")
+                        .HasColumnType("bigint");
+
+                    b.Property<string>("UpdatedUserName")
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)");
+
                     b.HasKey("Id");
 
                     b.HasIndex("JwCustomerDataId");
@@ -1191,6 +1396,13 @@ namespace JwData.Migrations.SqlServer.Migrations
 
                     b.Property<string>("Biaochi")
                         .HasColumnType("nvarchar(max)");
+
+                    b.Property<long?>("CreatedUserId")
+                        .HasColumnType("bigint");
+
+                    b.Property<string>("CreatedUserName")
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)");
 
                     b.Property<DateTime>("CreationTime")
                         .HasColumnType("datetime2");
@@ -1246,13 +1458,23 @@ namespace JwData.Migrations.SqlServer.Migrations
                         .ValueGeneratedOnAdd()
                         .HasColumnType("bigint");
 
-                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<long>("RowNo"), 1L, 1);
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<long>("RowNo"));
 
                     b.Property<double>("Scale")
                         .HasColumnType("float");
 
                     b.Property<int>("SinglePillarCount")
                         .HasColumnType("int");
+
+                    b.Property<DateTime?>("UpdatedTime")
+                        .HasColumnType("datetime2");
+
+                    b.Property<long?>("UpdatedUserId")
+                        .HasColumnType("bigint");
+
+                    b.Property<string>("UpdatedUserName")
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)");
 
                     b.Property<int>("VerticalBeamsCount")
                         .HasColumnType("int");
@@ -1274,13 +1496,53 @@ namespace JwData.Migrations.SqlServer.Migrations
                     b.ToTable("JwProjectSubDatas");
                 });
 
+            modelBuilder.Entity("JwCore.JwUserData", b =>
+                {
+                    b.Property<long>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<long>("Id"));
+
+                    b.Property<string>("Account")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)");
+
+                    b.Property<DateTime>("CreationTime")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("DisplayName")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)");
+
+                    b.Property<bool>("IsEnabled")
+                        .HasColumnType("bit");
+
+                    b.Property<DateTime?>("LastLoginTime")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("PasswordHash")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("nvarchar(200)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("Account")
+                        .IsUnique();
+
+                    b.ToTable("JwUserDatas", (string)null);
+                });
+
             modelBuilder.Entity("JwData.JwLine", b =>
                 {
                     b.Property<long>("Id")
                         .ValueGeneratedOnAdd()
                         .HasColumnType("bigint");
 
-                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<long>("Id"), 1L, 1);
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<long>("Id"));
 
                     b.Property<string>("EndPoint")
                         .IsRequired()

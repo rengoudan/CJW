@@ -83,6 +83,9 @@ public sealed class StyleProfileStore
     public static string DefaultPath { get; } = Path.Combine(
         Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "RGBJW", "style-profiles.json");
 
+    /// <summary>2026年12月24日 今使っているファイル。SQL Server のときは顧客番号がローカルと違うので別のファイルにする（LocalSyncStartup）。</summary>
+    public static string CurrentPath { get; set; } = DefaultPath;
+
     static readonly JsonSerializerOptions Json = new()
     {
         WriteIndented = true,
@@ -93,7 +96,7 @@ public sealed class StyleProfileStore
     readonly string _path;
     public List<StyleProfile> Profiles { get; private set; } = new();
 
-    public StyleProfileStore(string? path = null) { _path = path ?? DefaultPath; }
+    public StyleProfileStore(string? path = null) { _path = path ?? CurrentPath; }
 
     /// <summary>ファイルから読む（無い・壊れていれば空）。</summary>
     public static StyleProfileStore Load(string? path = null)

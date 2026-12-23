@@ -4,7 +4,7 @@ using System.Data;
 
 namespace JwData
 {
-    public class JwDataContext: DbContext
+    public partial class JwDataContext: DbContext
     {
         public string DbPath { get; set; }
 
@@ -62,6 +62,17 @@ namespace JwData
 
             if (!Database.IsSqlServer()) return;
 
+            // 2026年12月24日 利用者（ログイン）は SQL Server だけの表。SQLite のモデルには入れない
+            modelBuilder.Entity<JwUserData>(eb =>
+            {
+                eb.ToTable("JwUserDatas");
+                eb.Property(u => u.Account).HasMaxLength(50);
+                eb.Property(u => u.DisplayName).HasMaxLength(50);
+                eb.Property(u => u.PasswordHash).HasMaxLength(200);
+                eb.HasIndex(u => u.Account).IsUnique();
+            });
+            ConfigureAudit(modelBuilder); // 操作者・操作履歴（JwDataContext.Audit.cs）
+
             foreach (var entity in modelBuilder.Model.GetEntityTypes())
             {
                 foreach (var property in entity.GetProperties())
@@ -110,14 +121,19 @@ namespace JwData
         public override int SaveChanges(bool acceptAllChangesOnSuccess)
         {
             bool changed = ChangeTracker.HasChanges();
-            try { return base.SaveChanges(acceptAllChangesOnSuccess); }
+            try { return changed && IsAuditing ? SaveAudited(acceptAllChangesOnSuccess) : base.SaveChanges(acceptAllChangesOnSuccess); }
             finally { if (changed) Interlocked.Increment(ref _dataVersion); }
         }
 
         public override async Task<int> SaveChangesAsync(bool acceptAllChangesOnSuccess, CancellationToken cancellationToken = default)
         {
             bool changed = ChangeTracker.HasChanges();
-            try { return await base.SaveChangesAsync(acceptAllChangesOnSuccess, cancellationToken); }
+            try
+            {
+                return changed && IsAuditing
+                    ? await SaveAuditedAsync(acceptAllChangesOnSuccess, cancellationToken)
+                    : await base.SaveChangesAsync(acceptAllChangesOnSuccess, cancellationToken);
+            }
             finally { if (changed) Interlocked.Increment(ref _dataVersion); }
         }
 

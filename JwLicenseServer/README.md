@@ -59,6 +59,7 @@ nssm start JwLicenseServer
 | `TrustProxy` | `TrustProxy` | 在反向代理后面时设为 `true`，否则记录到的 IP 都是代理的地址 |
 | `Upload:Token` | `Upload__Token` | 打包脚本 `build/pack.ps1` 上传安装包用的令牌。不设置时脚本上传关闭（管理页面仍可手动上传） |
 | `Upload:MaxMB` | `Upload__MaxMB` | 单次上传上限，默认 1024 MB |
+| `SqlServer:ConnectionString` | `SqlServer__ConnectionString` | 软件用户所在的业务用 SQL Server（管理页面「用户」）。不设置时用户页不可用，其他功能照常 |
 | `Snapshot:MaxMB` | `Snapshot__MaxMB` | 单份业务数据快照的上限，默认 1024 MB |
 
 ## 安装包与自动更新（2026-12-13）
@@ -98,6 +99,25 @@ nssm start JwLicenseServer
 - 推送：只能推送到标记为「测试设备」的机器，对方确认后导入到独立的检证用数据库，原来的数据不变，可随时切回。24 小时内没有完成则失效。比客户端新的数据不能导入，要先更新客户端。
 - 抓取、查看、下载、推送都写入操作记录。
 - 文件在 `DataDir/snapshots/`，是未加密的客户数据，请限制该文件夹的访问权限。默认每台设备保留 5 份、30 天，在「设置」里修改；在线记录默认保留 90 天。
+
+## 软件用户（2026-12-24）
+
+客户端使用 SQL Server 时，启动时要登录；使用本机 SQLite 时不需要。
+
+- 用户保存在业务用 SQL Server 的 `JwUserDatas` 表，在管理页面「用户」里新增、停用、重置密码。客户端直接比对这张表，不经过本服务，所以本服务停机不影响登录。
+- 本服务所在的机器必须能连到 SQL Server。不要为此把 SQL Server 直接开放到公网。
+- 建议使用单独的 SQL Server 账号，只授权用户表：`GRANT SELECT, INSERT, UPDATE, DELETE ON dbo.JwUserDatas TO <账号>;`
+- 密码只保存加盐哈希，无法查看，只能重置。抓取业务数据时不包含用户表和操作记录。
+- 停用、删除、重置密码在对方下次启动客户端时生效。
+
+**首次启用的顺序**（选没有人使用的时段：建表后，旧版客户端会提示数据库版本较新，连不上 SQL Server）：
+
+1. 升级本服务，填写 `SqlServer:ConnectionString`，重启。
+2. 在开发机上运行 `Tools/JwDbMigrate` 的 `update`，创建用户表和操作记录表。
+3. 在「用户」页新增用户。没有用户时，谁都无法登录。
+4. 发布新版客户端，设为强制更新。各电脑第一次登录时，会先把本机数据同步到 SQL Server。
+
+整体说明见 [需求与方案](../docs/SQLServer登录与操作记录_需求与方案.md)。
 
 ## 必须和客户端对应的两项
 

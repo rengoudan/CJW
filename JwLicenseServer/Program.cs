@@ -1,3 +1,4 @@
+using System.Globalization;
 using System.Security.Claims;
 using System.Security.Cryptography;
 using System.Text;
@@ -18,7 +19,10 @@ using Microsoft.AspNetCore.RateLimiting;
 // ・/updates/…、/download  2026年12月13日 安装包更新（Velopack 清单和文件）、最新安装程序下载。
 // ・POST /api/releases/upload  打包脚本上传安装包（Authorization: Bearer <Upload:Token>）。
 // 配置见 appsettings.json：DataDir（数据目录）、PathBase（部署在子路径时）、TrustProxy（在反向代理后面时）、Admin:Password、
-// Upload:Token、Upload:MaxMB。
+// Upload:Token、Upload:MaxMB、SqlServer:ConnectionString（软件用户所在的业务数据库，UserStore.cs）。
+
+// 日期・数字的格式不受服务器系统语言影响
+CultureInfo.CurrentCulture = CultureInfo.DefaultThreadCurrentCulture = CultureInfo.InvariantCulture;
 
 // 2026年12月13日 配置（appsettings*.json）和 wwwroot 一律从 exe 所在目录读。
 // 默认是「当前目录」：从别的目录启动（快捷方式、计划任务、服务）时找不到 appsettings.Production.json，
@@ -36,6 +40,7 @@ var db = new Db(Path.Combine(dataDir, "license.db"));
 var signer = new TokenSigner(Path.Combine(dataDir, "signing-key.pem"));
 byte[] adminPasswordHash = SHA256.HashData(Encoding.UTF8.GetBytes(ResolveAdminPassword(config, dataDir, out string? passwordFile)));
 var releases = new ReleaseStore(db, dataDir);
+var users = new UserStore(config["SqlServer:ConnectionString"]);
 string uploadToken = config["Upload:Token"] ?? "";
 // 2026年12月19日 业务数据快照（客户端分块上传；Snapshot:MaxMB = 单个数据包的上限）
 var snapshots = new SnapshotStore(db, dataDir, Math.Clamp(config.GetValue<long?>("Snapshot:MaxMB") ?? 1024, 1, 8192) * 1024 * 1024);
@@ -198,6 +203,30 @@ admin.MapGet("/levels", () => Results.Ok(db.GetLevels()));
 admin.MapPost("/levels", (LevelUpdate req) => Reply(db.SaveLevel(null, req.Name, req.Features)));
 admin.MapPut("/levels/{id:long}", (long id, LevelUpdate req) => Reply(db.SaveLevel(id, req.Name, req.Features)));
 admin.MapDelete("/levels/{id:long}", (long id) => Reply(db.DeleteLevel(id)));
+
+// 2026年12月24日 软件用户（业务用 SQL Server 的 JwUserDatas）。操作记录里不写密码
+admin.MapGet("/users", () =>
+{
+    var (list, error) = users.List();
+    return Results.Ok(new { target = users.Target, error, users = list });
+});
+admin.MapPost("/users", (UserCreate req) =>
+    UserReply(users.Create(req.Account, req.DisplayName, req.Password), "新增用户 " + req.Account?.Trim()));
+admin.MapPut("/users/{id:long}", (long id, UserUpdate req) =>
+{
+    var (account, error) = users.Update(id, req.DisplayName, req.IsEnabled);
+    return UserReply(error, $"修改用户 {account}：姓名={req.DisplayName?.Trim()} 状态={(req.IsEnabled ? "启用" : "停用")}");
+});
+admin.MapPut("/users/{id:long}/password", (long id, UserPassword req) =>
+{
+    var (account, error) = users.ResetPassword(id, req.Password);
+    return UserReply(error, "重置密码 " + account);
+});
+admin.MapDelete("/users/{id:long}", (long id) =>
+{
+    var (account, error) = users.Delete(id);
+    return UserReply(error, "删除用户 " + account);
+});
 
 admin.MapGet("/settings", () => Results.Ok(db.GetSettings()));
 admin.MapPut("/settings", (Settings req) => Reply(db.SaveSettings(req)));
@@ -365,6 +394,12 @@ async Task<IResult> HandleUpload(HttpContext http, string uploadedBy)
     var rel = db.GetRelease(id)!;
     app.Logger.LogInformation("上传安装包 {Version}（{By}）", rel.Version, uploadedBy);
     return Results.Ok(new { ok = true, id, version = rel.Version });
+}
+
+IResult UserReply(string? error, string detail)
+{
+    if (error == null) db.Log("", "user", detail);
+    return Reply(error);
 }
 
 static IResult Reply(string? error) =>
