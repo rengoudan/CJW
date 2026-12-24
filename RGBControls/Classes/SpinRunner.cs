@@ -14,7 +14,19 @@ namespace RGBControls.Classes
     /// </summary>
     internal static class SpinRunner
     {
+        private static int _running;
+
+        /// <summary>処理中の表示を出している（2026年12月24日 画面の自動更新を控えるため）。</summary>
+        public static bool IsBusy => Volatile.Read(ref _running) > 0;
+
         public static async Task RunAsync(Control owner, Func<Task> work, string? text = null)
+        {
+            Interlocked.Increment(ref _running);
+            try { await RunCoreAsync(owner, work, text); }
+            finally { Interlocked.Decrement(ref _running); }
+        }
+
+        private static async Task RunCoreAsync(Control owner, Func<Task> work, string? text)
         {
             ExceptionDispatchInfo? error = null;
             await AntdUI.Spin.open(owner, text ?? AntdUI.Localization.Get("Processing", "処理中..."), config =>

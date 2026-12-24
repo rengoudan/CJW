@@ -93,7 +93,14 @@ namespace RGBJWMain.Pages
         protected override void OnParentChanged(EventArgs e)
         {
             base.OnParentChanged(e);
-            if (Parent != null) _ = ReloadAsync();
+            if (Parent != null) _ = RefreshIfChangedAsync();
+        }
+
+        private readonly RemoteFreshness _freshness = new(); // 2026年12月24日
+
+        public override async Task RefreshIfChangedAsync()
+        {
+            if (await _freshness.NeedsReloadAsync()) await ReloadAsync();
         }
 
         public JwqitaService jwqitaService => ServiceFactory.GetInstance().CreateJwqitaService();
@@ -228,7 +235,7 @@ namespace RGBJWMain.Pages
                         ? new AntdUI.CellTag(x.HasSettings ? "設定済" : "要設定", x.HasSettings ? AntdUI.TTypeMini.Success : AntdUI.TTypeMini.Warn)
                         : null,
                 },
-                new AntdUI.Column("ProjectCount", "工事") { Width = "60", Align = AntdUI.ColumnAlign.Center },
+                new AntdUI.Column("ProjectCount", "工事") { Width = "70", Align = AntdUI.ColumnAlign.Right },
                 new AntdUI.Column("Contact", "連絡先") { Width = "120" },
                 new AntdUI.Column("Telephone", "電話") { Width = "120" },
                 new AntdUI.Column("CompanyAddress", "住所"),
@@ -289,7 +296,7 @@ namespace RGBJWMain.Pages
             _projectTable.Columns = new AntdUI.ColumnCollection
             {
                 new AntdUI.Column("ProjectName", "工事名"),
-                new AntdUI.Column("FloorQuantity", "階数") { Width = "70", Align = AntdUI.ColumnAlign.Center },
+                new AntdUI.Column("FloorQuantity", "階数") { Width = "80", Align = AntdUI.ColumnAlign.Right },
             };
             _projectTable.CellDoubleClick += (s, e) =>
             {
@@ -298,7 +305,7 @@ namespace RGBJWMain.Pages
             };
 
             _btnSetting = WorkbenchTheme.ActionButton("解析設定", AntdUI.TTypeMini.Primary, () => RunSelectedAsync(OpenSettingsAsync), _k);
-            _btnAddProject = WorkbenchTheme.ActionButton("＋ この顧客で工事を追加", AntdUI.TTypeMini.Success, () => RunSelectedAsync(AddProjectAsync), _k);
+            _btnAddProject = WorkbenchTheme.ActionButton("＋ この顧客で工事を追加", AntdUI.TTypeMini.Default, () => RunSelectedAsync(AddProjectAsync), _k);
             _btnEdit = WorkbenchTheme.ActionButton("基本情報を編集", AntdUI.TTypeMini.Default, () => RunSelectedAsync(EditAsync), _k, ghost: true);
             _btnShowProjects = WorkbenchTheme.ActionButton("工事一覧で見る", AntdUI.TTypeMini.Default, () => { _ = RunSelectedAsync(ShowProjectsAsync); }, _k, ghost: true);
             _btnDelete = WorkbenchTheme.ActionButton("削除", AntdUI.TTypeMini.Error, () => RunSelectedAsync(DeleteAsync), _k, ghost: true);

@@ -71,7 +71,23 @@ namespace RGBControls.Pages
             _k = DeviceDpi / 96f;
             // 旧い表示（BasePage の見出し・保存ボタン・表）は使わない
             BuildPage();
-            VisibleChanged += async (s, e) => { if (Visible) await ReloadAsync(); };
+        }
+
+        /// <summary>
+        /// 2026年12月24日 画面に入るたびに読み込む（顧客管理と同じ）。VisibleChanged は差し替えで入ったときに発生しないため、
+        /// 最初に開いたときは読み込まれず、データが無いように見えていた。
+        /// </summary>
+        protected override void OnParentChanged(EventArgs e)
+        {
+            base.OnParentChanged(e);
+            if (Parent != null) _ = RefreshIfChangedAsync();
+        }
+
+        private readonly RemoteFreshness _freshness = new(); // 2026年12月24日
+
+        public override async Task RefreshIfChangedAsync()
+        {
+            if (await _freshness.NeedsReloadAsync()) await ReloadAsync();
         }
 
         private JwqitaService jwqitaService => ServiceFactory.GetInstance().CreateJwqitaService();
@@ -229,7 +245,7 @@ namespace RGBControls.Pages
             {
                 new AntdUI.Column("MaterialTypeName", "データの種類"),
                 new AntdUI.Column("Category", "カテゴリー") { Width = "90", Align = AntdUI.ColumnAlign.Center },
-                new AntdUI.Column("Count", "件数") { Width = "60", Align = AntdUI.ColumnAlign.Center },
+                new AntdUI.Column("Count", "件数") { Width = "70", Align = AntdUI.ColumnAlign.Right },
                 new AntdUI.Column("IssueCount", "要確認")
                 {
                     Width = "70", Align = AntdUI.ColumnAlign.Center,

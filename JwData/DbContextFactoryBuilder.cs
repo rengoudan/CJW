@@ -52,10 +52,10 @@ namespace JwData
         string? connectionString,
         bool enableLogging = false)
         {
-            return new PooledDbContextFactory<JwDataContext>(BuildOptions(provider, connectionString, enableLogging));
+            return new PooledDbContextFactory<JwDataContext>(BuildOptions(provider, connectionString, enableLogging, retryReads: true));
         }
 
-        public static DbContextOptions<JwDataContext> BuildOptions(string provider, string? connectionString, bool enableLogging = false)
+        public static DbContextOptions<JwDataContext> BuildOptions(string provider, string? connectionString, bool enableLogging = false, bool retryReads = false)
         {
             var optionsBuilder = new DbContextOptionsBuilder<JwDataContext>();
 
@@ -71,9 +71,11 @@ namespace JwData
                 if (string.IsNullOrWhiteSpace(connectionString))
                     throw new ArgumentException("SQL Server 连接字符串不能为空");
 
-                optionsBuilder.UseSqlServer(connectionString, x => x
-                    .UseNetTopologySuite()
-                    .MigrationsAssembly(DbProviders.SqlServerMigrationsAssembly));
+                optionsBuilder.UseSqlServer(connectionString, x =>
+                {
+                    x.UseNetTopologySuite().MigrationsAssembly(DbProviders.SqlServerMigrationsAssembly);
+                    if (retryReads) x.ExecutionStrategy(d => new ReadRetryStrategy(d)); // 2026年12月24日
+                });
             }
             else
             {

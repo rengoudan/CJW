@@ -30,18 +30,62 @@ namespace RGBControls.Pages
             mainmenulist = mainmenulist.Take(menu).Append(new AntdUI.ContextMenuStripItem(OperationLogMenu, "")).Concat(mainmenulist.Skip(menu)).ToArray();
         }
 
-        private async Task LoadOperatorsAsync()
+        /// <summary>一覧の状態列・作成者・取込者。別々の接続で同時に読む（待ち時間は 1 回分で済み、画面も止まらない）。</summary>
+        private async Task LoadRemoteListInfoAsync()
         {
-            if (!DatabaseStartup.IsRemote) return;
+            await _freshness.NeedsReloadAsync(); // これから読む内容がいつの状態かを覚える
+            var checks = Task.Run(async () =>
+            {
+                using var db = ServiceFactory.GetInstance().CreateContext();
+                return await new JwProjectMainService(db).GetFloorChecksAsync();
+            });
+            var projects = Task.Run(OperationLogService.GetProjectOperatorsAsync);
+            var floors = Task.Run(OperationLogService.GetFloorCreatorsAsync);
             try
             {
-                _projectOperators = await OperationLogService.GetProjectOperatorsAsync();
-                _floorCreators = await OperationLogService.GetFloorCreatorsAsync();
+                await Task.WhenAll(checks, projects, floors);
+                _floorChecks = checks.Result.ToDictionary(c => c.SubId);
+                _projectOperators = projects.Result;
+                _floorCreators = floors.Result;
             }
             catch (Exception ex)
             {
-                JwLogging.AppLog.Warn(ex, "作成者を読み込めません"); // 一覧の表示は続ける
+                _freshness.Reset();
+                JwLogging.AppLog.Warn(ex, "工事一覧の状態・作成者を読み込めません"); // 一覧の表示は続ける
             }
+        }
+
+        private readonly RemoteFreshness _freshness = new();
+        private int _reloads;
+
+        /// <summary>ほかの利用者の変更があれば一覧を読み直す（SQL Server だけ。選択中の階は選び直す）。</summary>
+        public override async Task RefreshIfChangedAsync()
+        {
+            int before = _reloads;
+            if (!DatabaseStartup.IsRemote || before == 0) return; // 最初の表示は Load で読む
+            if (!await _freshness.NeedsReloadAsync() || _reloads != before) return; // 確認している間に読み直した
+            long? project = _selectedMainData?.Id;
+            string? floor = selectedsubData?.Id;
+            await ReloadData();
+            if (_selectedMainData?.Id != project) return; // 読んでいる間に、別の工事を選んだ
+
+            // 行が増減すると行番号がずれるので、番号ではなく中身で選び直す
+            projectmaintable.SelectIndexChanged -= projectmaintable_SelectIndexChanged; // 階の一覧は ReloadData が読んだ
+            try { projectmaintable.SelectedIndex = RowOf<JwProjectMainData>(projectmaintable, jwProjectMainDataBindingSource.Count, m => m.Id == project); }
+            finally { projectmaintable.SelectIndexChanged += projectmaintable_SelectIndexChanged; }
+
+            int row = floor == null ? 0 : RowOf<JwProjectSubData>(table1, (table1.DataSource as List<JwProjectSubData>)?.Count ?? 0, s => s.Id == floor);
+            if (row == 0) selectedsubData = null!; // ほかの利用者が削除した
+            table1.SelectedIndex = row;
+            UpdateExportBar();
+        }
+
+        /// <summary>条件に合う行の番号（1 から。無ければ 0 = 選択なし）。</summary>
+        private static int RowOf<T>(AntdUI.Table table, int count, Func<T, bool> match) where T : class
+        {
+            for (int i = 0; i < count; i++)
+                if (table[i]?.record is T r && match(r)) return i + 1;
+            return 0;
         }
 
         private void ShowOperationLog()

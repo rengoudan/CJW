@@ -42,14 +42,14 @@ namespace RGBControls.Pages
             {
                 new AntdUI.Column("ProjectName", "工事名") { Fixed = true }, // 2026年12月15日 横スクロールしても工事名を残す
                                 new AntdUI.Column("Id", "状態") { Render = RenderProjectStatus }, // 2026年11月22日
-                                new AntdUI.Column("BeamsNumber", "梁数"),
-                                new AntdUI.Column("KPillarCount", "K 柱 トータル"),
-                                new AntdUI.Column("SinglePillarCount", "単柱"),
+                                new AntdUI.Column("BeamsNumber", "梁数") { Align = AntdUI.ColumnAlign.Right },
+                                new AntdUI.Column("KPillarCount", "K 柱 トータル") { Align = AntdUI.ColumnAlign.Right },
+                                new AntdUI.Column("SinglePillarCount", "単柱") { Align = AntdUI.ColumnAlign.Right },
                                 new AntdUI.Column("CustomerName", "顧客名"),
-                                new AntdUI.Column("BCount", "B"),
-                                new AntdUI.Column("BGCount", "BG"),
-                                new AntdUI.Column("FloorQuantity", "階数"),
-                                new AntdUI.Column("ParsedQuantity", "解析数"),
+                                new AntdUI.Column("BCount", "B") { Align = AntdUI.ColumnAlign.Right },
+                                new AntdUI.Column("BGCount", "BG") { Align = AntdUI.ColumnAlign.Right },
+                                new AntdUI.Column("FloorQuantity", "階数") { Align = AntdUI.ColumnAlign.Right },
+                                new AntdUI.Column("ParsedQuantity", "解析数") { Align = AntdUI.ColumnAlign.Right },
                                 new AntdUI.Column("Operation", "操作") { Render = RenderProjectLinks }, // 2026年12月6日 工事の出力フォルダ（jww/csv/excel）を開く
 
             };
@@ -69,18 +69,18 @@ namespace RGBControls.Pages
             return b ? "穴あけ最小化" : "通常の穴あけ";   // true 显示 XX，false 显示 YY
         }
                                 },
-                                new AntdUI.Column("BeamCount", "梁数"),
-                                new AntdUI.Column("Width", "梁全長(m)") { Render = RenderFloorBeamLength }, // 2026年12月21日 NewProjectMainPage.BeamLength.cs
-                                new AntdUI.Column("Height", "200×100(m)") { Render = RenderFloorBeamLength100 },
-                                new AntdUI.Column("Scale", "200×200(m)") { Render = RenderFloorBeamLength200 },
-                                new AntdUI.Column("HorizontalBeamsCount", "水平梁数"),
-                                new AntdUI.Column("VerticalBeamsCount", "垂直梁数"),
-                                new AntdUI.Column("KPillarCount", "K柱トータル"),
-                                new AntdUI.Column("SinglePillarCount", "単柱"),
-                                new AntdUI.Column("BCount", "Ｂ金物"),
-                                new AntdUI.Column("BGCount", "BG金物"),
-                                new AntdUI.Column("Id", "ID"),
-                                new AntdUI.Column("CreationTime", "CreationTime"),
+                                new AntdUI.Column("BeamCount", "梁数") { Align = AntdUI.ColumnAlign.Right },
+                                new AntdUI.Column("Width", "梁全長(m)") { Render = RenderFloorBeamLength, Align = AntdUI.ColumnAlign.Right }, // 2026年12月21日 NewProjectMainPage.BeamLength.cs
+                                new AntdUI.Column("Height", "200×100(m)") { Render = RenderFloorBeamLength100, Align = AntdUI.ColumnAlign.Right },
+                                new AntdUI.Column("Scale", "200×200(m)") { Render = RenderFloorBeamLength200, Align = AntdUI.ColumnAlign.Right },
+                                new AntdUI.Column("HorizontalBeamsCount", "水平梁数") { Align = AntdUI.ColumnAlign.Right },
+                                new AntdUI.Column("VerticalBeamsCount", "垂直梁数") { Align = AntdUI.ColumnAlign.Right },
+                                new AntdUI.Column("KPillarCount", "K柱トータル") { Align = AntdUI.ColumnAlign.Right },
+                                new AntdUI.Column("SinglePillarCount", "単柱") { Align = AntdUI.ColumnAlign.Right },
+                                new AntdUI.Column("BCount", "Ｂ金物") { Align = AntdUI.ColumnAlign.Right },
+                                new AntdUI.Column("BGCount", "BG金物") { Align = AntdUI.ColumnAlign.Right },
+                                // 2026年12月24日 内部の ID は表示しない。作成日時は「取込日時」として表示
+                                new AntdUI.Column("CreationTime", "取込日時") { Render = (v, r, i) => r is JwProjectSubData s ? s.CreationTime.ToString("yyyy/MM/dd HH:mm") : "" },
             };
             menulist = new AntdUI.IContextMenuStripItem[]
             {
@@ -201,7 +201,9 @@ namespace RGBControls.Pages
                 if (_selectedMainData != null)
                 {
                     await JwProjectMainService.LoadSubDataAsync(_selectedMainData);
+                    if (_selectedMainData == null) return; // 2026年12月24日 読み込み中に検索で選択が外れた
                     await LoadFloorBeamLengthsAsync(); // 2026年12月21日
+                    if (_selectedMainData == null) return;
                     //this.dbContext.Entry(selecteddata).Collection(e => e.JwProjectSubDatas).Load();
                     this.table1.DataSource = _selectedMainData.JwProjectSubDatas.ToList();
                     selectedsubData = null!; // 2026年11月22日 別の工事を選んだら階の選択を解除
@@ -304,10 +306,7 @@ namespace RGBControls.Pages
                 {
                     if (selectedsubData.JwBeamDatas.Count > 0)
                     {
-                        foreach (var b in selectedsubData.JwBeamDatas)
-                        {
-                            await JwProjectMainService.LoadBeamCollectionAsync(b);
-                        }
+                        await JwProjectMainService.LoadBeamCollectionsAsync(selectedsubData);
                         bool exported = false;
                         var work = await ResolveWorkFolderAsync(selectedsubData); // 2026年12月5日 作業フォルダ（無ければ従来どおり選ぶ）
                         await Progress(() =>
@@ -467,9 +466,10 @@ namespace RGBControls.Pages
 
         private async Task ReloadData()
         {
-            await RefreshFloorChecksAsync(); // 2026年11月22日 状態列の集計（読み取りのみ）
-            await LoadOperatorsAsync(); // 2026年12月24日 作成者・取込者（SQL Server のときだけ）
-            this.jwProjectMainDataBindingSource.DataSource = ApplyHomeFilter(await JwProjectMainService.GetAllAsync()); // 2026年11月24日 ワークベンチからの絞り込み
+            _reloads++;
+            if (DatabaseStartup.IsRemote) await LoadRemoteListInfoAsync(); // 2026年12月24日 状態列・作成者・取込者（NewProjectMainPage.Operators.cs）
+            else await RefreshFloorChecksAsync(); // 2026年11月22日 状態列の集計（読み取りのみ）
+            this.jwProjectMainDataBindingSource.DataSource = ApplySearch(await JwProjectMainService.GetAllAsync()); // 2026年11月24日 ホームからの絞り込み・2026年12月24日 検索
             this.projectmaintable.DataSource = this.jwProjectMainDataBindingSource;
             this.projectmaintable.Refresh();
             if (_selectedMainData != null)
@@ -560,13 +560,7 @@ namespace RGBControls.Pages
         {
             {
                 await JwProjectMainService.LoadSubCollectionAsync(data);
-                if (data.JwBeamDatas.Count > 0)
-                {
-                    foreach (var bd in data.JwBeamDatas)
-                    {
-                        await JwProjectMainService.LoadBeamCollectionAsync(bd);
-                    }
-                }
+                await JwProjectMainService.LoadBeamCollectionsAsync(data);
                 if (!Directory.Exists(subpath))
                 {
                     Directory.CreateDirectory(subpath);
@@ -636,13 +630,7 @@ namespace RGBControls.Pages
                 }
 
                 await JwProjectMainService.LoadSubCollectionAsync(data);
-                if (data.JwBeamDatas.Count > 0)
-                {
-                    foreach (var bd in data.JwBeamDatas)
-                    {
-                        await JwProjectMainService.LoadBeamCollectionAsync(bd);
-                    }
-                }
+                await JwProjectMainService.LoadBeamCollectionsAsync(data);
                 JwCanvas jwCanvas = data.DataToCanvas();
                 jwCanvas.BindDrawOtherEvent();
                 var lst = jwCanvas.DrawShigong(true);
@@ -690,13 +678,7 @@ namespace RGBControls.Pages
                 }
 
                 await JwProjectMainService.LoadSubCollectionAsync(data);
-                if (data.JwBeamDatas.Count > 0)
-                {
-                    foreach (var bd in data.JwBeamDatas)
-                    {
-                        await JwProjectMainService.LoadBeamCollectionAsync(bd);
-                    }
-                }
+                await JwProjectMainService.LoadBeamCollectionsAsync(data);
                 JwCanvas jwCanvas = data.DataToCanvas();
                 jwCanvas.BindDrawOtherEvent();
                 var lst = jwCanvas.DrawShigong(false);
@@ -744,13 +726,7 @@ namespace RGBControls.Pages
                     Directory.CreateDirectory(foldPath);
                 }
                 await JwProjectMainService.LoadSubCollectionAsync(data);
-                if (data.JwBeamDatas.Count > 0)
-                {
-                    foreach (var bd in data.JwBeamDatas)
-                    {
-                        await JwProjectMainService.LoadBeamCollectionAsync(bd);
-                    }
-                }
+                await JwProjectMainService.LoadBeamCollectionsAsync(data);
                 JwCanvas jwCanvas = data.DataToCanvas();
                 jwCanvas.BindDrawOtherEvent();
                 var lst = jwCanvas.DrawLinesToJww();

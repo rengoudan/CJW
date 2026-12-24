@@ -28,7 +28,9 @@ namespace RGBControls.Classes
             {
                 bool on = active?.Invoke() ?? false;
                 using var pen = new Pen(on ? Blue : CardBorder, on ? 2 : 1);
-                e.Graphics.DrawRectangle(pen, 1, 1, p.Width - 3, p.Height - 3);
+                // 枠は内側の余白（1px）の中に描く（以前は見出しや表に隠れて、枠が途切れていた）
+                if (on) e.Graphics.DrawRectangle(pen, 1, 1, p.Width - 2, p.Height - 2);
+                else e.Graphics.DrawRectangle(pen, 0, 0, p.Width - 1, p.Height - 1);
             };
             p.Resize += (s, e) => p.Invalidate();
             return p;
@@ -56,5 +58,17 @@ namespace RGBControls.Classes
 
         /// <summary>DPI に合わせた寸法（96 DPI 基準の値）。</summary>
         public static int Px(float v, float scale) => (int)Math.Round(v * scale);
+
+        /// <summary>2026年12月24日 表が空のとき、案内文（EmptyText）の下に出す「次にすること」のボタン。表示・非表示は呼び出し側で切り替える。</summary>
+        public static AntdUI.Button EmptyAction(AntdUI.Table table, string text, Action onClick, float scale)
+        {
+            var button = ActionButton(text, AntdUI.TTypeMini.Default, onClick, scale);
+            button.Visible = false;
+            void Place() => button.Location = new Point((table.Width - button.Width) / 2, table.Height / 2 + Px(56, scale));
+            table.Controls.Add(button);
+            table.SizeChanged += (s, e) => Place();
+            button.SizeChanged += (s, e) => Place();
+            return button;
+        }
     }
 }

@@ -28,10 +28,7 @@ namespace RGBControls.Pages
         {
             Directory.CreateDirectory(folder);
             await JwProjectMainService.LoadSubCollectionAsync(data);
-            foreach (var bd in data.JwBeamDatas)
-            {
-                await JwProjectMainService.LoadBeamCollectionAsync(bd);
-            }
+            await JwProjectMainService.LoadBeamCollectionsAsync(data);
             JwCanvas jwCanvas = data.DataToCanvas();
             // 中心の補助線（BindDrawOtherEvent）は描かない：金物を見やすくするため
             var lst = jwCanvas.DrawKanamonoToJww();

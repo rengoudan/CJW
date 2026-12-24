@@ -34,7 +34,7 @@ namespace RGBControls.Pages
             var flow = new FlowLayoutPanel { Dock = DockStyle.Fill, WrapContents = false };
             flow.Controls.Add(_filterLabel);
             flow.Controls.Add(clear);
-            _filterBanner = new Panel { Dock = DockStyle.Top, Height = S(34), Margin = new Padding(0, 0, 0, S(8)), BackColor = Color.FromArgb(235, 243, 255), Visible = false };
+            _filterBanner = new Panel { Dock = DockStyle.Top, Height = S(34), Margin = new Padding(0, 0, 0, S(8)), BackColor = WorkbenchTheme.BlueTint, Visible = false };
             _filterBanner.Controls.Add(flow);
             _root.Controls.Add(_filterBanner, 0, 1); // 見出しと工事一覧の間（NewProjectMainPage.Layout.cs）
         }
@@ -84,7 +84,7 @@ namespace RGBControls.Pages
             var sub = await JwProjectMainService.FindSubData(s => s.Id == subId);
             if (sub == null) return;
             await JwProjectMainService.LoadSubCollectionAsync(sub);
-            foreach (var b in sub.JwBeamDatas) await JwProjectMainService.LoadBeamCollectionAsync(b);
+            await JwProjectMainService.LoadBeamCollectionsAsync(sub);
             if (sub.JwBeamDatas.Count == 0) { UiMsg.ShowWarning("この階には梁がありません。"); return; }
             bool exported = false;
             var work = await ResolveWorkFolderAsync(sub); // 2026年12月5日 作業フォルダ（無ければ従来どおり選ぶ）

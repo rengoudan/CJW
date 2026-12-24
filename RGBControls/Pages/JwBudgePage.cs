@@ -62,6 +62,7 @@ namespace RGBJWMain.Pages
 
         private float _k = 1f;
         private bool _loading, _reloadAgain;
+        private AntdUI.Button _emptyAction = null!;
         private List<BudgetRow> _all = new();
         private List<BudgetRow> _shown = new();
         private BudgetRow? _selected;
@@ -82,7 +83,23 @@ namespace RGBJWMain.Pages
             _k = DeviceDpi / 96f;
             // 旧い表示（BasePage の見出し・保存ボタン・表）は使わない
             BuildPage();
-            VisibleChanged += async (s, e) => { if (Visible) await ReloadAsync(); };
+        }
+
+        /// <summary>
+        /// 2026年12月24日 画面に入るたびに読み込む（顧客管理と同じ）。VisibleChanged は差し替えで入ったときに発生しないため、
+        /// 最初に開いたときは読み込まれず、データが無いように見えていた。
+        /// </summary>
+        protected override void OnParentChanged(EventArgs e)
+        {
+            base.OnParentChanged(e);
+            if (Parent != null) _ = RefreshIfChangedAsync();
+        }
+
+        private readonly RemoteFreshness _freshness = new(); // 2026年12月24日
+
+        public override async Task RefreshIfChangedAsync()
+        {
+            if (await _freshness.NeedsReloadAsync()) await ReloadAsync();
         }
 
         public JwqitaService jwqitaService => ServiceFactory.GetInstance().CreateJwqitaService();
@@ -197,6 +214,8 @@ namespace RGBJWMain.Pages
                 if (e.Button == MouseButtons.Right) contextMenuStrip1.Show(MousePosition);
             };
 
+            _emptyAction = WorkbenchTheme.EmptyAction(_table, "＋ 予算を作成", () => { _ = RunAsync(CreateFromProjectAsync); }, _k);
+
             // 表は Fill を先に、上端の見出し・検索を後から（ワークベンチのカードと同じ積み方）
             card.Controls.Add(_table);
             card.Controls.Add(searchBar);
@@ -280,6 +299,7 @@ namespace RGBJWMain.Pages
             }
             catch (Exception ex)
             {
+                _freshness.Reset();
                 AppLog.Error(ex, "予算一覧の読み込みに失敗しました");
             }
             finally { _loading = false; }
@@ -305,8 +325,9 @@ namespace RGBJWMain.Pages
 
             _listTitle.Text = $"予算一覧（{_shown.Count} 件）";
             _table.EmptyText = _all.Count == 0
-                ? "予算がありません。\r\n「＋ 予算を作成」から工事の予算を作成してください。"
+                ? "予算がありません。図面を取り込んだ工事を選ぶと、解析結果から自動で作成されます。"
                 : "条件に合う予算がありません";
+            _emptyAction.Visible = _all.Count == 0;
             _table.DataSource = _shown;
 
             if (_selected != null && !_shown.Contains(_selected)) _selected = null;
@@ -567,7 +588,14 @@ namespace RGBJWMain.Pages
             JwBudgetMainData budget = new JwBudgetMainData();
             budget.JwProjectMainDataId = data.Id;
             budget.ProjectName = data.ProjectName;
-            await jwqitaService.AddJwBudgetMainDataAsync(budget);
+            // 2026年12月24日 SQL Server では明細をためて、最後にまとめて保存する（途中で中止・切断しても、明細が欠けた予算を残さない）
+            var details = jwqitaService.SavesBudgetAtOnce ? new List<JwBudgetSubData>() : null;
+            async Task AddDetailAsync(JwBudgetSubData d)
+            {
+                if (details != null) details.Add(d);
+                else await jwqitaService.AddJwBudgetSubDataAsync(d);
+            }
+            if (details == null) await jwqitaService.AddJwBudgetMainDataAsync(budget);
 
             var ltlst = links.GroupBy(t => t.GouJianType).ToList();
 
@@ -592,7 +620,7 @@ namespace RGBJWMain.Pages
                 plbudget.ModelParm = pwl.MaterialParameter;
                 plbudget.MaterialType = pwl.MaterialType;
                 budget.Amount += plbudget.Amount;
-                await jwqitaService.AddJwBudgetSubDataAsync(plbudget);
+                await AddDetailAsync(plbudget);
             }
 
             var beamgpnames = beams.GroupBy(t => t.WidthType).OrderBy(g => g.Key).ToList();
@@ -617,7 +645,7 @@ namespace RGBJWMain.Pages
                 beambudget.ModelParm = wl.MaterialParameter;
                 beambudget.MaterialType = wl.MaterialType;
                 budget.Amount += beambudget.Amount;
-                await jwqitaService.AddJwBudgetSubDataAsync(beambudget);
+                await AddDetailAsync(beambudget);
                 //beambudget.UnitName=
             }
 
@@ -651,9 +679,14 @@ namespace RGBJWMain.Pages
                     plbudget.MaterialType = pwl.MaterialType;
                     //plbudget
                     budget.Amount += plbudget.Amount;
-                    await jwqitaService.AddJwBudgetSubDataAsync(plbudget);
+                    await AddDetailAsync(plbudget);
                 }
 
+            }
+            if (details != null)
+            {
+                await jwqitaService.SaveNewBudgetAsync(budget, details);
+                return;
             }
             await jwqitaService.UpdateJwBudgetMainDataAsync(budget);
 

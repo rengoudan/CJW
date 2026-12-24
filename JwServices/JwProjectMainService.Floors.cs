@@ -20,8 +20,8 @@ namespace JwServices
         /// <summary>取り込み済みの階数と工事の階数。</summary>
         public async Task<(int Parsed, int Planned)> GetFloorCapacityAsync(long mainId)
         {
-            int parsed = await context.JwProjectSubDatas.CountAsync(s => s.JwProjectMainDataId == mainId);
-            var main = await context.JwProjectMainDatas.FindAsync(mainId);
+            int parsed = context.JwProjectSubDatas.Count(s => s.JwProjectMainDataId == mainId);
+            var main = context.JwProjectMainDatas.Find(mainId);
             return (parsed, main?.FloorQuantity ?? 0);
         }
 
@@ -66,10 +66,16 @@ namespace JwServices
                 throw new FloorLimitException($"階数は {min} 以上にしてください（取り込み済み {parsed} 階）。");
             await WriteAsync(async () =>
             {
-                var main = await context.JwProjectMainDatas.FindAsync(mainId)
+                if (IsSqlServer) // ロックして数え直す（確認してから今までの間に、ほかの利用者が取り込んだ場合）
+                {
+                    LockExistingProject(mainId);
+                    int now = context.JwProjectSubDatas.Count(s => s.JwProjectMainDataId == mainId);
+                    if (floorQuantity < now) throw new FloorLimitException($"階数は {now} 以上にしてください（取り込み済み {now} 階）。");
+                }
+                var main = context.JwProjectMainDatas.Find(mainId)
                            ?? throw new InvalidOperationException("工事が見つかりません。");
                 main.FloorQuantity = floorQuantity;
-                await context.SaveChangesAsync();
+                context.SaveChanges();
             });
         }
     }

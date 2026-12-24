@@ -92,7 +92,7 @@
             Controls.Add(uiLabel2);
             Name = "EmptyPage";
             PageIndex = 1000;
-            Text = "ワークベンチ";
+            Text = "ホーム";
             ResumeLayout(false);
         }
 

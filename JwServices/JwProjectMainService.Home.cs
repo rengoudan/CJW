@@ -27,21 +27,21 @@ namespace JwServices
     {
         public async Task<HomeSummary> GetHomeSummaryAsync()
         {
-            var projects = await context.JwProjectMainDatas.AsNoTracking()
+            var projects = context.JwProjectMainDatas.AsNoTracking()
                 .Select(m => new
                 {
                     m.Id, m.ProjectName, m.FloorQuantity, m.ProjectStatus, m.CreationTime,
                     Customer = m.JwCustomerData != null ? m.JwCustomerData.CompanyName : "",
                 })
-                .ToListAsync();
-            var floors = await context.JwProjectSubDatas.AsNoTracking()
+                .ToList();
+            var floors = context.JwProjectSubDatas.AsNoTracking()
                 .Select(s => new { s.Id, s.JwProjectMainDataId, s.FloorName, s.CreationTime, s.ExportCount })
-                .ToListAsync();
+                .ToList();
             var checks = await GetFloorChecksAsync();
-            int customers = await context.JwCustomerDatas.AsNoTracking().CountAsync();
-            int withSettings = await context.JwCustDesignConstDatas.AsNoTracking()
-                .Where(c => c.JwCustomerDataId != null).Select(c => c.JwCustomerDataId).Distinct().CountAsync();
-            int beamMaterials = await context.JwMaterialDatas.AsNoTracking().CountAsync(m => m.MaterialType == MaterialType.梁);
+            int customers = context.JwCustomerDatas.AsNoTracking().Count();
+            int withSettings = context.JwCustDesignConstDatas.AsNoTracking()
+                .Where(c => c.JwCustomerDataId != null).Select(c => c.JwCustomerDataId).Distinct().Count();
+            int beamMaterials = context.JwMaterialDatas.AsNoTracking().Count(m => m.MaterialType == MaterialType.梁);
 
             return new HomeSummary
             {

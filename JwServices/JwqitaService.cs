@@ -74,6 +74,19 @@ namespace JwServices
             await AddAsync<JwBudgetSubData>(data);
         }
 
+        /// <summary>
+        /// 2026年12月24日 予算と明細を 1 回で保存するか（SQL Server）。途中で通信が切れても、明細が欠けた予算が残らない。
+        /// false（SQLite）なら従来どおり 1 件ずつ保存する。
+        /// </summary>
+        public bool SavesBudgetAtOnce => IsSqlServer;
+
+        public Task SaveNewBudgetAsync(JwBudgetMainData budget, IReadOnlyCollection<JwBudgetSubData> details) => WriteAsync(async () =>
+        {
+            context.JwBudgetMainDatas.Add(budget);
+            context.SaveChanges();
+            context.InsertOrdered(details);
+        });
+
         public async Task UpdateJwBudgetMainDataAsync(JwBudgetMainData data)
         {
             await UpdateAsync<JwBudgetMainData>(data);
@@ -108,37 +121,37 @@ namespace JwServices
         /// </summary>
         public Task<bool> DeleteJwCustomerDataAsync(long customerId) => WriteAsync(async () =>
         {
-            if (await context.JwProjectMainDatas.AnyAsync(m => m.JwCustomerDataId == customerId))
+            if (context.JwProjectMainDatas.Any(m => m.JwCustomerDataId == customerId))
                 return false;
 
-            var settings = await context.JwCustDesignConstDatas
-                .Where(c => c.JwCustomerDataId == customerId).ToListAsync();
+            var settings = context.JwCustDesignConstDatas
+                .Where(c => c.JwCustomerDataId == customerId).ToList();
             context.JwCustDesignConstDatas.RemoveRange(settings);
 
-            var customer = await context.JwCustomerDatas.FindAsync(customerId);
+            var customer = context.JwCustomerDatas.Find(customerId);
             if (customer != null) context.JwCustomerDatas.Remove(customer);
 
-            await context.SaveChangesAsync();
+            context.SaveChanges();
             return true;
         }, nameof(DeleteJwCustomerDataAsync));
 
         /// <summary>顧客管理画面用：工事と顧客の対応（工事を持つ顧客だけ）。</summary>
         public async Task<List<CustomerProjectItem>> GetCustomerProjectItemsAsync()
         {
-            var rows = await context.JwProjectMainDatas.AsNoTracking()
+            var rows = context.JwProjectMainDatas.AsNoTracking()
                 .Where(m => m.JwCustomerDataId != null)
                 .Select(m => new { CustomerId = m.JwCustomerDataId!.Value, m.Id, m.ProjectName, m.FloorQuantity })
-                .ToListAsync();
+                .ToList();
             return rows.Select(r => new CustomerProjectItem(r.CustomerId, r.Id, r.ProjectName ?? "", r.FloorQuantity)).ToList();
         }
 
         /// <summary>解析設定（JwCustDesignConstData）を持つ顧客の Id。</summary>
         public async Task<HashSet<long>> GetCustomerIdsWithSettingsAsync()
         {
-            var ids = await context.JwCustDesignConstDatas.AsNoTracking()
+            var ids = context.JwCustDesignConstDatas.AsNoTracking()
                 .Where(c => c.JwCustomerDataId != null)
                 .Select(c => c.JwCustomerDataId!.Value)
-                .ToListAsync();
+                .ToList();
             return ids.ToHashSet();
         }
 
@@ -157,14 +170,14 @@ namespace JwServices
         /// </summary>
         public Task<bool> UpdateJwMaterialTypeDataAsync(string id, string name, MaterialType type) => WriteAsync(async () =>
         {
-            var t = await context.JwMaterialTypeDatas.FindAsync(id);
+            var t = context.JwMaterialTypeDatas.Find(id);
             if (t == null) return false;
 
             t.MaterialTypeName = name;
             if (t.MaterialType != type)
             {
                 t.MaterialType = type;
-                var materials = await context.JwMaterialDatas.Where(m => m.JwMaterialTypeDataId == id).ToListAsync();
+                var materials = context.JwMaterialDatas.Where(m => m.JwMaterialTypeDataId == id).ToList();
                 foreach (var m in materials)
                 {
                     m.MaterialType = type;
@@ -173,7 +186,7 @@ namespace JwServices
                 }
             }
 
-            await context.SaveChangesAsync();
+            context.SaveChanges();
             return true;
         }, nameof(UpdateJwMaterialTypeDataAsync));
 
@@ -184,14 +197,14 @@ namespace JwServices
         }
 
         /// <summary>データ（材料）が予算の明細で使われている件数（削除できるかの確認用）。</summary>
-        public Task<int> CountBudgetUsesOfMaterialAsync(string materialId) =>
-            context.JwBudgetSubDatas.CountAsync(b => b.JwMaterialDataId == materialId);
+        public async Task<int> CountBudgetUsesOfMaterialAsync(string materialId) =>
+            context.JwBudgetSubDatas.Count(b => b.JwMaterialDataId == materialId);
 
         /// <summary>種類に含まれるデータのうち、予算の明細で使われている件数（削除できるかの確認用）。</summary>
-        public Task<int> CountBudgetUsesOfMaterialTypeAsync(string materialTypeId)
+        public async Task<int> CountBudgetUsesOfMaterialTypeAsync(string materialTypeId)
         {
             var ids = context.JwMaterialDatas.Where(m => m.JwMaterialTypeDataId == materialTypeId).Select(m => m.Id);
-            return context.JwBudgetSubDatas.CountAsync(b => ids.Contains(b.JwMaterialDataId));
+            return context.JwBudgetSubDatas.Count(b => ids.Contains(b.JwMaterialDataId));
         }
 
         /// <summary>
@@ -199,14 +212,14 @@ namespace JwServices
         /// </summary>
         public Task<bool> DeleteJwMaterialDataAsync(string materialId) => WriteAsync(async () =>
         {
-            if (await context.JwBudgetSubDatas.AnyAsync(b => b.JwMaterialDataId == materialId))
+            if (context.JwBudgetSubDatas.Any(b => b.JwMaterialDataId == materialId))
                 return false;
 
-            var material = await context.JwMaterialDatas.FindAsync(materialId);
+            var material = context.JwMaterialDatas.Find(materialId);
             if (material == null) return false;
 
             context.JwMaterialDatas.Remove(material);
-            await context.SaveChangesAsync();
+            context.SaveChanges();
             return true;
         }, nameof(DeleteJwMaterialDataAsync));
 
@@ -216,18 +229,18 @@ namespace JwServices
         /// </summary>
         public Task<bool> DeleteJwMaterialTypeDataAsync(string materialTypeId) => WriteAsync(async () =>
         {
-            var type = await context.JwMaterialTypeDatas.FindAsync(materialTypeId);
+            var type = context.JwMaterialTypeDatas.Find(materialTypeId);
             if (type == null) return false;
 
             var ids = context.JwMaterialDatas.Where(m => m.JwMaterialTypeDataId == materialTypeId).Select(m => m.Id);
-            if (await context.JwBudgetSubDatas.AnyAsync(b => ids.Contains(b.JwMaterialDataId)))
+            if (context.JwBudgetSubDatas.Any(b => ids.Contains(b.JwMaterialDataId)))
                 return false;
 
-            var materials = await context.JwMaterialDatas.Where(m => m.JwMaterialTypeDataId == materialTypeId).ToListAsync();
+            var materials = context.JwMaterialDatas.Where(m => m.JwMaterialTypeDataId == materialTypeId).ToList();
             context.JwMaterialDatas.RemoveRange(materials);
             context.JwMaterialTypeDatas.Remove(type);
 
-            await context.SaveChangesAsync();
+            context.SaveChanges();
             return true;
         }, nameof(DeleteJwMaterialTypeDataAsync));
 

@@ -41,8 +41,6 @@ namespace RGBControls
             // 2026年12月15日 ライセンス情報のボタンは「設定」画面の「ライセンス・バージョン」へ移動（Pages/SettingsPage.Info.cs）
             InstallUpdateButton(); // 2026年12月13日 バージョン情報・アップデート（MainForm.Update.cs）
             InstallVerifyBanner(); // 2026年12月19日 検証モードの表示（MainForm.Verify.cs）
-            if (LoginStartup.CurrentUser is { } user) pageHeader1.SubText = "ログイン：" + (user.DisplayName.Length > 0 ? user.DisplayName : user.Account); // 2026年12月24日
-            InstallSideNav(); // 2026年12月11日 左メニュー＋右に画面（MainForm.SideNav.cs）
             InstallWarmup3D(); // 2026年12月22日 梁画面の 3D を前もって読み込む（MainForm.Warmup3D.cs）
 
             _factories[WorkbenchNav.Projects] = () => ProjectsPage;
@@ -53,10 +51,24 @@ namespace RGBControls
             _factories[WorkbenchNav.Settings] = () => new SettingsPage(); // 2026年12月15日 設定の画面（Pages/SettingsPage.cs）
 
             // 2026年11月24日 ワークベンチ（ホーム）は EmptyPage。工事一覧はホームの操作から使うため MainForm が保持する（MainForm.Workbench.cs）
-            _home = new EmptyPage(this);
-            ShowNav(WorkbenchNav.Home);
+            _home = new EmptyPage(this); // 左メニューとホームを載せるのは OnHandleCreated
 
             SettingsApplier.ApplyAll(); // 2026年12月15日 設定の反映を 1 か所に（Classes/SettingsApplier.cs）
+        }
+
+        /// <summary>
+        /// 2026年12月24日 AntdUI の窓はハンドル作成時に中のコントロールを表示スケールで拡大する。左メニューとホームは
+        /// 作成時に自分でスケールを反映しているので、その後に載せる（先に載せると 2 回拡大され、150% でカードやボタンが大きくなりすぎていた）。
+        /// </summary>
+        protected override void OnHandleCreated(EventArgs e)
+        {
+            base.OnHandleCreated(e);
+            if (_navMenu != null) return;
+            // 画面を差し替えるたびに上端のボタンへフォーカスが移り、枠が付いていた（Enter で設定が開いてしまう）
+            foreach (Control c in pageHeader1.Controls) c.TabStop = false;
+            InstallSideNav(); // 2026年12月11日 左メニュー＋右に画面（MainForm.SideNav.cs）
+            ShowNav(WorkbenchNav.Home);
+            ActiveControl = _navMenu; // 起動時に「＋ 工事を追加」へフォーカスの枠が付かないように
         }
 
         /// <summary>画面を切り替える。Home はホーム（毎回読み直す）。</summary>
@@ -75,6 +87,7 @@ namespace RGBControls
                 _pages[nav] = page;
             }
             SetContent(page, AppTitle + "　／　" + Titles[nav], isHome: false);
+            if (nav == WorkbenchNav.Projects && DatabaseStartup.IsRemote) _ = page.RefreshIfChangedAsync(); // 2026年12月24日 ほかの画面は表示時に自分で読む
         }
 
         private void SetContent(AppPage page, string title, bool isHome)

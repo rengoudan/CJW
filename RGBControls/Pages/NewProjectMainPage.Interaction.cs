@@ -19,8 +19,7 @@ namespace RGBControls.Pages
         private async Task OpenFloorViewAsync(JwProjectSubData sub, bool needCheck)
         {
             await JwProjectMainService.LoadSubCollectionAsync(sub);
-            foreach (var bd in sub.JwBeamDatas)
-                await JwProjectMainService.LoadBeamCollectionAsync(bd);
+            await JwProjectMainService.LoadBeamCollectionsAsync(sub);
 
             var view = new Sub(sub) { StartWithNeedCheck = needCheck };
             var form = new ShowSubForm(sub, view) { WindowState = FormWindowState.Maximized };

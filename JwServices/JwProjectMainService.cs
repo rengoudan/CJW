@@ -57,6 +57,7 @@ namespace JwServices
         /// </summary>
         public async Task<Dictionary<string, FloorBeamLength>> GetFloorBeamLengthsAsync(long mainid)
         {
+            if (IsSqlServer) return FloorBeamLengthsRemote(mainid);
             var beams = await GetBeamDatasByMainAsync(mainid);
             return beams.GroupBy(b => b.JwProjectSubDataId).ToDictionary(g => g.Key, g => FloorBeamLength.Of(g));
         }
@@ -73,6 +74,7 @@ namespace JwServices
 
         public async Task<JwProjectMainData?> GetByIdAsync(long id)
         {
+            if (IsSqlServer) return (await GetAllAsync<JwProjectMainData>(p => p.Id == id, null, p => p.JwCustomerData!)).FirstOrDefault(); // ほかの利用者が削除していれば null
             return await GetByIdAsync<JwProjectMainData>(id,
                 includes: new Expression<Func<JwProjectMainData, object>>[]
                 { p => p.JwCustomerData});
@@ -137,9 +139,9 @@ namespace JwServices
         {
             var list = ids.Where(i => !string.IsNullOrEmpty(i)).Distinct().ToList();
             if (list.Count == 0) return new List<string>();
-            var beams = await context.JwBeamDatas.Where(b => list.Contains(b.Id)).ToListAsync();
+            var beams = context.JwBeamDatas.Where(b => list.Contains(b.Id)).ToList();
             foreach (var b in beams) b.GongQu = gongqu ?? "";
-            await context.SaveChangesAsync();
+            context.SaveChanges();
             return beams.Select(b => b.Id).ToList();
         });
         #endregion
@@ -200,7 +202,9 @@ namespace JwServices
             return re;
         }
 
-        public Task DeletMain(long mainId) => WriteAsync(() => DeletMainCore(mainId));
+        public Task DeletMain(long mainId) => IsSqlServer
+            ? DeleteWithRetryAsync(() => DeleteProjectRemote(mainId), nameof(DeletMain))
+            : WriteAsync(() => DeletMainCore(mainId));
 
         private async Task DeletMainCore(long mainId)
         {
@@ -217,7 +221,9 @@ namespace JwServices
             }
         }
 
-        public Task DeleteSubData(string subId) => WriteAsync(() => DeleteSubDataCore(subId));
+        public Task DeleteSubData(string subId) => IsSqlServer
+            ? DeleteWithRetryAsync(() => DeleteFloorRemote(subId), nameof(DeleteSubData))
+            : WriteAsync(() => DeleteSubDataCore(subId));
 
         private async Task DeleteSubDataCore(string subId)
         {
@@ -250,9 +256,9 @@ namespace JwServices
         /// </summary>
         public Task UpdateBeamModelsAsync(long mainId, IReadOnlyDictionary<BeamWidthType, JwMaterialData> models) => WriteAsync(async () =>
         {
-            var subs = await context.Set<JwProjectSubData>().Where(s => s.JwProjectMainDataId == mainId).ToListAsync();
+            var subs = context.Set<JwProjectSubData>().Where(s => s.JwProjectMainDataId == mainId).ToList();
             var subIds = subs.Select(s => s.Id).ToList();
-            var beams = await context.Set<JwBeamData>().Where(b => subIds.Contains(b.JwProjectSubDataId)).ToListAsync();
+            var beams = context.Set<JwBeamData>().Where(b => subIds.Contains(b.JwProjectSubDataId)).ToList();
             foreach (var b in beams)
             {
                 if (!models.TryGetValue(b.WidthType, out var m)) continue;
@@ -267,7 +273,7 @@ namespace JwServices
                 sub.DefaultBeamXHId = used.Count == 1 ? used[0].Id : string.Empty;
                 sub.DefaultBeamXHName = string.Join("/", used.Select(m => m.GeneralTitle));
             }
-            await context.SaveChangesAsync();
+            context.SaveChanges();
         });
 
         /// <summary>2026年12月4日 梁画面で手動追加した穴を保存する（data.JwBeamDataId を設定して渡す）。</summary>
@@ -276,7 +282,7 @@ namespace JwServices
         /// <summary>2026年12月5日 梁画面で調整した手動追加の穴（位置・種類）を保存する。data.Id の行を更新する。</summary>
         public Task UpdateBeamHoleAsync(JwHoleData data) => WriteAsync(async () =>
         {
-            var row = await context.JwHoleDatas.FindAsync(data.Id);
+            var row = context.JwHoleDatas.Find(data.Id);
             if (row == null) return;
             row.Location = data.Location;
             row.KongNum = data.KongNum;
@@ -285,7 +291,7 @@ namespace JwServices
             row.HasCenter = data.HasCenter;
             row.HasBottom = data.HasBottom;
             row.IsMachining = data.IsMachining;
-            await context.SaveChangesAsync();
+            context.SaveChanges();
         }, "UpdateBeamHole");
 
         /// <summary>2026年12月5日 梁画面で削除した手動追加の穴を DB から消す。</summary>
@@ -379,12 +385,14 @@ namespace JwServices
         public async Task SaveNewParseResult(JwFileHandle fileHandle)
         {
             // 2026年11月22日 工事の階数を超える取り込みは不可（書き込みを始める前に確認する）
-            await EnsureCanImportAsync(fileHandle.ProjectPathModel.MainData.Id);
+            // SQL Server では、ロックした後に SaveNewParseResultCore で確認する（同時に取り込む人がいても上限を超えない）
+            if (!IsSqlServer) await EnsureCanImportAsync(fileHandle.ProjectPathModel.MainData.Id);
             await WriteAsync(() => SaveNewParseResultCore(fileHandle));
         }
 
         private async Task SaveNewParseResultCore(JwFileHandle fileHandle)
         {
+            if (IsSqlServer) LockForImport(fileHandle.ProjectPathModel.MainData.Id);
             // 2026年12月1日 解析では梁の型番を決めない：幅の区分ごとの大まかな型（H-200x100 / H-200x200）だけ記録し、
             // 具体的な型番は予算作成時に選んで BeamXHId / BeamXHName に書き戻す（UpdateBeamModelsAsync）
             var widths = fileHandle._beamdatas.Select(b => b.WidthType).Distinct().OrderBy(w => w).ToList();
@@ -392,6 +400,49 @@ namespace JwServices
             fileHandle._subData.DefaultBeamXHName = string.Join("/", (widths.Count == 0 ? new List<BeamWidthType> { BeamWidthType.W100 } : widths)
                 .Select(JwFileConsts.GenericBeamName));
             await AddNewSub(fileHandle._subData);
+            if (IsSqlServer)
+            {
+                foreach (var pl in fileHandle._beamdatas)
+                {
+                    pl.BeamXHId = string.Empty;
+                    pl.BeamXHName = JwFileConsts.GenericBeamName(pl.WidthType);
+                }
+                // 1 行ずつ保存すると、行の数だけ通信する → まとめて送る（登録順は下の従来の処理と同じ）
+                context.InsertOrdered(fileHandle._beamdatas);
+                context.InsertOrdered(fileHandle._jwbvdatas);
+                context.InsertOrdered(fileHandle._holeDatas);
+                context.InsertOrdered(fileHandle._beampillarDatas);
+                context.InsertOrdered(fileHandle._linkPartDatas);
+                context.InsertOrdered(fileHandle._lianjieDatas);
+                context.InsertOrdered(fileHandle._downPillarDatas);
+                context.InsertOrdered(fileHandle._cuttingDatas);
+                context.InsertOrdered(fileHandle._addMarkDatas);
+            }
+            else await SaveParsedRowsAsync(fileHandle);
+
+            var md =await GetByIdAsync<JwProjectMainData>(fileHandle.ProjectPathModel.MainData.Id);
+            md.BCount += fileHandle._subData.BCount;
+            md.BGCount += fileHandle._subData.BGCount;
+            if (md.BeamsNumber.HasValue)
+            {
+                md.BeamsNumber += fileHandle._subData.BeamCount;
+            }
+            else
+            {
+                md.BeamsNumber = fileHandle._subData.BeamCount;
+            }
+
+            md.PillarCount += fileHandle._subData.PillarCount;
+            md.KPillarCount += fileHandle._subData.KPillarCount;
+            md.SinglePillarCount += fileHandle._subData.SinglePillarCount;
+            // 2026年11月22日 原来是 += 1，删除等操作后会和实际楼层数对不上；改为按实际的阶数据件数
+            md.ParsedQuantity = context.JwProjectSubDatas.Count(s => s.JwProjectMainDataId == md.Id);
+            await UpdateAsync<JwProjectMainData>(md);
+        }
+
+        /// <summary>解析した行を 1 行ずつ保存する（SQLite）。</summary>
+        private async Task SaveParsedRowsAsync(JwFileHandle fileHandle)
+        {
             if (fileHandle._beamdatas.Count > 0)
             {
                 foreach (var pl in fileHandle._beamdatas)
@@ -457,31 +508,19 @@ namespace JwServices
                     await AddAsync<JwAddedHoleMarkData>(m);
                 }
             }
-
-            var md =await GetByIdAsync<JwProjectMainData>(fileHandle.ProjectPathModel.MainData.Id);
-            md.BCount += fileHandle._subData.BCount;
-            md.BGCount += fileHandle._subData.BGCount;
-            if (md.BeamsNumber.HasValue)
-            {
-                md.BeamsNumber += fileHandle._subData.BeamCount;
-            }
-            else
-            {
-                md.BeamsNumber = fileHandle._subData.BeamCount;
-            }
-
-            md.PillarCount += fileHandle._subData.PillarCount;
-            md.KPillarCount += fileHandle._subData.KPillarCount;
-            md.SinglePillarCount += fileHandle._subData.SinglePillarCount;
-            // 2026年11月22日 原来是 += 1，删除等操作后会和实际楼层数对不上；改为按实际的阶数据件数
-            md.ParsedQuantity = await context.JwProjectSubDatas.CountAsync(s => s.JwProjectMainDataId == md.Id);
-            await UpdateAsync<JwProjectMainData>(md);
         }
 
         #region 加载导航集合等
         public async Task LoadSubDataAsync(JwProjectMainData maindata) 
         { 
             //using var context = CreateContext(); 
+            if (IsSqlServer)
+            {
+                context.Attach(maindata);
+                long id = maindata.Id;
+                context.LoadFresh(new[] { maindata }, p => p.JwProjectSubDatas, context.JwProjectSubDatas.Where(s => s.JwProjectMainDataId == id));
+                return;
+            }
             await LoadCollectionAsync(context, maindata, p => p.JwProjectSubDatas); 
         }
 
@@ -489,6 +528,11 @@ namespace JwServices
         { 
             //using var context = CreateContext(); 
             //var newsubdata=await GetByIdAsync<JwProjectSubData>(subdata.Id);
+            if (IsSqlServer)
+            {
+                LoadFloorRemote(subdata);
+                return;
+            }
             await LoadCollectionAsync(context, subdata, p => p.JwBeamDatas); 
             //await LoadCollectionAsync(context, subdata, p => p.JwBeamVerticalDatas); 
             await LoadCollectionAsync(context, subdata, p => p.JwPillarDatas); 
@@ -499,9 +543,28 @@ namespace JwServices
             await LoadCollectionAsync(context, subdata, p => p.JwAddedHoles);
         }
 
+        /// <summary>2026年12月24日 階のすべての梁の穴と垂直梁情報を読む（LoadBeamCollectionAsync を全部の梁で呼ぶのと同じ結果）。</summary>
+        public async Task LoadBeamCollectionsAsync(JwProjectSubData subdata)
+        {
+            if (IsSqlServer)
+            {
+                LoadFloorBeamsRemote(subdata);
+                return;
+            }
+            foreach (var b in subdata.JwBeamDatas.ToList()) await LoadBeamCollectionAsync(b);
+        }
+
         public async Task LoadBeamCollectionAsync(JwBeamData beamdata) 
         { 
             //using var context = CreateContext(); 
+            if (IsSqlServer)
+            {
+                context.Attach(beamdata);
+                string id = beamdata.Id;
+                context.LoadFresh(new[] { beamdata }, p => p.JwBeamVerticalDatas, context.JwBeamVerticalDatas.Where(v => v.JwBeamDataId == id));
+                context.LoadFresh(new[] { beamdata }, p => p.JwHoles, context.JwHoleDatas.Where(h => h.JwBeamDataId == id));
+                return;
+            }
             await LoadCollectionAsync(context, beamdata, p => p.JwBeamVerticalDatas);
             await LoadCollectionAsync(context, beamdata, p => p.JwHoles);
             //this.dbContext.Entry(bd).Collection(e => e.JwHoles).Load();

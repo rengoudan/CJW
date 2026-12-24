@@ -118,23 +118,28 @@ namespace JwData
         /// </summary>
         public static long DataVersion => Interlocked.Read(ref _dataVersion);
 
+        /// <summary>保存中（自動のやり直しをしない。ReadRetryStrategy）。</summary>
+        internal bool IsSaving { get; private set; }
+
         public override int SaveChanges(bool acceptAllChangesOnSuccess)
         {
             bool changed = ChangeTracker.HasChanges();
+            IsSaving = true;
             try { return changed && IsAuditing ? SaveAudited(acceptAllChangesOnSuccess) : base.SaveChanges(acceptAllChangesOnSuccess); }
-            finally { if (changed) Interlocked.Increment(ref _dataVersion); }
+            finally { IsSaving = false; if (changed) Interlocked.Increment(ref _dataVersion); }
         }
 
         public override async Task<int> SaveChangesAsync(bool acceptAllChangesOnSuccess, CancellationToken cancellationToken = default)
         {
             bool changed = ChangeTracker.HasChanges();
+            IsSaving = true;
             try
             {
                 return changed && IsAuditing
-                    ? await SaveAuditedAsync(acceptAllChangesOnSuccess, cancellationToken)
+                    ? SaveAudited(acceptAllChangesOnSuccess)
                     : await base.SaveChangesAsync(acceptAllChangesOnSuccess, cancellationToken);
             }
-            finally { if (changed) Interlocked.Increment(ref _dataVersion); }
+            finally { IsSaving = false; if (changed) Interlocked.Increment(ref _dataVersion); }
         }
 
         //public JwDataContext()

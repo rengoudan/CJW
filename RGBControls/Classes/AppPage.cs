@@ -33,6 +33,9 @@ namespace RGBControls.Classes
         /// <summary>旧 UIPage が持っていた FormClosed の代わり（ハンドル破棄時）。</summary>
         public event FormClosedEventHandler? FormClosed;
 
+        /// <summary>2026年12月24日 サーバーのデータが変わっていれば表示を最新にする（SQL Server のとき、MainForm.Remote.cs から呼ぶ）。</summary>
+        public virtual Task RefreshIfChangedAsync() => Task.CompletedTask;
+
         /// <summary>ページを閉じる前の通知（旧 UIPage.OnClosing の代わり。外壳からは呼ばれない）。</summary>
         protected virtual void OnClosing(CancelEventArgs e) { }
 

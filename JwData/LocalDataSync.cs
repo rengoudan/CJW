@@ -1,11 +1,8 @@
-using System.Data.Common;
 using System.Reflection;
 using System.Security.Cryptography;
 using System.Text;
 using JwCore;
 using Microsoft.EntityFrameworkCore;
-using Microsoft.EntityFrameworkCore.Metadata;
-using Microsoft.EntityFrameworkCore.Storage;
 
 namespace JwData
 {
@@ -86,7 +83,7 @@ namespace JwData
                 """);
             if (IsDone(server, sourceKey)) return null;
 
-            var result = new Copier(local, server, tx.GetDbTransaction(), user, progress).Run();
+            var result = new Copier(local, server, user, progress).Run();
 
             server.Database.ExecuteSql($"""
                 INSERT INTO JwLocalSyncs (SourceKey, MachineName, UserId, UserName, Time, Summary)
@@ -100,7 +97,6 @@ namespace JwData
         {
             private readonly JwDataContext _local;
             private readonly JwDataContext _server;
-            private readonly DbTransaction _tx;
             private readonly AuditUser _user;
             private readonly IProgress<(int, int)>? _progress;
             private readonly Result _result = new();
@@ -112,9 +108,9 @@ namespace JwData
             private readonly HashSet<string> _budgets = new();
             private int _done, _total;
 
-            public Copier(JwDataContext local, JwDataContext server, DbTransaction tx, AuditUser user, IProgress<(int, int)>? progress)
+            public Copier(JwDataContext local, JwDataContext server, AuditUser user, IProgress<(int, int)>? progress)
             {
-                (_local, _server, _tx, _user, _progress) = (local, server, tx, user, progress);
+                (_local, _server, _user, _progress) = (local, server, user, progress);
             }
 
             public Result Run()
@@ -133,8 +129,7 @@ namespace JwData
                 };
                 foreach (var t in types.Where(t => !handled.Contains(t.ClrType))) Invoke(nameof(CopyChildren), t.ClrType);
 
-                _server.WriteLogAsync(new JwOperationLog { Action = "同期", Target = "ローカルデータ", Detail = "この PC のローカルデータを同期しました。\n" + _result.Summary }, _user)
-                    .GetAwaiter().GetResult();
+                _server.WriteLog(new JwOperationLog { Action = "同期", Target = "ローカルデータ", Detail = "この PC のローカルデータを同期しました。\n" + _result.Summary }, _user);
                 return _result;
             }
 
@@ -169,13 +164,13 @@ namespace JwData
                 var existing = new Dictionary<string, long>();
                 foreach (var c in _server.JwCustomerDatas.AsNoTracking().OrderBy(c => c.Id).Select(c => new { c.Id, c.CompanyName }).ToList())
                     existing.TryAdd(c.CompanyName.Trim(), c.Id);
-                var insert = new Inserter<JwCustomerData>(this);
+                using var insert = new OrderedInserter<JwCustomerData>(_server, _user);
                 foreach (var c in Read<JwCustomerData>())
                 {
                     if (existing.TryGetValue(c.CompanyName.Trim(), out long id)) _result.CustomersReused++;
                     else
                     {
-                        id = insert.AddWithNewId(c, c.Id);
+                        _result.CustomerIds[c.Id] = insert.AddWithNewId(c);
                         _result.Customers++;
                         continue;
                     }
@@ -184,7 +179,7 @@ namespace JwData
 
                 // 解析設定（1 顧客 1 件）。サーバーの顧客に設定があれば、そちらを使う
                 var configured = _server.JwCustDesignConstDatas.AsNoTracking().Select(s => s.JwCustomerDataId).ToList().ToHashSet();
-                var settings = new Inserter<JwCustDesignConstData>(this);
+                using var settings = new OrderedInserter<JwCustDesignConstData>(_server, _user);
                 foreach (var s in Read<JwCustDesignConstData>())
                 {
                     if (s.JwCustomerDataId is { } old)
@@ -192,14 +187,14 @@ namespace JwData
                         if (!_result.CustomerIds.TryGetValue(old, out long id)) continue; // 顧客が削除済み
                         s.JwCustomerDataId = id;
                     }
-                    if (!configured.Contains(s.JwCustomerDataId)) settings.AddWithNewId(s, s.Id);
+                    if (!configured.Contains(s.JwCustomerDataId)) settings.AddWithNewId(s);
                 }
             }
 
             private void CopyMaterials()
             {
                 var types = _server.JwMaterialTypeDatas.AsNoTracking().ToList();
-                var insertType = new Inserter<JwMaterialTypeData>(this);
+                using var insertType = new OrderedInserter<JwMaterialTypeData>(_server, _user);
                 foreach (var t in Read<JwMaterialTypeData>())
                 {
                     var same = types.FirstOrDefault(x => x.Id == t.Id) ?? types.FirstOrDefault(x => x.MaterialTypeName == t.MaterialTypeName && x.MaterialType == t.MaterialType);
@@ -209,7 +204,7 @@ namespace JwData
                 insertType.Flush();
 
                 var materials = _server.JwMaterialDatas.AsNoTracking().ToList();
-                var insert = new Inserter<JwMaterialData>(this);
+                using var insert = new OrderedInserter<JwMaterialData>(_server, _user);
                 foreach (var m in Read<JwMaterialData>())
                 {
                     if (!_materialTypes.TryGetValue(m.JwMaterialTypeDataId, out var typeId)) continue;
@@ -239,7 +234,7 @@ namespace JwData
                 var skip = floors.Where(f => taken.Contains(f.Id)).Select(f => f.JwProjectMainDataId)
                     .Concat(budgets.Where(b => taken.Contains(b.Id)).Select(b => b.JwProjectMainDataId)).ToHashSet();
 
-                var insert = new Inserter<JwProjectMainData>(this);
+                using var insert = new OrderedInserter<JwProjectMainData>(_server, _user);
                 foreach (var p in Read<JwProjectMainData>())
                 {
                     if (skip.Contains(p.Id))
@@ -249,16 +244,16 @@ namespace JwData
                     }
                     p.JwCustomerDataId = p.JwCustomerDataId is { } c && _result.CustomerIds.TryGetValue(c, out long id) ? id : null;
                     long old = p.Id;
-                    long now = insert.AddWithNewId(p, old);
+                    long now = _projects[old] = insert.AddWithNewId(p);
                     _result.Projects++;
-                    _server.WriteLogAsync(new JwOperationLog
+                    _server.WriteLog(new JwOperationLog
                     {
                         Action = "同期", Target = "工事 " + p.ProjectName, ProjectId = now, ProjectName = p.ProjectName,
                         Detail = $"ローカルデータから同期（元の作成日：{p.CreationTime:yyyy/MM/dd}、図面 {floors.Count(f => f.JwProjectMainDataId == old)}件）",
-                    }, _user).GetAwaiter().GetResult();
+                    }, _user);
                 }
 
-                var insertFloor = new Inserter<JwProjectSubData>(this);
+                using var insertFloor = new OrderedInserter<JwProjectSubData>(_server, _user);
                 foreach (var s in Read<JwProjectSubData>())
                 {
                     if (!_projects.TryGetValue(s.JwProjectMainDataId, out long main)) continue;
@@ -270,7 +265,7 @@ namespace JwData
                 }
                 insertFloor.Flush();
 
-                var insertBudget = new Inserter<JwBudgetMainData>(this);
+                using var insertBudget = new OrderedInserter<JwBudgetMainData>(_server, _user);
                 foreach (var b in Read<JwBudgetMainData>())
                 {
                     if (!_projects.TryGetValue(b.JwProjectMainDataId, out long main)) continue;
@@ -295,7 +290,7 @@ namespace JwData
                 if (project == null && floor == null && beam == null && budget == null)
                     throw new InvalidOperationException("同期のしかたが決まっていない表です。LocalDataSync に追加してください。");
 
-                var insert = new Inserter<T>(this);
+                using var insert = new OrderedInserter<T>(_server, _user);
                 foreach (var row in Read<T>())
                 {
                     // 親を同期しなかった行（省略した工事のデータ・親が無い古いデータ）は送らない
@@ -322,104 +317,6 @@ namespace JwData
                     insert.Add(row);
                 }
                 insert.Flush();
-            }
-
-            /// <summary>
-            /// 行の追加。複数の INSERT を 1 回の通信にまとめ、渡した順に実行する
-            /// （EF の一括保存は主キー順に並べ替えるため、登録順＝RowNo が変わってしまう）。
-            /// </summary>
-            private sealed class Inserter<T> where T : class
-            {
-                private const int MaxParameters = 2000; // SQL Server の上限は 2100
-
-                private readonly Copier _owner;
-                private readonly List<(IProperty Property, RelationalTypeMapping Mapping)> _columns = new();
-                private readonly string _head;
-                private readonly StringBuilder _sql = new();
-                private DbCommand _command;
-
-                public Inserter(Copier owner)
-                {
-                    _owner = owner;
-                    var type = owner._server.Model.FindEntityType(typeof(T))!;
-                    var table = StoreObjectIdentifier.Table(type.GetTableName()!, type.GetSchema());
-                    var names = new List<string>();
-                    foreach (var p in type.GetProperties())
-                    {
-                        if (p.IsShadowProperty())
-                        {
-                            if (p.Name is not (CreatedId or CreatedName)) continue; // RowNo は自動採番、更新者は空
-                        }
-                        else if (p.IsPrimaryKey() && p.ClrType != typeof(string)) continue; // 番号はサーバーで付ける
-                        _columns.Add((p, p.GetRelationalTypeMapping()));
-                        names.Add($"[{p.GetColumnName(table)}]");
-                    }
-                    _head = $"INSERT INTO [{type.GetTableName()}] ({string.Join(", ", names)}) VALUES (";
-                    _command = NewCommand();
-                }
-
-                private const string CreatedId = JwDataContext.CreatedUserId;
-                private const string CreatedName = JwDataContext.CreatedUserName;
-
-                private DbCommand NewCommand()
-                {
-                    var c = _owner._server.Database.GetDbConnection().CreateCommand();
-                    c.Transaction = _owner._tx;
-                    c.CommandTimeout = 300;
-                    return c;
-                }
-
-                public void Add(T row)
-                {
-                    if (_command.Parameters.Count + _columns.Count > MaxParameters) Flush();
-                    Append(row);
-                }
-
-                /// <summary>番号を付け直す表（顧客・解析設定・工事）。新しい番号を返す。</summary>
-                public long AddWithNewId(T row, long oldId)
-                {
-                    Append(row);
-                    _command.CommandText = _sql + "SELECT CAST(SCOPE_IDENTITY() AS bigint);";
-                    long id = (long)_command.ExecuteScalar()!;
-                    Reset();
-                    if (typeof(T) == typeof(JwCustomerData)) _owner._result.CustomerIds[oldId] = id;
-                    if (typeof(T) == typeof(JwProjectMainData)) _owner._projects[oldId] = id;
-                    return id;
-                }
-
-                public void Flush()
-                {
-                    if (_sql.Length == 0) return;
-                    _command.CommandText = _sql.ToString();
-                    _command.ExecuteNonQuery();
-                    Reset();
-                }
-
-                private void Append(T row)
-                {
-                    _sql.Append(_head);
-                    for (int i = 0; i < _columns.Count; i++)
-                    {
-                        var (p, mapping) = _columns[i];
-                        object? value = p.Name switch
-                        {
-                            CreatedId => _owner._user.Id,
-                            CreatedName => JwDataContext.Cut(_owner._user.Name, 50),
-                            _ => p.GetGetter().GetClrValue(row),
-                        };
-                        string name = "@p" + _command.Parameters.Count;
-                        _command.Parameters.Add(mapping.CreateParameter(_command, name, value, p.IsNullable));
-                        _sql.Append(i == 0 ? "" : ", ").Append(name);
-                    }
-                    _sql.Append(");\n");
-                }
-
-                private void Reset()
-                {
-                    _command.Dispose();
-                    _command = NewCommand();
-                    _sql.Clear();
-                }
             }
         }
     }

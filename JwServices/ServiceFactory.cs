@@ -42,6 +42,7 @@ namespace JwServices
         /// </summary>
         public static void Initialize(string provider, string? connectionString = null, bool enableLogging = true)
         {
+            RemoteChanges.Reset();
             _instance = new ServiceFactory(provider, connectionString, enableLogging);
         }
 

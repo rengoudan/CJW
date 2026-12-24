@@ -5,7 +5,7 @@ namespace RGBControls.Pages
     /// <summary>
     /// 2026年12月21日 階ごとの梁全長の合計（梁の長さ Length の合計。梁統計の「総長」と同じ数え方）。
     /// ・階一覧の「梁全長(m)」「200×100(m)」「200×200(m)」列（幅は梁の WidthType。CSV の鋼材名と同じ判定）
-    /// ・階一覧の見出しに「2F 123.45 m・3F …・合計 …」
+    /// ・階一覧の見出しに合計
     /// 表示のみ（読み取りのみ。解析・出力は変えない）。
     /// </summary>
     public partial class NewProjectMainPage
@@ -40,15 +40,12 @@ namespace RGBControls.Pages
         private object? RenderFloorBeamLength200(object? value, object record, int rowIndex) =>
             record is JwProjectSubData sub && _floorBeamMm.TryGetValue(sub.Id, out var l) ? Meters(l.W200) : "";
 
-        /// <summary>見出し用「梁全長 2F 123.45 m・3F 98.76 m・合計 222.21 m」（階の並びは表と同じ）。</summary>
+        /// <summary>見出し用「梁全長 合計 222.21 m（200×100 …・200×200 …）」。階ごとの値は表の列にある（2026年12月24日 見出しでは省く）。</summary>
         private string FloorBeamLengthText(List<JwProjectSubData> floors)
         {
-            var parts = floors.Where(f => _floorBeamMm.ContainsKey(f.Id))
-                              .Select(f => $"{f.FloorName} {Meters(_floorBeamMm[f.Id].Total)} m").ToList();
-            if (parts.Count == 0) return "";
             var all = floors.Where(f => _floorBeamMm.ContainsKey(f.Id)).Select(f => _floorBeamMm[f.Id]).ToList();
-            string total = parts.Count > 1 ? $"・合計 {Meters(all.Sum(x => x.Total))} m" : "";
-            return "　梁全長 " + string.Join("・", parts) + total
+            if (all.Count == 0) return "";
+            return $"　梁全長 合計 {Meters(all.Sum(x => x.Total))} m"
                  + $"（200×100 {Meters(all.Sum(x => x.W100))} m・200×200 {Meters(all.Sum(x => x.W200))} m）";
         }
     }

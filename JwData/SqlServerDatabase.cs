@@ -71,6 +71,27 @@ namespace JwData
             }
         }
 
+        /// <summary>読み取りが、ほかの利用者の書き込みの終わりを待たない設定（READ_COMMITTED_SNAPSHOT）になっているか。</summary>
+        public static bool IsSnapshotReadOn(string connectionString)
+        {
+            using var conn = new SqlConnection(connectionString);
+            conn.Open();
+            using var cmd = conn.CreateCommand();
+            cmd.CommandText = "SELECT is_read_committed_snapshot_on FROM sys.databases WHERE database_id = DB_ID()";
+            return cmd.ExecuteScalar() is true;
+        }
+
+        /// <summary>上の設定を有効にする。ほかに接続があると失敗する（待ち続けたり、切断したりしない）。</summary>
+        public static void EnableSnapshotRead(string connectionString)
+        {
+            SqlConnection.ClearAllPools(); // 自分の接続が残っていても失敗するため
+            using var conn = new SqlConnection(new SqlConnectionStringBuilder(connectionString) { Pooling = false }.ConnectionString);
+            conn.Open();
+            using var cmd = conn.CreateCommand();
+            cmd.CommandText = "ALTER DATABASE CURRENT SET READ_COMMITTED_SNAPSHOT ON WITH NO_WAIT";
+            cmd.ExecuteNonQuery();
+        }
+
         /// <summary>データベース作成・テーブル作成／更新（未適用のマイグレーションを適用）。</summary>
         public static void Migrate(string connectionString)
         {

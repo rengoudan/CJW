@@ -25,7 +25,7 @@ namespace RGBControls.Classes
             foreach (var sub in subs)
             {
                 await service.LoadSubCollectionAsync(sub);
-                foreach (var b in sub.JwBeamDatas) await service.LoadBeamCollectionAsync(b); // 穴（CSV の元）
+                await service.LoadBeamCollectionsAsync(sub); // 穴（CSV の元）
                 result.Add((sub, ToFloor(sub)));
             }
             return OrderFloors(result);

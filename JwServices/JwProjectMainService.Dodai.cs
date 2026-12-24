@@ -19,16 +19,16 @@ namespace JwServices
         }
 
         public async Task<List<string>> GetDodaiBeamCodesAsync(long mainId) =>
-            await context.JwDodaiBeamCodeDatas.AsNoTracking()
+            context.JwDodaiBeamCodeDatas.AsNoTracking()
                 .Where(d => d.JwProjectMainDataId == mainId)
                 .OrderBy(d => d.SortNo)
                 .Select(d => d.BeamCode)
-                .ToListAsync();
+                .ToList();
 
         public async Task<DodaiStatus> GetDodaiStatusAsync(long mainId)
         {
-            int count = await context.JwDodaiBeamCodeDatas.AsNoTracking().CountAsync(d => d.JwProjectMainDataId == mainId);
-            bool none = await context.JwProjectMainDatas.AsNoTracking().Where(m => m.Id == mainId).Select(m => m.NoDodaiBeamCode).FirstOrDefaultAsync();
+            int count = context.JwDodaiBeamCodeDatas.AsNoTracking().Count(d => d.JwProjectMainDataId == mainId);
+            bool none = context.JwProjectMainDatas.AsNoTracking().Where(m => m.Id == mainId).Select(m => m.NoDodaiBeamCode).FirstOrDefault();
             return new DodaiStatus(count, none);
         }
 
@@ -39,6 +39,7 @@ namespace JwServices
         public Task<bool> SaveDodaiBeamCodesAsync(long mainId, IReadOnlyList<string> codes, bool noDodaiBeamCode) =>
             WriteAsync(async () =>
             {
+                if (IsSqlServer) LockExistingProject(mainId); // 同時に登録すると二重になる
                 var old = await GetAllAsync<JwDodaiBeamCodeData>(d => d.JwProjectMainDataId == mainId);
                 var oldCodes = old.OrderBy(d => d.SortNo).Select(d => d.BeamCode).ToList();
                 bool changed = !oldCodes.OrderBy(c => c, StringComparer.Ordinal)
@@ -54,13 +55,13 @@ namespace JwServices
                 var main = await GetByIdAsync<JwProjectMainData>(mainId);
                 if (main != null) main.NoDodaiBeamCode = codes.Count == 0 && noDodaiBeamCode;
 
-                await context.SaveChangesAsync();
+                context.SaveChanges();
                 return changed;
             });
 
         /// <summary>解析済みの階の数（土台梁符号を変えたあと、付け直しを勧めるかの判定用）</summary>
-        public Task<int> GetParsedFloorCountAsync(long mainId) =>
-            context.JwProjectSubDatas.AsNoTracking().CountAsync(s => s.JwProjectMainDataId == mainId);
+        public async Task<int> GetParsedFloorCountAsync(long mainId) =>
+            context.JwProjectSubDatas.AsNoTracking().Count(s => s.JwProjectMainDataId == mainId);
 
         public Task UnifyBeamCode(long mainid) => WriteAsync(() => UnifyBeamCodeCore(mainid));
 
@@ -72,7 +73,8 @@ namespace JwServices
         /// </summary>
         private async Task UnifyBeamCodeCore(long mainid)
         {
-            var subIds = await context.JwProjectSubDatas.Where(p => p.JwProjectMainDataId == mainid).Select(s => s.Id).ToListAsync();
+            if (IsSqlServer) LockExistingProject(mainid);
+            var subIds = context.JwProjectSubDatas.Where(p => p.JwProjectMainDataId == mainid).Select(s => s.Id).ToList();
             var beams = (await GetAllAsync<JwBeamData>(p => subIds.Contains(p.JwProjectSubDataId)))
                 .Where(b => !string.IsNullOrEmpty(b.InitialBeamCode) || !string.IsNullOrEmpty(b.RawInitialBeamCode)).ToList();
             var reserved = BeamCodeRules.BuildReserved(await GetDodaiBeamCodesAsync(mainid));
@@ -85,7 +87,7 @@ namespace JwServices
                 b.IsDodaiShifted = shifted;
             }
             BeamCodeRules.Assign(beams, b => b.InitialBeamCode, b => b.IsDodaiShifted, b => b.BeamSignature, (b, code) => b.BeamCode = code);
-            await context.SaveChangesAsync();
+            context.SaveChanges();
         }
     }
 }

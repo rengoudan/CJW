@@ -90,8 +90,7 @@ namespace RGBControls.Pages
                 foreach (var sub in floors)
                 {
                     await JwProjectMainService.LoadSubCollectionAsync(sub);
-                    foreach (var bd in sub.JwBeamDatas)
-                        await JwProjectMainService.LoadBeamCollectionAsync(bd);
+                    await JwProjectMainService.LoadBeamCollectionsAsync(sub);
 
                     // 2026年12月10日 まとめる：この階の梁ブロックを足していく（ファイル頭は最初の 1 回だけ）
                     if (csvSingle && !(skipExisting && singleConflict))

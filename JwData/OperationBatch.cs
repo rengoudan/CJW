@@ -66,17 +66,21 @@ namespace JwData
 
         private readonly string _name;
         private readonly List<Change> _changes = new();
+        private readonly Dictionary<Type, int> _deleted = new();
 
         public OperationBatch(string name) { _name = name; }
 
         public void Add(EntityState state, object entity, List<ValueChange>? values) => _changes.Add(new Change(state, entity, values));
+
+        /// <summary>まとめて消した行（件数だけ。何を消した操作かは、一緒に Add した図面・工事で決まる）。</summary>
+        public void AddDeleted(Type type, int count) => _deleted[type] = _deleted.GetValueOrDefault(type) + count;
 
         /// <summary>この操作で追加・削除した行、出力回数だけの変更なら false。</summary>
         public bool ShouldTouch(Type type, object id) =>
             !_changes.Any(c => c.Entity.GetType() == type && c.State != EntityState.Modified && Equals(Get(c.Entity, "Id"), id))
             && _changes.Any(c => c.State != EntityState.Modified || c.Values!.Any(v => v.Property != "ExportCount"));
 
-        public async Task<JwOperationLog?> BuildAsync(JwDataContext db)
+        public JwOperationLog? Build(JwDataContext db)
         {
             var visible = _changes
                 .Select(c => c.Values == null ? c : c with { Values = c.Values.Where(v => !Hidden.Contains(v.Property)).ToList() })
@@ -99,19 +103,20 @@ namespace JwData
                 log.Action = states.Count > 1 ? "変更" : states[0] switch { EntityState.Added => "追加", EntityState.Deleted => "削除", _ => "変更" };
             }
 
-            var beams = await LoadBeamsAsync(db, main).ConfigureAwait(false);
-            await SetPlaceAsync(db, log, main, beams).ConfigureAwait(false);
+            var beams = LoadBeams(db, main);
+            SetPlace(db, log, main, beams);
 
             string label = Label(main[0].Entity.GetType());
             log.Target = main.Count == 1 ? $"{label} {Name(main[0].Entity, beams)}".Trim() : $"{label} {main.Count}件";
-            log.Detail = Describe(main, visible.Except(main).ToList(), beams);
+            log.Detail = Describe(main, visible.Except(main).ToList(), beams, _deleted);
             return log;
         }
 
         private static List<Change> Pick(List<Change> changes, Type type, EntityState state) =>
             changes.Where(c => c.State == state && c.Entity.GetType() == type).ToList();
 
-        private static string Describe(List<Change> main, List<Change> others, Dictionary<string, (string Code, string? FloorId)> beams)
+        private static string Describe(List<Change> main, List<Change> others, Dictionary<string, (string Code, string? FloorId)> beams,
+            Dictionary<Type, int> deleted)
         {
             var lines = new List<string>();
             foreach (var c in main)
@@ -130,16 +135,17 @@ namespace JwData
                 lines.RemoveRange(MaxLines, rest);
                 lines.Add($"ほか {rest} 件");
             }
-            var groups = others.GroupBy(c => (Type: c.Entity.GetType(), c.State))
-                .OrderBy(g => Array.FindIndex(Types, t => t.Type == g.Key.Type)).ThenBy(g => g.Key.State)
-                .Select(g => $"{Label(g.Key.Type)} {g.Count()}件{(g.Key.State == EntityState.Modified ? "変更" : g.Key.State == EntityState.Deleted ? "削除" : "")}")
+            var groups = others.GroupBy(c => (Type: c.Entity.GetType(), c.State)).Select(g => (g.Key.Type, g.Key.State, Count: g.Count()))
+                .Concat(deleted.Select(d => (Type: d.Key, State: EntityState.Deleted, Count: d.Value)))
+                .OrderBy(g => Array.FindIndex(Types, t => t.Type == g.Type)).ThenBy(g => g.State)
+                .Select(g => $"{Label(g.Type)} {g.Count}件{(g.State == EntityState.Modified ? "変更" : g.State == EntityState.Deleted ? "削除" : "")}")
                 .ToList();
             if (groups.Count > 0) lines.Add(string.Join("、", groups));
             return string.Join("\n", lines);
         }
 
         /// <summary>穴・接続の親の梁（番号と階）。</summary>
-        private async Task<Dictionary<string, (string Code, string? FloorId)>> LoadBeamsAsync(JwDataContext db, List<Change> main)
+        private Dictionary<string, (string Code, string? FloorId)> LoadBeams(JwDataContext db, List<Change> main)
         {
             var result = new Dictionary<string, (string, string?)>();
             var ids = main.Select(c => Get(c.Entity, "JwBeamDataId") as string).OfType<string>().Distinct().ToList();
@@ -147,14 +153,14 @@ namespace JwData
             foreach (var b in _changes.Select(c => c.Entity).OfType<JwBeamData>()) result[b.Id] = (b.BeamCode, b.JwProjectSubDataId);
             var missing = ids.Where(i => !result.ContainsKey(i)).Take(100).ToList();
             if (missing.Count > 0)
-                foreach (var b in await db.JwBeamDatas.AsNoTracking().Where(b => missing.Contains(b.Id))
-                             .Select(b => new { b.Id, b.BeamCode, b.JwProjectSubDataId }).ToListAsync().ConfigureAwait(false))
+                foreach (var b in db.JwBeamDatas.AsNoTracking().Where(b => missing.Contains(b.Id))
+                             .Select(b => new { b.Id, b.BeamCode, b.JwProjectSubDataId }).ToList())
                     result[b.Id] = (b.BeamCode, b.JwProjectSubDataId);
             return result;
         }
 
         /// <summary>どの工事・どの階か（複数の階にまたがるときは工事だけ）。</summary>
-        private async Task SetPlaceAsync(JwDataContext db, JwOperationLog log, List<Change> main, Dictionary<string, (string Code, string? FloorId)> beams)
+        private void SetPlace(JwDataContext db, JwOperationLog log, List<Change> main, Dictionary<string, (string Code, string? FloorId)> beams)
         {
             var floorIds = main.Select(c => c.Entity is JwProjectSubData s ? s.Id
                     : Get(c.Entity, "JwProjectSubDataId") as string
@@ -167,8 +173,8 @@ namespace JwData
                 string id = floorIds[0];
                 var floor = _changes.Select(c => c.Entity).OfType<JwProjectSubData>().Where(s => s.Id == id)
                                 .Select(s => new { s.FloorName, s.JwProjectMainDataId }).FirstOrDefault()
-                            ?? await db.JwProjectSubDatas.AsNoTracking().Where(s => s.Id == id)
-                                .Select(s => new { s.FloorName, s.JwProjectMainDataId }).FirstOrDefaultAsync().ConfigureAwait(false);
+                            ?? db.JwProjectSubDatas.AsNoTracking().Where(s => s.Id == id)
+                                .Select(s => new { s.FloorName, s.JwProjectMainDataId }).FirstOrDefault();
                 projectId ??= floor?.JwProjectMainDataId;
                 if (floorIds.Count == 1)
                 {
@@ -177,14 +183,14 @@ namespace JwData
                 }
             }
             if (projectId == null && Get(main[0].Entity, "JwBudgetMainDataId") is string budgetId)
-                projectId = await db.JwBudgetMainDatas.AsNoTracking().Where(b => b.Id == budgetId)
-                    .Select(b => (long?)b.JwProjectMainDataId).FirstOrDefaultAsync().ConfigureAwait(false);
+                projectId = db.JwBudgetMainDatas.AsNoTracking().Where(b => b.Id == budgetId)
+                    .Select(b => (long?)b.JwProjectMainDataId).FirstOrDefault();
             if (projectId is not { } pid) return;
 
             log.ProjectId = pid;
             log.ProjectName = _changes.Select(c => c.Entity).OfType<JwProjectMainData>().FirstOrDefault(p => p.Id == pid)?.ProjectName
-                              ?? await db.JwProjectMainDatas.AsNoTracking().Where(p => p.Id == pid).Select(p => p.ProjectName)
-                                  .FirstOrDefaultAsync().ConfigureAwait(false) ?? "";
+                              ?? db.JwProjectMainDatas.AsNoTracking().Where(p => p.Id == pid).Select(p => p.ProjectName)
+                                  .FirstOrDefault() ?? "";
         }
 
         private static string Label(Type type) => Types.FirstOrDefault(t => t.Type == type).Label ?? type.Name;

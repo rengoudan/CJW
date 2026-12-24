@@ -44,7 +44,7 @@ namespace JwServices
                                                        && !context.JwHoleDatas.Any(h => h.JwBeamDataId == b.Id)),
                 GDrop = context.JwBeamDatas.Count(b => b.JwProjectSubDataId == s.Id && b.HasDroppedGExtraHole),
             });
-            var rows = await q.ToListAsync();
+            var rows = q.ToList();
             return rows.Select(r => new FloorCheck(r.Id, r.JwProjectMainDataId, r.Pillars, r.Beams, r.NoHole, r.GDrop)).ToList();
         }
 
@@ -55,6 +55,9 @@ namespace JwServices
         public Dictionary<string, int> GetSavedHoleCounts(IEnumerable<string> beamIds)
         {
             var ids = beamIds.Where(i => !string.IsNullOrEmpty(i)).Distinct().ToList();
+            if (IsSqlServer) // 1 回にまとめる
+                return context.JwBeamDatas.AsNoTracking().Where(b => ids.Contains(b.Id))
+                    .Select(b => new { b.Id, Count = context.JwHoleDatas.Count(h => h.JwBeamDataId == b.Id) }).ToDictionary(b => b.Id, b => b.Count);
             var result = context.JwBeamDatas.AsNoTracking().Where(b => ids.Contains(b.Id)).Select(b => b.Id).ToList()
                 .ToDictionary(id => id, _ => 0);
             foreach (var g in context.JwHoleDatas.AsNoTracking().Where(h => ids.Contains(h.JwBeamDataId))
@@ -76,10 +79,10 @@ namespace JwServices
         /// <summary>CSV 導出に成功したときに呼ぶ。更新後の回数を返す（階が見つからなければ -1）。</summary>
         public Task<int> IncrementExportCountAsync(string subId) => WriteAsync(async () =>
         {
-            var sub = await context.JwProjectSubDatas.FindAsync(subId);
+            var sub = context.JwProjectSubDatas.Find(subId);
             if (sub == null) return -1;
             sub.ExportCount += 1;
-            await context.SaveChangesAsync();
+            context.SaveChanges();
             return sub.ExportCount;
         });
     }

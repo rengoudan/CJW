@@ -77,30 +77,30 @@ namespace JwData
         public void DiscardOperation() => _operation = null;
 
         /// <summary>まとめた変更を操作履歴に書く（コミットの直前に呼ぶ）。</summary>
-        public async Task CompleteOperationAsync()
+        public void CompleteOperation()
         {
             var batch = _operation;
             _operation = null;
             if (batch == null || AuditUser.Current is not { } user) return;
-            var log = await batch.BuildAsync(this).ConfigureAwait(false);
+            var log = batch.Build(this);
             if (log == null) return;
-            await WriteLogAsync(log, user).ConfigureAwait(false);
+            WriteLog(log, user);
 
             // 梁・穴だけを変えたときも、その階と工事の最終更新者を残す
             if (log.ProjectId is { } projectId && batch.ShouldTouch(typeof(JwProjectMainData), projectId))
-                await TouchAsync(JwProjectMainDatas.Where(p => p.Id == projectId), user).ConfigureAwait(false);
+                Touch(JwProjectMainDatas.Where(p => p.Id == projectId), user);
             if (log.FloorId is { } floorId && batch.ShouldTouch(typeof(JwProjectSubData), floorId))
-                await TouchAsync(JwProjectSubDatas.Where(s => s.Id == floorId), user).ConfigureAwait(false);
+                Touch(JwProjectSubDatas.Where(s => s.Id == floorId), user);
         }
 
-        private static Task<int> TouchAsync<T>(IQueryable<T> rows, AuditUser user) where T : class =>
-            rows.ExecuteUpdateAsync(s => s
+        private static int Touch<T>(IQueryable<T> rows, AuditUser user) where T : class =>
+            rows.ExecuteUpdate(s => s
                 .SetProperty(e => EF.Property<long?>(e, UpdatedUserId), user.Id)
                 .SetProperty(e => EF.Property<string?>(e, UpdatedUserName), user.Name)
                 .SetProperty(e => EF.Property<DateTime?>(e, UpdatedTime), _ => DateTime.Now));
 
         /// <summary>変更追跡を通さずに書く（画面が持っている未保存の変更を巻き込まない）。</summary>
-        internal Task WriteLogAsync(JwOperationLog log, AuditUser user) => Database.ExecuteSqlAsync($"""
+        internal void WriteLog(JwOperationLog log, AuditUser user) => Database.ExecuteSql($"""
             INSERT INTO JwOperationLogs (Time, UserId, UserName, MachineName, Action, Target, ProjectId, ProjectName, FloorId, FloorName, Detail)
             VALUES (SYSDATETIME(), {user.Id}, {Cut(user.Name, 50)}, {Cut(Environment.MachineName, 100)}, {Cut(log.Action, 20)}, {Cut(log.Target, 200)},
                     {log.ProjectId}, {Cut(log.ProjectName, 200)}, {log.FloorId}, {Cut(log.FloorName, 100)}, {log.Detail})
@@ -113,7 +113,7 @@ namespace JwData
         /// 追跡していないエンティティを更新する前に呼ぶ。元の値をデータベースから読み、変わった列が分かるようにする
         /// （隠し列はエンティティに無いので、読まないまま全列を書くと消えてしまう）。
         /// </summary>
-        public async Task AttachForUpdateAsync<T>(T entity) where T : class
+        public void AttachForUpdate<T>(T entity) where T : class
         {
             if (!Database.IsSqlServer())
             {
@@ -123,7 +123,7 @@ namespace JwData
             var entry = Entry(entity);
             if (entry.State != EntityState.Detached) return; // 追跡中のものを Attach すると、元の値が今の値で上書きされて変更が分からなくなる
             Set<T>().Attach(entity);
-            var stored = await entry.GetDatabaseValuesAsync();
+            var stored = entry.GetDatabaseValues();
             if (stored == null) return;
             entry.OriginalValues.SetValues(stored);
             foreach (var p in entry.Properties)
@@ -192,34 +192,8 @@ namespace JwData
                 int n = base.SaveChanges(acceptAllChangesOnSuccess);
                 if (own)
                 {
-                    Task.Run(CompleteOperationAsync).GetAwaiter().GetResult();
+                    CompleteOperation();
                     tx?.Commit();
-                }
-                return n;
-            }
-            catch
-            {
-                if (own) DiscardOperation();
-                throw;
-            }
-            finally { ChangeTracker.AutoDetectChangesEnabled = detect; }
-        }
-
-        private async Task<int> SaveAuditedAsync(bool acceptAllChangesOnSuccess, CancellationToken cancellationToken)
-        {
-            bool own = _operation == null;
-            await using var tx = own && Database.CurrentTransaction == null ? await Database.BeginTransactionAsync(cancellationToken) : null;
-            bool detect = ChangeTracker.AutoDetectChangesEnabled;
-            if (own) BeginOperation("Save");
-            try
-            {
-                ChangeTracker.AutoDetectChangesEnabled = false;
-                CollectChanges(AuditUser.Current!);
-                int n = await base.SaveChangesAsync(acceptAllChangesOnSuccess, cancellationToken);
-                if (own)
-                {
-                    await CompleteOperationAsync();
-                    if (tx != null) await tx.CommitAsync(cancellationToken);
                 }
                 return n;
             }

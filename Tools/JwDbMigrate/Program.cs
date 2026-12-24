@@ -22,6 +22,7 @@ try
         ["add", var name] => Add(name),
         ["update", .. var options] when options.All(o => o is "--yes" or "--allow-drop") =>
             Update(options.Contains("--yes"), options.Contains("--allow-drop")),
+        ["snapshot-read", .. var options] when options.All(o => o is "--yes") => SnapshotRead(options.Contains("--yes")),
         _ => Usage(),
     };
 }
@@ -37,6 +38,7 @@ static int Usage()
           dotnet run --project Tools/JwDbMigrate -- status                          查看实体类・迁移・服务器是否一致（只读）
           dotnet run --project Tools/JwDbMigrate -- add <名称>                      实体类改动后，生成 SQL Server／SQLite 的迁移
           dotnet run --project Tools/JwDbMigrate -- update [--yes] [--allow-drop]   同步到服务器（没有数据库时自动创建）
+          dotnet run --project Tools/JwDbMigrate -- snapshot-read [--yes]           让读取不等待别人的写入（只需一次，没有人使用时执行）
         连接字符串用环境变量 {ConnectionVariable} 指定。
         """);
     return 2;
@@ -61,7 +63,34 @@ static int Status()
         return 0;
     }
     Console.WriteLine("服务器：" + Target(cs));
-    return Describe(SqlServerDatabase.Check(cs), cs) ? 0 : 1;
+    var state = SqlServerDatabase.Check(cs);
+    if (!Describe(state, cs)) return 1;
+    if (state.Status != SqlServerDatabase.Status.DatabaseMissing) DescribeSnapshotRead(cs);
+    return 0;
+}
+
+// 由本工具或客户端创建的数据库默认已开启；事先手动建好的空库通常没有开启
+static bool DescribeSnapshotRead(string cs)
+{
+    bool on = SqlServerDatabase.IsSnapshotReadOn(cs);
+    Console.WriteLine(on ? "并发读取：已开启（读取不等待别人的写入）。" : "并发读取：未开启。别人取込图纸时，读取会等待。建议运行 snapshot-read。");
+    return on;
+}
+
+static int SnapshotRead(bool yes)
+{
+    if (Connection() is not { } cs) return Fail($"请先设置环境变量 {ConnectionVariable}。");
+    Console.WriteLine("服务器：" + Target(cs));
+    if (DescribeSnapshotRead(cs)) return 0;
+    if (!yes)
+    {
+        if (Console.IsInputRedirected) return Fail("无法询问确认，请加 --yes。");
+        Console.Write("所有客户端和 JwLicenseServer 都已关闭？现在开启？(y/N) ");
+        if (!string.Equals(Console.ReadLine()?.Trim(), "y", StringComparison.OrdinalIgnoreCase)) return Fail("已取消，服务器没有变化。");
+    }
+    try { SqlServerDatabase.EnableSnapshotRead(cs); }
+    catch (SqlException ex) { return Fail("没有开启，服务器没有变化。请关闭所有客户端和 JwLicenseServer 后再试。\n" + ex.Message); }
+    return DescribeSnapshotRead(cs) ? 0 : 1;
 }
 
 static int Add(string name)
@@ -102,6 +131,7 @@ static int Update(bool yes, bool allowDrop)
     Console.WriteLine("服务器：" + Target(cs));
     var before = SqlServerDatabase.Check(cs);
     if (!Describe(before, cs)) return 1;
+    if (before.Status != SqlServerDatabase.Status.DatabaseMissing) DescribeSnapshotRead(cs);
     if (before.Status == SqlServerDatabase.Status.Ready) return 0;
 
     if (before.Status == SqlServerDatabase.Status.NeedsUpgrade)

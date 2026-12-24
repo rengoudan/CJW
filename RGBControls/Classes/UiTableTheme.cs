@@ -3,22 +3,21 @@ using System.Runtime.CompilerServices;
 namespace RGBControls.Classes
 {
     /// <summary>
-    /// 2026年11月22日 表の配色を窓の配色（SunnyUI 既定の青テーマ）にそろえる（表示のみ。解析・出力には関与しない）。
+    /// 2026年11月22日 すべての表の配色をそろえる（表示のみ。解析・出力には関与しない）。
     /// 原来 SunnyUI 的表格是蓝色表头，AntdUI 的表格（工事・階一览、梁统计、楼层标签页、基础数据）和普通 DataGridView、ListView 是灰色表头；
     /// 选中行有的用系统高亮色（随 Windows 设置变化），有的用 AntdUI 默认色。这里统一：
-    ///   表头：主色（标题栏同色）底 + 白字　隔行：浅蓝　选中行：浅蓝 + 深色字　悬停：更浅的蓝
+    ///   2026年12月24日 表头：浅灰底 + 深色字（青は主なボタン・リンク・選択だけに使う）　隔行：极浅灰　选中行：浅蓝 + 深色字　悬停：更浅的蓝
     /// 生效时机同 <see cref="UiHook"/>（窗体显示前，之后追加的表格也会处理）。
     /// </summary>
     public static class UiTableTheme
     {
-        /// <summary>主色：SunnyUI の標題バー・既存の表ヘッダーと同じ色。</summary>
-        public static readonly Color Primary = Color.FromArgb(80, 160, 255);
-        public static readonly Color HeaderFore = Color.White;
-        public static readonly Color Stripe = Color.FromArgb(235, 243, 255);
-        public static readonly Color Selected = Color.FromArgb(155, 200, 255);
-        public static readonly Color Hover = Color.FromArgb(225, 238, 255);
+        public static readonly Color HeaderBack = Color.FromArgb(241, 244, 248);
+        public static readonly Color HeaderFore = Color.FromArgb(55, 65, 81);
+        public static readonly Color Stripe = Color.FromArgb(248, 250, 252);
+        public static readonly Color Selected = Color.FromArgb(204, 226, 255);
+        public static readonly Color Hover = Color.FromArgb(236, 244, 255);
         public static readonly Color TextDark = Color.FromArgb(48, 48, 48);
-        public static readonly Color LightBorder = Color.FromArgb(200, 222, 255);
+        public static readonly Color LightBorder = Color.FromArgb(222, 226, 232);
 
         private static bool _installed;
         private static readonly ConditionalWeakTable<ListView, object> OwnerDrawn = new();
@@ -43,7 +42,7 @@ namespace RGBControls.Classes
 
         private static void FixAntdTable(AntdUI.Table t)
         {
-            t.ColumnBack = Primary;
+            t.ColumnBack = HeaderBack;
             t.ColumnFore = HeaderFore;
             t.RowSelectedBg = Selected;
             t.RowSelectedFore = TextDark;
@@ -56,21 +55,20 @@ namespace RGBControls.Classes
         {
             // 旧 SunnyUI の表は無くなったため、すべての DataGridView に適用
             {
-                // SunnyUI の表は既に青ヘッダー・縞模様なので、普通の DataGridView だけ合わせる
                 g.EnableHeadersVisualStyles = false;
                 g.ColumnHeadersBorderStyle = DataGridViewHeaderBorderStyle.Single;
-                g.ColumnHeadersDefaultCellStyle.BackColor = Primary;
+                g.ColumnHeadersDefaultCellStyle.BackColor = HeaderBack;
                 g.ColumnHeadersDefaultCellStyle.ForeColor = HeaderFore;
                 g.AlternatingRowsDefaultCellStyle.BackColor = Stripe;
                 g.BackgroundColor = Color.White;
                 g.GridColor = LightBorder;
-                // 行見出し：SunnyUI の表と同じく浅い青、選択時は主色
+                // 行見出し：縞と同じ色、選択時は選択行と同じ色
                 g.RowHeadersDefaultCellStyle.BackColor = Stripe;
-                g.RowHeadersDefaultCellStyle.SelectionBackColor = Primary;
-                g.RowHeadersDefaultCellStyle.SelectionForeColor = HeaderFore;
+                g.RowHeadersDefaultCellStyle.SelectionBackColor = Selected;
+                g.RowHeadersDefaultCellStyle.SelectionForeColor = TextDark;
             }
             // 見出しは選択されても色を変えない
-            g.ColumnHeadersDefaultCellStyle.SelectionBackColor = Primary;
+            g.ColumnHeadersDefaultCellStyle.SelectionBackColor = HeaderBack;
             g.ColumnHeadersDefaultCellStyle.SelectionForeColor = HeaderFore;
             // 選択行：システムの強調色（Windows の設定で変わる）ではなく、テーマの浅い青
             SetSelection(g.DefaultCellStyle, force: true);
@@ -127,7 +125,7 @@ namespace RGBControls.Classes
 
         private static void DrawHeader(object? sender, DrawListViewColumnHeaderEventArgs e)
         {
-            using (var back = new SolidBrush(Primary)) e.Graphics.FillRectangle(back, e.Bounds);
+            using (var back = new SolidBrush(HeaderBack)) e.Graphics.FillRectangle(back, e.Bounds);
             using (var sep = new Pen(LightBorder))
                 e.Graphics.DrawLine(sep, e.Bounds.Right - 1, e.Bounds.Top + 3, e.Bounds.Right - 1, e.Bounds.Bottom - 4);
 

@@ -78,7 +78,7 @@ namespace RGBJWMain.Pages
         private Control BuildHeader()
         {
             var panel = new Panel { Dock = DockStyle.Fill, Margin = new Padding(0) };
-            var title = new WLabel { Text = "ワークベンチ", AutoSize = true, ForeColor = Ink, Font = new Font("Microsoft Sans Serif", 17f, FontStyle.Bold), Location = new Point(0, S(6)) };
+            var title = new WLabel { Text = "ホーム", AutoSize = true, ForeColor = Ink, Font = new Font("Microsoft Sans Serif", 17f, FontStyle.Bold), Location = new Point(0, S(6)) };
             _dateLabel = new WLabel { AutoSize = true, ForeColor = Muted, Font = new Font("Microsoft Sans Serif", 10f) };
             panel.Controls.Add(title);
             panel.Controls.Add(_dateLabel);
@@ -89,28 +89,29 @@ namespace RGBJWMain.Pages
             actions.Controls.Add(ActionButton("図面を取り込む", AntdUI.TTypeMini.Default, async () => await PickAndRunAsync("図面を取り込む工事を選択", id => _host!.ImportAsync(id), importable: true)));
             actions.Controls.Add(ActionButton("梁統計", AntdUI.TTypeMini.Default, async () => await PickAndRunAsync("梁統計を表示する工事を選択", id => _host!.BeamStatsAsync(id), parsedOnly: true)));
             actions.Controls.Add(ActionButton("一括出力", AntdUI.TTypeMini.Default, async () => await PickAndRunAsync("一括出力する工事を選択", id => _host!.BatchExportAsync(id), parsedOnly: true)));
-            actions.Controls.Add(ActionButton("更新", AntdUI.TTypeMini.Default, async () => await ReloadHomeAsync(), ghost: true));
+            actions.Controls.Add(ActionButton("更新", AntdUI.TTypeMini.Default, async () => { _summaryStamp = null; await ReloadHomeAsync(); }, ghost: true));
             panel.Controls.Add(actions);
 
             // 2026年12月11日 機能の入口（カード）は左のメニューと重複するため表示しない
 
-            panel.Layout += (s, e) =>
+            // 2026年12月24日 行の高さは見出しのレイアウト中に変えない（変えても反映されず、窓を元の大きさに戻すとボタンが下にずれて切れていた）
+            void Fit()
             {
                 _dateLabel.Location = new Point(title.Right + S(12), title.Bottom - _dateLabel.Height - S(3));
                 // 日付の右側に収まる幅で折り返す
-                int left = _dateLabel.Right + S(24);
-                int maxW = Math.Max(S(220), panel.ClientSize.Width - left);
+                int width = _root.ClientSize.Width - _root.Padding.Horizontal;
+                int maxW = Math.Max(S(220), width - (_dateLabel.Right + S(24)));
                 if (actions.MaximumSize.Width != maxW) actions.MaximumSize = new Size(maxW, 0);
 
                 // 折り返した分だけ見出し行を高くする（既定 58 を下限にする）
-                if (_root != null && _root.RowStyles.Count > 0)
-                {
-                    int rowH = Math.Max(S(58), actions.Height + S(12));
-                    if (_root.RowStyles[0].Height != rowH) _root.RowStyles[0].Height = rowH;
-                }
-
-                actions.Location = new Point(Math.Max(0, panel.ClientSize.Width - actions.Width), Math.Max(0, (panel.ClientSize.Height - actions.Height) / 2));
-            };
+                int rowH = Math.Max(S(58), actions.Height + S(12));
+                if (_root.RowStyles[0].Height != rowH) _root.RowStyles[0].Height = rowH;
+                actions.Location = new Point(Math.Max(0, width - actions.Width), (rowH - actions.Height) / 2);
+            }
+            _root.SizeChanged += (s, e) => Fit();
+            _dateLabel.SizeChanged += (s, e) => Fit();
+            actions.SizeChanged += (s, e) => Fit();
+            title.SizeChanged += (s, e) => Fit();
             return panel;
         }
 
@@ -122,6 +123,7 @@ namespace RGBJWMain.Pages
         private Control BuildKpis()
         {
             var grid = new TableLayoutPanel { Dock = DockStyle.Fill, ColumnCount = 5, RowCount = 1, Margin = new Padding(0, S(4), 0, S(8)) };
+            grid.RowStyles.Add(new RowStyle(SizeType.Percent, 100)); // 指定が無いとカードが行より高くなり、下の枠が切れる
             for (int i = 0; i < 5; i++) grid.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 20));
             string[] titles = { "進行中の工事", "未取り込みの階", "要確認の階", "CSV未出力の階", "今月の取り込み" };
             for (int i = 0; i < titles.Length; i++)
@@ -154,6 +156,7 @@ namespace RGBJWMain.Pages
         private Control BuildLists()
         {
             var grid = new TableLayoutPanel { Dock = DockStyle.Fill, ColumnCount = 2, RowCount = 1, Margin = new Padding(0, 0, 0, S(8)) };
+            grid.RowStyles.Add(new RowStyle(SizeType.Percent, 100));
             grid.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 55));
             grid.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 45));
 
@@ -254,6 +257,26 @@ namespace RGBJWMain.Pages
             public string LastText => Last.ToString("yyyy/MM/dd");
         }
 
+        /// <summary>2026年12月24日 _summary を読んだときのサーバーの状態（SQL Server のときだけ）。</summary>
+        private string? _summaryStamp;
+
+        public override Task RefreshIfChangedAsync() => ReloadHomeAsync();
+
+        /// <summary>SQL Server：サーバーに変更があるときだけ、画面と別の接続で裏で読む（画面が止まらない）。SQLite は従来どおり。</summary>
+        private async Task<HomeSummary> LoadSummaryAsync()
+        {
+            if (!DatabaseStartup.IsRemote) return await Service.GetHomeSummaryAsync();
+            var stamp = await RemoteChanges.ReadAsync(force: _summaryStamp == null);
+            if (_summary != null && stamp == _summaryStamp) return _summary;
+            var summary = await Task.Run(async () =>
+            {
+                using var db = ServiceFactory.GetInstance().CreateContext();
+                return await new JwProjectMainService(db).GetHomeSummaryAsync();
+            });
+            _summaryStamp = stamp;
+            return summary;
+        }
+
         /// <summary>集計を読み直して表示を更新する。表示中・操作の後に呼ぶ。</summary>
         public async Task ReloadHomeAsync()
         {
@@ -265,7 +288,7 @@ namespace RGBJWMain.Pages
                 do
                 {
                     _reloadAgain = false;
-                    _summary = await Service.GetHomeSummaryAsync();
+                    _summary = await LoadSummaryAsync();
                     Render(_summary);
                 } while (_reloadAgain);
             }

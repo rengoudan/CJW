@@ -61,6 +61,14 @@ namespace RGBControls
 
             menuHost.Controls.Add(_navMenu);
             side.Controls.Add(menuHost);
+            // 2026年12月24日 メニューの下端：ログイン中の利用者・使用中のデータベース・バージョン（Directory.Build.props の Version）。
+            // 後から追加したものほど下に並ぶ
+            if (Classes.LoginStartup.CurrentUser is { } user)
+                side.Controls.Add(NavFooter("利用者：" + (user.DisplayName.Length > 0 ? user.DisplayName : user.Account), $"{user.DisplayName}（{user.Account}）", Px(26)));
+            side.Controls.Add(Classes.DatabaseStartup.IsRemote
+                ? NavFooter("DB：サーバー", Classes.DatabaseStartup.Description, Px(26))
+                : NavFooter("DB：この PC", null, Px(26)));
+            side.Controls.Add(NavFooter("バージョン " + typeof(MainForm).Assembly.GetName().Version?.ToString(3), null, Px(34)));
             side.Controls.Add(BuildNavLogo(side.Width, Px(8), Px(8))); // 後から追加した Top が先に配置される
             Controls.Add(side);
             // ドッキング順：左メニュー（窓の上端から下端まで）→ 顶部栏（右側の幅）→ 内容（残り）
@@ -70,6 +78,20 @@ namespace RGBControls
             btnBack.Visible = false;
             btnLog.Visible = false;
         }
+
+        private Control NavFooter(string text, string? tip, int height)
+        {
+            var label = new System.Windows.Forms.Label
+            {
+                Dock = DockStyle.Bottom, Height = height, AutoSize = false, AutoEllipsis = true, UseMnemonic = false,
+                TextAlign = ContentAlignment.MiddleLeft, Padding = new Padding((int)Math.Round(DeviceDpi / 96f * 20), 0, 4, 0), Text = text,
+                Font = new Font(Classes.WorkbenchTheme.FontName, 9f), ForeColor = NavFore, BackColor = NavBack,
+            };
+            if (tip != null) (_navTip ??= new AntdUI.TooltipComponent()).SetTip(label, tip);
+            return label;
+        }
+
+        private AntdUI.TooltipComponent? _navTip;
 
         /// <summary>
         /// 左メニュー上端の会社ロゴ（Assets/CompanyLogo.png、背景は透明）。

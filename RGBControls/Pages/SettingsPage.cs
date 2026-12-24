@@ -254,13 +254,17 @@ namespace RGBControls.Pages
                 form?.Dispose();
                 form = new CsvSettings(null!) { Location = new Point(0, 0) };
                 // ダイアログ用の見出し（「CsvSettings」の区切り線）はカードの見出しと重なるので出さない
-                if (form.Controls["divider1"] is Control divider) divider.Visible = false;
-                host.Controls.Add(form);
-                card.Height = host.Top + form.Height + S(70);
+                host.Controls.Add(form); // 先に載せる（文字に合わせた拡大がここで済む）
+                if (form.Controls["divider1"] is Control divider)
+                {
+                    divider.Visible = false;
+                    form.Top = -divider.Height; // 区切り線の分の空きを詰める
+                }
+                card.Height = host.Top + form.Bottom + S(70);
             }
             Load();
 
-            var buttons = new FlowLayoutPanel { AutoSize = true, WrapContents = false, BackColor = Color.Transparent, Anchor = AnchorStyles.Left | AnchorStyles.Bottom };
+            var buttons = new FlowLayoutPanel { AutoSize = true, AutoSizeMode = AutoSizeMode.GrowAndShrink, WrapContents = false, BackColor = Color.Transparent, Anchor = AnchorStyles.Left | AnchorStyles.Bottom };
             buttons.Controls.Add(WorkbenchTheme.ActionButton("保存", AntdUI.TTypeMini.Primary, () =>
             {
                 try

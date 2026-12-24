@@ -39,23 +39,24 @@ namespace JwServices
                 if (before.Contains(e.Entry.Entity)) touched.Add(e.Entry.Entity);
             }
 
+            ReleasedInWrite.Clear();
             tracker.StateChanged += OnStateChanged;
             try
             {
-                await using var tx = await context.Database.BeginTransactionAsync();
+                using var tx = context.Database.BeginTransaction(); // 同期（BaseService の説明を参照）
                 context.BeginOperation(operation); // 2026年12月24日 操作履歴（SQL Server でログインしているときだけ）
                 try
                 {
                     var result = await work();
-                    await context.CompleteOperationAsync();
-                    await tx.CommitAsync();
+                    context.CompleteOperation();
+                    tx.Commit();
                     return result;
                 }
                 catch (Exception ex)
                 {
                     context.DiscardOperation();
                     AppLog.Error(ex, "DB書き込み失敗 {Operation}、ロールバックします", operation);
-                    try { await tx.RollbackAsync(); }
+                    try { tx.Rollback(); }
                     catch (Exception rbEx) { AppLog.Error(rbEx, "ロールバック失敗 {Operation}", operation); }
 
                     tracker.StateChanged -= OnStateChanged; // 恢复过程中的状态变化不再记录
@@ -68,6 +69,12 @@ namespace JwServices
                 tracker.StateChanged -= OnStateChanged;
             }
         }
+
+        /// <summary>
+        /// 2026年12月24日 サーバーで直接消したために追跡から外しただけのエンティティ（SQL Server の削除。値は変えていない）。
+        /// ロールバックしたら追跡に戻すだけでよい（1 件ずつ読み直すと、その数だけ通信する）。
+        /// </summary>
+        private protected readonly HashSet<object> ReleasedInWrite = new(ReferenceEqualityComparer.Instance);
 
         private void RestoreTracker(HashSet<object> before, HashSet<object> touched, string operation)
         {
@@ -104,11 +111,24 @@ namespace JwServices
                 list.Remove(item);
             }
 
+            // 2026年12月24日 サーバーにつながらないときは読み直せない（1 件ごとに接続の時間切れを待つことになる）→ 追跡から外し、次に開いたときに読む
+            bool offline = IsSqlServer && !context.Database.CanConnect();
+
             // 2) 原有实体：操作中被改动过（含已在事务内保存、随后被回滚的），或仍处于未保存状态 → 以数据库为准重新加载
             foreach (var entity in before)
             {
                 var entry = context.Entry(entity);
                 if (!touched.Contains(entity) && entry.State == EntityState.Unchanged) continue;
+                if (ReleasedInWrite.Contains(entity))
+                {
+                    entry.State = EntityState.Unchanged;
+                    continue;
+                }
+                if (offline)
+                {
+                    entry.State = EntityState.Detached;
+                    continue;
+                }
                 try
                 {
                     if (entry.State == EntityState.Detached)

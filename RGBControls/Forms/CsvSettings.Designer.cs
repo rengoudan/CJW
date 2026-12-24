@@ -47,7 +47,7 @@
             // 
             // label3
             // 
-            label3.Location = new Point(0, 177);
+            label3.Location = new Point(3, 162);
             label3.Name = "label3";
             label3.Size = new Size(167, 35);
             label3.TabIndex = 2;
@@ -55,15 +55,15 @@
             // 
             // label2
             // 
-            label2.Location = new Point(0, 115);
+            label2.Location = new Point(3, 104);
             label2.Name = "label2";
-            label2.Size = new Size(167, 33);
+            label2.Size = new Size(167, 35);
             label2.TabIndex = 1;
             label2.Text = "横ピッチ";
             // 
             // label1
             // 
-            label1.Location = new Point(3, 54);
+            label1.Location = new Point(3, 46);
             label1.Name = "label1";
             label1.Size = new Size(167, 35);
             label1.TabIndex = 0;
@@ -71,7 +71,7 @@
             // 
             // label4
             // 
-            label4.Location = new Point(0, 244);
+            label4.Location = new Point(3, 220);
             label4.Name = "label4";
             label4.Size = new Size(167, 35);
             label4.TabIndex = 3;
@@ -90,57 +90,55 @@
             // 
             input1.Location = new Point(173, 40);
             input1.Name = "input1";
-            input1.Size = new Size(241, 49);
+            input1.Size = new Size(241, 48);
             input1.TabIndex = 5;
             input1.Text = "1";
             // 
             // input2
             // 
-            input2.Location = new Point(173, 99);
+            input2.Location = new Point(173, 98);
             input2.Name = "input2";
-            input2.Size = new Size(241, 49);
+            input2.Size = new Size(241, 48);
             input2.TabIndex = 6;
             input2.Text = "0.0";
             // 
             // input3
             // 
-            input3.Location = new Point(173, 163);
+            input3.Location = new Point(173, 156);
             input3.Name = "input3";
-            input3.Size = new Size(241, 49);
+            input3.Size = new Size(241, 48);
             input3.TabIndex = 7;
             input3.Text = "1";
             // 
             // input4
             // 
-            input4.Location = new Point(173, 230);
+            input4.Location = new Point(173, 214);
             input4.Name = "input4";
-            input4.Size = new Size(241, 49);
+            input4.Size = new Size(241, 48);
             input4.TabIndex = 8;
             input4.Text = "0.0";
             // 
             // label5
             // 
-            label5.Location = new Point(3, 321);
+            label5.Location = new Point(3, 278);
             label5.Name = "label5";
-            label5.Size = new Size(112, 34);
+            label5.Size = new Size(167, 35);
             label5.TabIndex = 9;
-            label5.Text = "Y-調整する";
+            label5.Text = "Y 調整";
             // 
             // uiDoubleUpDown1
             // 
-            uiDoubleUpDown1.Font = new Font("宋体", 12F, FontStyle.Regular, GraphicsUnit.Point);
-            uiDoubleUpDown1.Location = new Point(184, 311);
-            uiDoubleUpDown1.Margin = new Padding(4, 5, 4, 5);
+            uiDoubleUpDown1.Location = new Point(173, 272);
             uiDoubleUpDown1.MinimumSize = new Size(100, 0);
             uiDoubleUpDown1.Name = "uiDoubleUpDown1";
-            uiDoubleUpDown1.Size = new Size(174, 44);
+            uiDoubleUpDown1.Size = new Size(241, 48);
             uiDoubleUpDown1.TabIndex = 10;
             uiDoubleUpDown1.Text = "uiDoubleUpDown1";
             uiDoubleUpDown1.ValueChanged += uiDoubleUpDown1_ValueChanged;
             // 
             // label6
             // 
-            label6.Location = new Point(3, 386);
+            label6.Location = new Point(3, 336);
             label6.Name = "label6";
             label6.Size = new Size(167, 35);
             label6.TabIndex = 11;
@@ -148,15 +146,15 @@
             // 
             // input5
             // 
-            input5.Location = new Point(173, 372);
+            input5.Location = new Point(173, 330);
             input5.Name = "input5";
-            input5.Size = new Size(241, 49);
+            input5.Size = new Size(241, 48);
             input5.TabIndex = 12;
             input5.Text = "0.0";
             //
             // label7
             //
-            label7.Location = new Point(3, 450);
+            label7.Location = new Point(3, 394);
             label7.Name = "label7";
             label7.Size = new Size(167, 35);
             label7.TabIndex = 13;
@@ -166,7 +164,7 @@
             //
             switchDecimal.CheckedText = "許可する";
             switchDecimal.UnCheckedText = "四捨五入";
-            switchDecimal.Location = new Point(184, 446);
+            switchDecimal.Location = new Point(177, 392);
             switchDecimal.Name = "switchDecimal";
             switchDecimal.Size = new Size(174, 40);
             switchDecimal.TabIndex = 14;
@@ -191,7 +189,7 @@
             Controls.Add(label4);
             Controls.Add(label1);
             Name = "CsvSettings";
-            Size = new Size(424, 542);
+            Size = new Size(424, 446);
             ResumeLayout(false);
         }
 

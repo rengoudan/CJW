@@ -451,7 +451,7 @@ namespace RGBControls.Forms
             await SpinRunner.RunAsync(this, async () =>
             {
                 await JwProjectMainService.LoadSubCollectionAsync(sub);
-                foreach (var bd in sub.JwBeamDatas) await JwProjectMainService.LoadBeamCollectionAsync(bd);
+                await JwProjectMainService.LoadBeamCollectionsAsync(sub);
                 JwFileConsts.JwScale = sub.Scale; // 階画面を開くときと同じ
                 canvas = sub.DataToCanvas();
             });
