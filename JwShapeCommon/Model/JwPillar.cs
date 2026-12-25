@@ -431,7 +431,9 @@ namespace JwShapeCommon
                 
 
             }
-            if (Blocks.Count > 3)
+            // 2026年12月26日 2 个块（正方形 + 长方形，缺另一个正方形）也不算柱：原来没有处理，
+            // BaseType 停留在默认值 SinglePillar，以没有中心点・四角的「単柱」混入柱列表，绘图和 CreateData 时空引用
+            if (Blocks.Count == 2 || Blocks.Count > 3)
             {
                 this.BaseType = PillarBaseType.None;
             }
