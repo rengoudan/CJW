@@ -58,6 +58,7 @@ namespace JwShapeCommon
             var marks = CrossingLinePairFinder.Find(_downPillarSens.Select(ToXian).ToList())
                 .Select(p => new JwDownPillarMark { Id = Guid.NewGuid().ToString(), CenterPoint = p.Intersection, Line1 = p.First, Line2 = p.Second })
                 .ToList();
+            marks = WithoutOffBeam(marks); // 2026年12月26日 凡例等
             DownPillarMarks = marks;
 
             foreach (var beam in Beams)

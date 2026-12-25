@@ -21,6 +21,7 @@ namespace JwShapeCommon
     ///   JwFileHandle.Rectangles.cs   由梁线找矩形（性能重写版）
     ///   JwFileHandle.Pillars.cs      柱的识别、柱与梁的归属（柱位置的 B 部材与孔）
     ///   JwFileHandle.Cutting.cs      切断位置的识别、切断梁的生成
+    ///   JwFileHandle.OffBeam.cs      图面范围外（凡例等，远离梁）的柱、切断、下階柱的排除
     ///   JwFileHandle.Tags.cs         柱符号文字与柱的匹配
     ///   JwFileHandle.Marks.cs        下階柱、追加穴（交叉线标记）
     ///   JwFileHandle.Lianjie.cs      连结的识别、连结孔间隔判定
@@ -162,6 +163,9 @@ namespace JwShapeCommon
                 Step("柱の識別", nameof(ParsePillarsByLines), ParsePillarsByLines, PillarSummary);
             else
                 Step("柱の識別", nameof(ParsePillarsByBlocks), ParsePillarsByBlocks, PillarSummary);
+
+            // 2026年12月26日 凡例など梁から離れた図形を除外（K 柱の型の判定・柱符号の対応付けより前に行う）
+            Step("図面範囲外の除外", nameof(ExcludeOffBeamShapes), ExcludeOffBeamShapes, OffBeamSummary);
 
             // 2026年12月1日 自動解析：K柱の間隔から Ktype（900/910）を判定。梁符号（Revision）・MarkBeam より前に行う
             Step("K柱タイプの判定", nameof(InferKPillarType), InferKPillarType, () => $"Ktype {(int)JwFileConsts.Ktype}");
