@@ -31,6 +31,11 @@
   </ItemGroup>
 
   <ItemGroup>
+    <!-- 2026年12月26日 梁図の外枠・標題欄の下図（BeamFrameDrawing） -->
+    <EmbeddedResource Include="Resources\BeamFrame.jww" LogicalName="JwShapeCommon.BeamFrame.jww" />
+  </ItemGroup>
+
+  <ItemGroup>
     <PackageReference Include="AutoMapper" Version="13.0.1" />
     <PackageReference Include="Flurl.Http" Version="3.2.4" />
     <PackageReference Include="NetTopologySuite" Version="2.6.0" />

@@ -381,16 +381,17 @@ namespace JwServices
         /// 保存解析结果
         /// </summary>
         /// <param name="fileHandle"></param>
+        /// <param name="progress">書き込みの進み具合（JwProjectMainService.Import.cs）。書き込むスレッドで呼ばれる</param>
         /// <returns></returns>
-        public async Task SaveNewParseResult(JwFileHandle fileHandle)
+        public async Task SaveNewParseResult(JwFileHandle fileHandle, IProgress<ImportProgress>? progress = null)
         {
             // 2026年11月22日 工事の階数を超える取り込みは不可（書き込みを始める前に確認する）
             // SQL Server では、ロックした後に SaveNewParseResultCore で確認する（同時に取り込む人がいても上限を超えない）
             if (!IsSqlServer) await EnsureCanImportAsync(fileHandle.ProjectPathModel.MainData.Id);
-            await WriteAsync(() => SaveNewParseResultCore(fileHandle));
+            await WriteAsync(() => SaveNewParseResultCore(fileHandle, new ImportReporter(fileHandle, progress)));
         }
 
-        private async Task SaveNewParseResultCore(JwFileHandle fileHandle)
+        private async Task SaveNewParseResultCore(JwFileHandle fileHandle, ImportReporter report)
         {
             if (IsSqlServer) LockForImport(fileHandle.ProjectPathModel.MainData.Id);
             // 2026年12月1日 解析では梁の型番を決めない：幅の区分ごとの大まかな型（H-200x100 / H-200x200）だけ記録し、
@@ -408,17 +409,18 @@ namespace JwServices
                     pl.BeamXHName = JwFileConsts.GenericBeamName(pl.WidthType);
                 }
                 // 1 行ずつ保存すると、行の数だけ通信する → まとめて送る（登録順は下の従来の処理と同じ）
-                context.InsertOrdered(fileHandle._beamdatas);
-                context.InsertOrdered(fileHandle._jwbvdatas);
-                context.InsertOrdered(fileHandle._holeDatas);
-                context.InsertOrdered(fileHandle._beampillarDatas);
-                context.InsertOrdered(fileHandle._linkPartDatas);
-                context.InsertOrdered(fileHandle._lianjieDatas);
-                context.InsertOrdered(fileHandle._downPillarDatas);
-                context.InsertOrdered(fileHandle._cuttingDatas);
-                context.InsertOrdered(fileHandle._addMarkDatas);
+                context.InsertOrdered(fileHandle._beamdatas, () => report.Row(ImportStep.Beams));
+                context.InsertOrdered(fileHandle._jwbvdatas, () => report.Row(ImportStep.Beams));
+                context.InsertOrdered(fileHandle._holeDatas, () => report.Row(ImportStep.Holes));
+                context.InsertOrdered(fileHandle._beampillarDatas, () => report.Row(ImportStep.Others));
+                context.InsertOrdered(fileHandle._linkPartDatas, () => report.Row(ImportStep.Others));
+                context.InsertOrdered(fileHandle._lianjieDatas, () => report.Row(ImportStep.Others));
+                context.InsertOrdered(fileHandle._downPillarDatas, () => report.Row(ImportStep.Others));
+                context.InsertOrdered(fileHandle._cuttingDatas, () => report.Row(ImportStep.Others));
+                context.InsertOrdered(fileHandle._addMarkDatas, () => report.Row(ImportStep.Others));
             }
-            else await SaveParsedRowsAsync(fileHandle);
+            else await SaveParsedRowsAsync(fileHandle, report);
+            report.Begin(ImportStep.Totals);
 
             var md =await GetByIdAsync<JwProjectMainData>(fileHandle.ProjectPathModel.MainData.Id);
             md.BCount += fileHandle._subData.BCount;
@@ -441,7 +443,7 @@ namespace JwServices
         }
 
         /// <summary>解析した行を 1 行ずつ保存する（SQLite）。</summary>
-        private async Task SaveParsedRowsAsync(JwFileHandle fileHandle)
+        private async Task SaveParsedRowsAsync(JwFileHandle fileHandle, ImportReporter report)
         {
             if (fileHandle._beamdatas.Count > 0)
             {
@@ -450,6 +452,7 @@ namespace JwServices
                     pl.BeamXHId = string.Empty;
                     pl.BeamXHName = JwFileConsts.GenericBeamName(pl.WidthType);
                     await AddAsync<JwBeamData>(pl);
+                    report.Row(ImportStep.Beams);
                 }
             }
             if (fileHandle._jwbvdatas.Count > 0)
@@ -457,6 +460,7 @@ namespace JwServices
                 foreach (var bv in fileHandle._jwbvdatas)
                 {
                     await AddAsync<JwBeamVerticalData>(bv);
+                    report.Row(ImportStep.Beams);
                 }
             }
             if (fileHandle._holeDatas.Count > 0)
@@ -464,6 +468,7 @@ namespace JwServices
                 foreach (var hd in fileHandle._holeDatas)
                 {
                     await AddAsync<JwHoleData>(hd);
+                    report.Row(ImportStep.Holes);
                 }
             }
             if (fileHandle._beampillarDatas.Count > 0)
@@ -471,6 +476,7 @@ namespace JwServices
                 foreach (var pd in fileHandle._beampillarDatas)
                 {
                     await AddAsync<JwPillarData>(pd);
+                    report.Row(ImportStep.Others);
                 }
             }
             if (fileHandle._linkPartDatas.Count > 0)
@@ -478,6 +484,7 @@ namespace JwServices
                 foreach (var lp in fileHandle._linkPartDatas)
                 {
                     await AddAsync<JwLinkPartData>(lp);
+                    report.Row(ImportStep.Others);
                 }
             }
             if (fileHandle._lianjieDatas.Count > 0)
@@ -485,6 +492,7 @@ namespace JwServices
                 foreach (var jlj in fileHandle._lianjieDatas)
                 {
                     await AddAsync<JwLianjieData>(jlj);
+                    report.Row(ImportStep.Others);
                 }
             }
             if(fileHandle._downPillarDatas.Count > 0)
@@ -492,6 +500,7 @@ namespace JwServices
                 foreach (var dp in fileHandle._downPillarDatas)
                 {
                     await AddAsync<JwDownPillarData>(dp);
+                    report.Row(ImportStep.Others);
                 }
             }
             if (fileHandle._cuttingDatas.Count > 0)
@@ -499,6 +508,7 @@ namespace JwServices
                 foreach (var d in fileHandle._cuttingDatas)
                 {
                     await AddAsync<JwCutting>(d);
+                    report.Row(ImportStep.Others);
                 }
             }
             if(fileHandle._addMarkDatas.Count > 0)
@@ -506,6 +516,7 @@ namespace JwServices
                 foreach (var m in fileHandle._addMarkDatas)
                 {
                     await AddAsync<JwAddedHoleMarkData>(m);
+                    report.Row(ImportStep.Others);
                 }
             }
         }

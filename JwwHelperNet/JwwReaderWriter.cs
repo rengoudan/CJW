@@ -175,11 +175,17 @@ namespace JwwHelper
             using (var fs = new FileStream(templatePath, FileMode.Open, FileAccess.Read, FileShare.Read))
             using (var bs = new BufferedStream(fs))
             {
-                JwwFile.ReadSignature(bs);
-                var header = new JwwHeader();
-                header.Read(new MfcReader(bs) { AnsiEncoding = AnsiEncoding });
-                Header = header;
+                InitHeader(bs);
             }
+        }
+
+        /// <summary>从流（例如内嵌资源里的 jww）初始化文件头。流的当前位置须在文件开头。</summary>
+        public void InitHeader(Stream template)
+        {
+            JwwFile.ReadSignature(template);
+            var header = new JwwHeader();
+            header.Read(new MfcReader(template) { AnsiEncoding = AnsiEncoding });
+            Header = header;
         }
 
         /// <summary>添加要写出的图形（保存的是副本，之后再改 <paramref name="data"/> 不影响已添加的内容）。</summary>

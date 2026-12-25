@@ -128,39 +128,36 @@ namespace RGBJWMain.Forms
                         {
                             Directory.CreateDirectory(foldPath);
                         }
-                        using var a = new JwwHelper.JwwWriter();
                         string wjm = string.Format("{0}.jww", _jwbeam.BeamCode);
-                        //JwwHelper.dllと同じフォルダに"template.jww"が必要です。
-                        //"template.jww"は適当なjwwファイルでそのファイルからjwwファイルのヘッダーをコピーします。
-                        //Headerをプログラムから設定してもいいのですが、項目が多いので大変です。
+                        // 2026年12月26日 A3 の外枠・標題欄を付けて出力する（図の中身は従来と同じ DrawToJwwwSingle。BeamFrameDrawing で拡大・配置）
                         try
                         {
-                            a.InitHeader(JwwTemplate.GetValidTemplatePath());
+                            BeamFrameDrawing.Write(_jwbeam, GetBeamFrameInfo(), Path.Combine(foldPath, wjm));
                         }
-                        catch (InvalidOperationException ex)
+                        catch (Exception ex)
                         {
-                            UiMsg.ShowError(ex.Message);
+                            JwLogging.AppLog.Error(ex, "梁 JWW の出力に失敗 {Beam}", _jwbeam.BeamCode);
+                            UiMsg.ShowError("JWW の出力に失敗しました。\n" + ex.Message);
                             return;
                         }
-                        //foreach (var s in _jwDrawShape.Datas)
-                        //{
-                        //    a.AddData(s);
-                        //}
-                        foreach (var s in lst)
-                        {
-                            a.AddData(s);
-                        }
-                        //foreach(var b in jwDraw.Biaozhu)
-                        //{
-                        //    a.AddData(b);
-                        //}
-                        a.Write(foldPath + "\\" + wjm);
                         var msgshow = string.Format("{0}は正常に保存されました", _jwbeam.BeamCode) + (wf != null ? "：" + foldPath : "");
                         UiMsg.ShowSuccess(msgshow);
                     }
                 }
             }
         }
+
+        /// <summary>
+        /// 標題欄の内容。保存済みの梁は DB から（製作数は工事全体の同じ梁符号）、解析直後で未保存の梁は図から分かる項目だけ（ほかは空欄）。
+        /// </summary>
+        private BeamFrameInfo GetBeamFrameInfo() =>
+            (IsNewBeam ? null : _jwProjectMainService.GetBeamFrameInfo(_jwbeam.Id, _jwbeam.BeamCode))
+            ?? new BeamFrameInfo
+            {
+                BeamCode = _jwbeam.BeamCode,
+                FloorName = GetFloorName(),
+                Module = _jwCanvas != null && (int)_jwCanvas.KPillarType > 0 ? (int)_jwCanvas.KPillarType : null,
+            };
 
         /// <summary>
         /// 确认工区

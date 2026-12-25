@@ -132,12 +132,12 @@ namespace JwData
         /// <summary>
         /// 行を渡した順に追加する（トランザクションの中で呼ぶ）。変更追跡には入れない。操作履歴には追加として数える。
         /// </summary>
-        public void InsertOrdered<T>(IReadOnlyCollection<T> rows) where T : class
+        public void InsertOrdered<T>(IReadOnlyCollection<T> rows, Action? onRow = null) where T : class
         {
             if (rows.Count == 0) return;
             using (var insert = new OrderedInserter<T>(this, AuditedTypes.Contains(typeof(T)) ? AuditUser.Current : null))
             {
-                foreach (var r in rows) insert.Add(r);
+                foreach (var r in rows) { insert.Add(r); onRow?.Invoke(); }
                 insert.Flush();
             }
             foreach (var r in rows) _operation?.Add(EntityState.Added, r, null);

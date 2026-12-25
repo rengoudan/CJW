@@ -222,14 +222,14 @@ namespace RGBControls.Pages
 
         private async void contextMenuStrip1_Opening(ContextMenuStripItem e)
         {
-            if (selectedsubData != null)
-            {
-                await JwProjectMainService.LoadSubCollectionAsync(selectedsubData);
-            }
             if (e.Text.Equals("要確認の梁を表示") && selectedsubData != null)
             {
                 await OpenFloorViewAsync(selectedsubData, needCheck: true); // 2026年11月22日
                 return;
+            }
+            if (selectedsubData != null)
+            {
+                await JwProjectMainService.LoadSubCollectionAsync(selectedsubData);
             }
             if (e.Text.Equals("梁JW出力"))
             {
