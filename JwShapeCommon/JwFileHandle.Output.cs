@@ -90,6 +90,10 @@ namespace JwShapeCommon
         /// </summary>
         public void CreateData()
         {
+            // 2026年12月26日 保存に失敗してもう一度「保存」したとき、前回の行が残っていると二重に登録しようとして必ず失敗する
+            _beamdatas.Clear(); _holeDatas.Clear(); _jwbvdatas.Clear(); _beampillarDatas.Clear(); _linkPartDatas.Clear();
+            _lianjieDatas.Clear(); _downPillarDatas.Clear(); _cuttingDatas.Clear(); _addMarkDatas.Clear();
+
             _subData = new JwProjectSubData
             {
                 JwProjectMainDataId = _projectMaindata!.Id,

@@ -164,6 +164,12 @@ namespace RGBJWMain.Forms
                 MessageBox.Show(this, "図面を解析中です。完了するまでお待ちください。", "解析中",
                     MessageBoxButtons.OK, MessageBoxIcon.Information);
             }
+            else if (_saving)
+            {
+                e.Cancel = true; // 2026年12月26日 バックグラウンドで保存中（FileParseForm.Save.cs）
+                MessageBox.Show(this, "解析結果を保存中です。完了するまでお待ちください。", "保存中",
+                    MessageBoxButtons.OK, MessageBoxIcon.Information);
+            }
             base.OnFormClosing(e); // Cancel を設定したうえで基底にも通知する（購読側から取消が見える）
         }
 
@@ -226,64 +232,6 @@ namespace RGBJWMain.Forms
                     NewJwBeamForm j = canvas != null ? new NewJwBeamForm(z, canvas, canvas.Beams) : new NewJwBeamForm(z);
                     j.ShowDialog();
                 }
-            }
-        }
-
-        private async void uiSymbolButton1_Click(object sender, EventArgs e)
-        {
-            if (_jwFileHandle != null)
-            {
-                // 2026年11月29日 自動解析：ツールバーの階名を反映（空・重複ならここで止めて直してもらう）
-                if (!await ApplyFloorNameAsync()) return;
-                this.ShowProcessForm(200);
-                try
-                {
-                    _jwFileHandle.CreateData();
-                    if (_jwFileHandle._subData != null)
-                    {
-                        string fn = _jwFileHandle._subData.FloorName;
-                        var sbd =await JwProjectMainService.FindSubData(t => t.FloorName == fn && t.JwProjectMainDataId == jwProjectPathModel.MainData.Id);
-                        if (sbd == null)
-                        {
-                            await SaveDataAsync();
-                            // 2026年12月19日 図面の控え（解析の問題を再現するため。JwData/SupportPackage.cs の DrawingArchive）
-                            SupportAgent.ArchiveDrawing(_jwFileHandle._subData.Id, jwProjectPathModel.Path);
-                            await SavePendingSettingsAsync(); // 2026年11月29日 使った解析設定を顧客設定として保存
-                        }
-                        else
-                        {
-                            UiMsg.ShowError("このフロアは識別されアップロードされました");
-                        }
-                    }
-                }
-                catch (FloorLimitException ex)
-                {
-                    // 2026年11月22日 工事の階数を超える取り込み（別の窓で先に保存された場合など）。何も保存されていない
-                    this.HideProcessForm();
-                    UiMsg.ShowWarning(ex.Message);
-                    return;
-                }
-                catch (Exception ex)
-                {
-                    // 2026年11月21日 保存失败时不关闭窗体（不返回 OK），提示后允许用户重试或关闭
-                    this.HideProcessForm();
-                    ErrorReporter.Report(ex, "解析結果の保存に失敗しました。");
-                    return;
-                }
-            }
-            DialogResult = DialogResult.OK;
-            this.HideProcessForm();
-        }
-
-        /// <summary>
-        /// 2026年11月21日 原来用 Invoke(async lambda) 触发保存且不等待，窗体可能在保存完成前就关闭并刷新列表，
-        /// 保存异常也无法被捕获。按钮事件本身就在 UI 线程，直接 await。
-        /// </summary>
-        private async Task SaveDataAsync()
-        {
-            if (_jwFileHandle?._subData != null)
-            {
-                await JwProjectMainService.SaveNewParseResult(_jwFileHandle);
             }
         }
 
