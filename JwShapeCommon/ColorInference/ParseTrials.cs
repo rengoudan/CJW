@@ -541,7 +541,8 @@ public sealed class ParseTrials
             var centers = p.BaseType == PillarBaseType.KPillar ? new[] { p.PointA, p.PointB } : new[] { p.PointA };
             return centers.All(c => c != null && h._tempBeams.Any(b => b.Contains(c)));
         });
-        return new TrialMetrics(h.Beams.Count(b => !b.IsParentBeam), pillars.Count, h.KPillarCount, onBeam,
+        // 図面範囲外として除外した柱も総数に含める（梁から外れた柱の割引＝採用する設定を変えない）
+        return new TrialMetrics(h.Beams.Count(b => !b.IsParentBeam), pillars.Count + h.ExcludedPillarCount, h.KPillarCount, onBeam,
                                 h.Directeds.Count, h.DownPillarMarkCount, h.LianjieSingles.Count);
     }
 
