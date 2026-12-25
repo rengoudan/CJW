@@ -35,6 +35,9 @@ Tools\JwRegressionCheck\bin\x64\Debug\net10.0-windows\JwRegressionCheck.exe ^
 
 形状完全相同的一组梁，其 A/B/C… 后缀按梁列表的顺序分配，而梁的顺序由并行的矩形识别决定，
 **原始代码（d42f1c0）也会每次运行不同**（已用本工具在原始代码上确认）。
+2026-12-26 起梁的顺序已固定（`JwFileHandle.SubRectangles.cs`），同一设定重复解析时后缀和 CSV 顺序不再变化；
+但与此前保存的数据、CSV 比较时，后缀和顺序仍可能不同。
+
 因此先做完全一致的比较，不一致时再去掉梁号末尾的英文字母比较：
 
 - `[一致]`：完全一致

@@ -19,6 +19,7 @@ namespace JwShapeCommon
     ///   JwFileHandle.Classify.cs     按颜色把图元分到各识别用途（含块定义内的图元）
     ///   JwFileHandle.Beams.cs        梁线 → 矩形 → 梁；梁与梁的接触（胜方/败方、G 孔、B/BG 部材）
     ///   JwFileHandle.Rectangles.cs   由梁线找矩形（性能重写版）
+    ///   JwFileHandle.SubRectangles.cs 去除与整根梁重叠的子矩形，固定矩形（梁）的顺序
     ///   JwFileHandle.Pillars.cs      柱的识别、柱与梁的归属（柱位置的 B 部材与孔）
     ///   JwFileHandle.Cutting.cs      切断位置的识别、切断梁的生成
     ///   JwFileHandle.Tags.cs         柱符号文字与柱的匹配

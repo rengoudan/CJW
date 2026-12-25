@@ -23,6 +23,8 @@ namespace JwShapeCommon
     ///         （相等的必要条件）筛选候选，避免与全部矩形比较。
     ///     注：原实现对退化矩形的去重结果本身随并行顺序而变化（同一图纸多次运行 434/435/437 个），
     ///     非退化矩形则每次一致；本实现对非退化矩形与原实现逐一相同。
+    ///   - 2026年12月26日 并行部分只收集候选，去重和生成按单线程时的发现顺序进行，
+    ///     退化矩形的结果也不再随运行变化。
     /// </summary>
     public partial class JwFileHandle
     {
@@ -60,9 +62,9 @@ namespace JwShapeCommon
 
             var sync = new object();
             bool excludeDegenerate = JwFileConsts.ExcludeDegenerateRectangles;
-            int excludedCount = 0;
-            var nonDegenerateKeys = new HashSet<string>(StringComparer.Ordinal);
-            var byVertex = new Dictionary<(double, double), List<List<JwXian>>>();
+            // 候选矩形：边集合键 → 顶点。同一矩形会从不同的边多次找到，保留单线程时最先找到的（起始线的序号、该线内的次序）
+            var solidCandidates = new Dictionary<string, ((int Line, int Seq) Order, List<JWPoint> Points)>(StringComparer.Ordinal);
+            var degenerateCandidates = new Dictionary<string, ((int Line, int Seq) Order, List<JWPoint> Points)>(StringComparer.Ordinal);
             // 2026年11月29日 矩形数の上限。梁の色なら矩形はおおよそ線数の 1/4（1 本の梁 = 4 本の線）だが、
             // 梁でない色（格子状の線など）では線どうしの組み合わせで矩形が爆発的に増え、後の「梁の識別」が
             // 終わらなくなる（2伏図.jww の lc1：線 119 本 → 矩形 15613 個）。上限を超えたらこの色では梁なしとする。
@@ -72,6 +74,7 @@ namespace JwShapeCommon
             Parallel.For(0, n, (i, state) =>
             {
                 var seg1 = segments[i];
+                int seq = 0;
                 foreach (var seg2 in adj[i])
                 {
                     if (Volatile.Read(ref overflow)) return;
@@ -84,55 +87,18 @@ namespace JwShapeCommon
                             if (XianEquals(seg4, seg1) || XianEquals(seg4, seg2) || XianEquals(seg4, seg3)) continue;
                             if (!IsRectangle(seg1, seg2, seg3, seg4, out var points)) continue;
 
-                            var s1 = new JwXian(points[0], points[1]);
-                            var s2 = new JwXian(points[1], points[2]);
-                            var s3 = new JwXian(points[2], points[3]);
-                            var s4 = new JwXian(points[3], points[0]);
-                            var rectangle = new List<JwXian> { s1, s2, s3, s4 };
-                            bool degenerate = HasRepeatedVertex(points);
-                            string? key = degenerate ? null : EdgeSetKey(points);
+                            var candidates = HasRepeatedVertex(points) ? degenerateCandidates : solidCandidates;
+                            string key = EdgeSetKey(points);
+                            var order = (Line: i, Seq: seq++);
 
                             lock (sync)
                             {
-                                bool exists = degenerate
-                                    ? CandidatesSharingVertex(byVertex, points).Any(r => AreRectanglesEqual(r, rectangle))
-                                    : nonDegenerateKeys.Contains(key!);
-                                if (exists) continue;
+                                if (!candidates.TryGetValue(key, out var found) || order.CompareTo(found.Order) < 0)
+                                    candidates[key] = (order, points);
 
-                                if (degenerate && excludeDegenerate)
-                                {
-                                    // 试验开关开启：仍参与去重（登记到顶点索引），但不生成 Mian
-                                    excludedCount++;
-                                    foreach (var v in points.Select(VertexKey).Distinct())
-                                    {
-                                        if (!byVertex.TryGetValue(v, out var exList)) byVertex[v] = exList = new List<List<JwXian>>();
-                                        exList.Add(rectangle);
-                                    }
-                                    continue;
-                                }
-
-                                // 以下与原实现相同
-                                JWMian m = new JWMian();
-                                var storlst = rectangle.OrderByDescending(t => t.Distance());
-                                var maxd = rectangle.OrderByDescending(t => t.Distance()).First();
-                                var mind = storlst.Last();
-                                m.Width = maxd.Distance();
-                                m.Length = m.Width;
-                                m.Height = mind.Distance();
-                                bool isbiancha = false;
-                                m.Jiaodu = maxd.Jiaodu(out isbiancha);
-                                m.IsJiaoduPiancha = isbiancha;
-                                m.Xians = new List<JwXian>(rectangle);
-                                m.Points = points;
-                                Mians.Add(m);
-
-                                if (!degenerate) nonDegenerateKeys.Add(key!);
-                                foreach (var v in points.Select(VertexKey).Distinct())
-                                {
-                                    if (!byVertex.TryGetValue(v, out var list)) byVertex[v] = list = new List<List<JwXian>>();
-                                    list.Add(rectangle);
-                                }
-                                if (Mians.Count > maxRects)
+                                // 退化矩形去重后会减少，这里只在候选远超上限时提前停止；准确的判断在收集之后
+                                if (solidCandidates.Count > maxRects
+                                    || (!excludeDegenerate && degenerateCandidates.Count > maxRects * 10))
                                 {
                                     Volatile.Write(ref overflow, true);
                                     state.Stop();
@@ -144,11 +110,33 @@ namespace JwShapeCommon
                 }
             });
 
+            int excludedCount = 0;
+            if (!overflow)
+            {
+                Mians.AddRange(InFoundOrder(solidCandidates).Select(p => CreateMian(p, EdgesOf(p))));
+
+                var byVertex = new Dictionary<(double, double), List<List<JwXian>>>();
+                foreach (var points in InFoundOrder(degenerateCandidates))
+                {
+                    var rectangle = EdgesOf(points);
+                    if (CandidatesSharingVertex(byVertex, points).Any(r => AreRectanglesEqual(r, rectangle))) continue;
+                    foreach (var v in points.Select(VertexKey).Distinct())
+                    {
+                        if (!byVertex.TryGetValue(v, out var list)) byVertex[v] = list = new List<List<JwXian>>();
+                        list.Add(rectangle);
+                    }
+                    // 试验开关开启：仍参与去重，但不生成 Mian
+                    if (excludeDegenerate) excludedCount++;
+                    else Mians.Add(CreateMian(points, rectangle));
+                }
+                overflow = Mians.Count > maxRects;
+            }
+
             if (overflow)
             {
                 int color = JwFileConsts.BeamParseColor?.ColorNumber ?? -1;
                 JwLogging.AppLog.Warn("梁の候補矩形が多すぎるため梁なしとする color={Color} 線 {Lines}本 矩形 {Rects}個超（上限 {Max}） file={File}",
-                    color, n, Mians.Count, maxRects, LogFileName);
+                    color, n, solidCandidates.Count + degenerateCandidates.Count, maxRects, LogFileName);
                 SendMsg($"{color}番の色では梁の候補の矩形が {maxRects} 個を超えました（線 {n} 本）。梁の色ではない可能性が高いため、この色では梁を識別しません。");
                 BeamRectangleOverflow = true;
                 Mians = new List<JWMian>();
@@ -160,6 +148,35 @@ namespace JwShapeCommon
                 JwLogging.AppLog.Info("退化矩形を除外 {Count}件 (残り {Mians}件) file={File}", excludedCount, Mians.Count, LogFileName);
                 if (excludedCount > 0) SendMsg($"面積0の候選矩形を {excludedCount} 件除外しました（設定：退化矩形を除外）");
             }
+
+            NormalizeRectangles(); // 2026年12月26日 去除子矩形、固定顺序（JwFileHandle.SubRectangles.cs）
+        }
+
+        private static IEnumerable<List<JWPoint>> InFoundOrder(Dictionary<string, ((int Line, int Seq) Order, List<JWPoint> Points)> candidates) =>
+            candidates.Values.OrderBy(c => c.Order).Select(c => c.Points);
+
+        private static List<JwXian> EdgesOf(List<JWPoint> points) => new List<JwXian>
+        {
+            new JwXian(points[0], points[1]),
+            new JwXian(points[1], points[2]),
+            new JwXian(points[2], points[3]),
+            new JwXian(points[3], points[0])
+        };
+
+        /// <summary>矩形 → JWMian（算法与原实现相同）</summary>
+        private static JWMian CreateMian(List<JWPoint> points, List<JwXian> rectangle)
+        {
+            var m = new JWMian();
+            var sorted = rectangle.OrderByDescending(t => t.Distance()).ToList();
+            var longest = sorted.First();
+            m.Width = longest.Distance();
+            m.Length = m.Width;
+            m.Height = sorted.Last().Distance();
+            m.Jiaodu = longest.Jiaodu(out bool isbiancha);
+            m.IsJiaoduPiancha = isbiancha;
+            m.Xians = rectangle;
+            m.Points = points;
+            return m;
         }
 
         /// <summary>
@@ -195,16 +212,18 @@ namespace JwShapeCommon
         /// </summary>
         private static string EdgeSetKey(List<JWPoint> pts)
         {
-            string P(JWPoint p) => BitConverter.DoubleToInt64Bits(p.X).ToString("X16") + BitConverter.DoubleToInt64Bits(p.Y).ToString("X16");
             var edges = new string[4];
             for (int i = 0; i < 4; i++)
             {
-                string a = P(pts[i]), b = P(pts[(i + 1) % 4]);
+                string a = PointKey(pts[i]), b = PointKey(pts[(i + 1) % 4]);
                 edges[i] = string.CompareOrdinal(a, b) <= 0 ? a + b : b + a;
             }
             Array.Sort(edges, StringComparer.Ordinal);
             return string.Concat(edges);
         }
+
+        private static string PointKey(JWPoint p) =>
+            BitConverter.DoubleToInt64Bits(p.X).ToString("X16") + BitConverter.DoubleToInt64Bits(p.Y).ToString("X16");
 
         /// <summary>顶点索引键：±0 归一，作为候选筛选（超集即可，最终由 AreRectanglesEqual 精确判定）。</summary>
         private static (double, double) VertexKey(JWPoint p) => (p.X + 0.0, p.Y + 0.0);
