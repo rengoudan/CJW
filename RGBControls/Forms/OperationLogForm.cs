@@ -56,6 +56,10 @@ namespace RGBControls.Forms
             return line.Length <= 40 ? line : line[..39] + "…";
         }
 
+        /// <summary>最初の読み込みの終わり（失敗しても完了になる）。待ち表示（DrillWaitCard）を消す合図。</summary>
+        internal Task DataLoaded => _dataLoaded.Task;
+        private readonly TaskCompletionSource _dataLoaded = new();
+
         protected override async void OnLoad(EventArgs e)
         {
             base.OnLoad(e);
@@ -72,6 +76,7 @@ namespace RGBControls.Forms
                 JwLogging.AppLog.Error(ex, "Operation log load failed");
                 if (!IsDisposed) _summary.Text = "読み込めませんでした：" + ex.Message;
             }
+            finally { _dataLoaded.TrySetResult(); }
         }
 
         protected override bool ProcessCmdKey(ref Message msg, Keys keyData)

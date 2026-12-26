@@ -91,7 +91,9 @@ namespace RGBControls.Pages
         private void ShowOperationLog()
         {
             if (_selectedMainData == null) return;
+            using var card = RGBControls.Controls.DrillWaitCard.Show(this, "操作履歴を開いています…", "履歴を読み込み中");
             using var f = new OperationLogForm(_selectedMainData);
+            card.CloseWhenReady(f, f.DataLoaded);
             f.ShowDialog(FindForm());
         }
     }

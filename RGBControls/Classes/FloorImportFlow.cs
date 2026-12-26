@@ -90,6 +90,7 @@ namespace RGBControls.Classes
                     return Result.Failed;
                 }
 
+                using var card = RGBControls.Controls.DrillWaitCard.Show(owner as Control, "図面を開いています…", Path.GetFileName(path)); // 解析画面が出るまで（解析中はその画面の進捗カード）
                 // 2026年12月1日 材料（梁の型番）は取り込みでは選ばない（予算作成時に梁の幅ごとに選ぶ）
                 var qita = ServiceFactory.GetInstance().CreateJwqitaService();
                 JwCustDesignConstData? saved = null;
@@ -101,6 +102,7 @@ namespace RGBControls.Classes
                 model.DodaiBeamCodes = await ServiceFactory.GetInstance().CreateJwProjectMainService().GetDodaiBeamCodesAsync(main.Id);
                 using var parseForm = new FileParseForm(model) { AutoImport = new FileParseForm.AutoImportOptions(saved) };
                 if (!string.IsNullOrEmpty(progressLabel)) parseForm.Text += progressLabel;
+                card.CloseWhenReady(parseForm);
                 return parseForm.ShowDialog(owner) == DialogResult.OK ? Result.Saved : Result.Cancelled;
             }
             catch (Exception ex)

@@ -229,7 +229,9 @@ namespace RGBJWMain.Forms
                     //jsForm.ShowDialog();
                     // 2026年11月22日 同じ階の梁を「前へ／次へ」で切り替えられるよう、図と梁の一覧も渡す
                     var canvas = jwCanvasControl1.CanvasDraw?.jwCanvas;
+                    using var card = RGBControls.Controls.DrillWaitCard.Show(this, $"梁 {z.BeamCode} を開いています…", "梁図を準備中");
                     NewJwBeamForm j = canvas != null ? new NewJwBeamForm(z, canvas, canvas.Beams) : new NewJwBeamForm(z);
+                    card.CloseWhenReady(j);
                     j.ShowDialog();
                 }
             }

@@ -61,6 +61,7 @@ namespace RGBJWMain.Forms
                 path = ofd.FileName;
             }
 
+            using var card = RGBControls.Controls.DrillWaitCard.Show(this, "色の自動推定", "図面を読み込み中");
             var button = _autoInferButton!;
             button.Enabled = false;
             UseWaitCursor = true;
@@ -72,6 +73,7 @@ namespace RGBJWMain.Forms
             }
             catch (Exception ex)
             {
+                card.Dispose(); // エラー画面に重ねない
                 JwLogging.AppLog.Warn(ex, "色の自動推定に失敗 {Path}", path);
                 RGBControls.Errors.ErrorReporter.Report(ex, "図面を読み込めませんでした。");
                 return;
@@ -92,6 +94,7 @@ namespace RGBJWMain.Forms
                 x.MethodBox?.SelectedItem is PillarDrawingMethod m ? m : null)).ToList();
 
             using var dlg = new ColorInferenceForm(result, stats, Path.GetFileName(path), items);
+            card.CloseWhenReady(dlg);
             if (dlg.ShowDialog(this) != DialogResult.OK || dlg.Changes.Count == 0) return;
 
             int applied = ApplyColorChanges(dlg.Changes, "色の自動推定");

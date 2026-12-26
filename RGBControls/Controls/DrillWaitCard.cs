@@ -8,6 +8,8 @@ namespace RGBControls.Controls
     /// → カードだけ別のスレッド（専用のメッセージループ）で動かす。
     /// 互いの部品には触らず、文字と終了の合図だけを共有する（UI スレッドを待たせない・待たない）。
     /// 使い方：using var card = DrillWaitCard.Show(...); card.Step = "..."; Dispose で消える。
+    /// 開く画面があるときは card.CloseWhenReady(form) → その画面が表示され、最初の描画（と読み込み）が終わると消える。
+    /// using も付けておくと、画面を作る途中で失敗しても残らない（二重の Dispose は問題ない）。
     /// </summary>
     internal sealed class DrillWaitCard : IDisposable
     {
@@ -23,10 +25,11 @@ namespace RGBControls.Controls
         private DrillWaitCard(string step) => _step = step;
 
         /// <summary>owner の中央に出す（UI スレッドで呼ぶ）。</summary>
-        public static DrillWaitCard Show(Control owner, string title, string step)
+        public static DrillWaitCard Show(Control? owner, string title, string step)
         {
             var card = new DrillWaitCard(step);
-            var top = owner.TopLevelControl ?? owner;
+            var top = owner?.TopLevelControl ?? owner ?? Form.ActiveForm ?? Application.OpenForms.Cast<Form>().LastOrDefault();
+            if (top == null) return card; // 出す場所が無い（表示だけなので何もしない）
             // 最小化中などは画面の中央
             var area = top is Form { WindowState: not FormWindowState.Minimized, Visible: true } ? top.Bounds : Screen.FromControl(top).WorkingArea;
             int dpi = top.DeviceDpi;
@@ -50,6 +53,46 @@ namespace RGBControls.Controls
         }
 
         public void Dispose() => _closed.Set();
+
+        /// <summary>
+        /// 2026年12月27日 form が表示され、最初の描画が終わるまで出し続ける（ShowDialog／Show の前に呼ぶ）。
+        /// 表示した後に読み込む画面は loaded も待つ（失敗したときも完了にすること：エラー画面に重ならないように）。
+        /// </summary>
+        public void CloseWhenReady(Form form, Task? loaded = null)
+        {
+            form.FormClosed += (_, _) => Dispose();
+            // Shown は使わない：画面の Load で例外が出ると発生せず、待ち表示が残る。
+            // 窓ができたときに予約しておけば、Load・表示の後のメッセージ処理で動く
+            bool started = false;
+            void Start()
+            {
+                if (started) return;
+                started = true;
+                form.BeginInvoke(new Action(CloseAfterPaint));
+            }
+            if (form.IsHandleCreated) Start();
+            else form.HandleCreated += (_, _) => Start();
+
+            async void CloseAfterPaint()
+            {
+                try
+                {
+                    if (loaded != null) await loaded;
+                    await FirstPaintAsync();
+                }
+                finally { Dispose(); }
+            }
+        }
+
+        /// <summary>たまっている処理（最初の描画・待っている間のクリックを含む）がすべて終わるまで待つ。</summary>
+        public static async Task FirstPaintAsync()
+        {
+            var idle = new TaskCompletionSource();
+            void OnIdle(object? s, EventArgs e) => idle.TrySetResult();
+            Application.Idle += OnIdle;
+            try { await Task.WhenAny(idle.Task, Task.Delay(5000)); } // 描画が続いて暇にならなくても、待ち表示は必ず消す
+            finally { Application.Idle -= OnIdle; }
+        }
 
         private sealed class CardForm : Form
         {

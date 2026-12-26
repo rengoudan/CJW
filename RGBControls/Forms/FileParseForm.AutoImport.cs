@@ -289,8 +289,10 @@ namespace RGBJWMain.Forms
         {
             if (_trials == null || _parsing) return;
             TrialResult? pick;
+            using (var card = RGBControls.Controls.DrillWaitCard.Show(this, "試行結果を開いています…", "図を準備中"))
             using (var form = new RGBControls.Forms.ParseTrialsForm(_trials, Path.GetFileName(_path)))
             {
+                card.CloseWhenReady(form);
                 if (form.ShowDialog(this) != DialogResult.OK || form.Selected == null) return;
                 pick = form.Selected;
             }

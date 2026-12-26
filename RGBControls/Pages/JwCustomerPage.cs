@@ -663,7 +663,9 @@ namespace RGBJWMain.Pages
         private Task OpenSettingsAsync(CustomerRow row)
         {
             // 解析設定の画面（既存）。閉じた後に RunAsync が一覧を読み直し、「解析設定」の表示を更新する
+            using var card = RGBControls.Controls.DrillWaitCard.Show(this, "解析設定を開いています…", "設定を読み込み中");
             var setting = new CustomerDesignSetting(row.Data);
+            card.CloseWhenReady(setting);
             setting.ShowDialog();
             return Task.CompletedTask;
         }

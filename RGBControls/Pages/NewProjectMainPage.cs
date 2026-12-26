@@ -387,15 +387,16 @@ namespace RGBControls.Pages
             {
                 if( _selectedMainData != null)
                 {
-                    ShowAllBeams showAll=new ShowAllBeams(_selectedMainData);
-                    showAll.ShowDialog();
+                    ShowBeamStats(_selectedMainData);
                 }
             }
             if (e.Text.Equals("3D 表示（建物全体）")) // 2026年11月27日
             {
                 if (_selectedMainData != null && LicenseGate.Require(JwLicense.Features.View3D)) // 2026年12月8日 ライセンス
                 {
+                    using var card = RGBControls.Controls.DrillWaitCard.Show(this, "3D 表示を開いています…", "全階のデータを読み込み中");
                     using var f = new Building3DForm(_selectedMainData);
+                    card.CloseWhenReady(f, f.DataLoaded);
                     f.ShowDialog(this);
                 }
             }

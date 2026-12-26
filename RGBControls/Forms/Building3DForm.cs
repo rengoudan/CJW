@@ -181,13 +181,20 @@ namespace RGBControls.Forms
             catch (Exception ex) { JwLogging.AppLog.Warn(ex, "建物 3D の設定を保存できません"); }
         }
 
+        /// <summary>最初の読み込みの終わり（失敗しても完了になる）。待ち表示（DrillWaitCard）を消す合図。</summary>
+        internal Task DataLoaded => _dataLoaded.Task;
+        private readonly TaskCompletionSource _dataLoaded = new();
+
         private async Task LoadAsync()
         {
+            // 読み込み中は操作できないようにする（待ち表示は開く側の DrillWaitCard）
+            var disabled = Controls.Cast<Control>().ToList();
             try
             {
+                foreach (var c in disabled) c.Enabled = false;
                 var service = ServiceFactory.GetInstance().CreateJwProjectMainService();
-                List<(JwProjectSubData Sub, BuildingFloor Floor)> loaded = new();
-                await SpinRunner.RunAsync(this, async () => { loaded = await Building3DMapper.LoadAsync(service, _main); });
+                var loaded = await Building3DMapper.LoadAsync(service, _main);
+                if (IsDisposed) return;
                 _floors = ApplySavedOrder(loaded.Select(x => x.Floor).ToList());
                 if (_floors.Count == 0)
                 {
@@ -202,11 +209,14 @@ namespace RGBControls.Forms
             }
             catch (Exception ex)
             {
+                _dataLoaded.TrySetResult(); // エラー画面に待ち表示を重ねない
                 RGBControls.Errors.ErrorReporter.Report(ex, "建物の 3D 表示を準備できませんでした。");
             }
             finally
             {
                 _loading = false;
+                if (!IsDisposed) foreach (var c in disabled) c.Enabled = true;
+                _dataLoaded.TrySetResult();
             }
         }
 

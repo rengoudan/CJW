@@ -80,6 +80,7 @@ namespace RGBJWMain.Forms
                 path = ofd.FileName;
             }
 
+            using var card = RGBControls.Controls.DrillWaitCard.Show(this, "色分布を開いています…", "図面を読み込み中");
             var button = _colorPreviewButton!;
             button.Enabled = false;
             UseWaitCursor = true;
@@ -90,6 +91,7 @@ namespace RGBJWMain.Forms
             }
             catch (Exception ex)
             {
+                card.Dispose(); // エラー画面に重ねない
                 JwLogging.AppLog.Warn(ex, "色分布の読み込みに失敗 {Path}", path);
                 RGBControls.Errors.ErrorReporter.Report(ex, "図面を読み込めませんでした。");
                 return;
@@ -102,6 +104,7 @@ namespace RGBJWMain.Forms
             if (IsDisposed) return;
 
             using var dlg = new ColorPreviewForm(stats, Path.GetFileName(path), CurrentColorAssignments());
+            card.CloseWhenReady(dlg);
             if (dlg.ShowDialog(this) != DialogResult.OK || dlg.Changes.Count == 0) return;
 
             int n = ApplyColorAssignments(dlg.Changes);

@@ -31,7 +31,7 @@ namespace RGBControls.Pages
                 var view = new Sub(sub) { StartWithNeedCheck = needCheck };
                 var form = new ShowSubForm(sub, view) { WindowState = FormWindowState.Maximized };
                 form.Show();
-                await FirstPaintAsync(); // 図が出るまで待ち表示を残す
+                await DrillWaitCard.FirstPaintAsync(); // 図が出るまで待ち表示を残す
             }
             finally
             {
@@ -40,16 +40,6 @@ namespace RGBControls.Pages
         }
 
         private bool _openingFloor;
-
-        /// <summary>たまっている処理（最初の描画・待っている間のクリックを含む）がすべて終わるまで待つ。</summary>
-        private static async Task FirstPaintAsync()
-        {
-            var idle = new TaskCompletionSource();
-            void OnIdle(object? s, EventArgs e) => idle.TrySetResult();
-            Application.Idle += OnIdle;
-            try { await Task.WhenAny(idle.Task, Task.Delay(5000)); } // 描画が続いて暇にならなくても、待ち表示は必ず消す
-            finally { Application.Idle -= OnIdle; }
-        }
 
         /// <summary>状態列の「要確認」をクリック → その階の要確認の梁を表示。</summary>
         private async Task<bool> TryOpenNeedCheckFromStatusCellAsync(TableClickEventArgs e)

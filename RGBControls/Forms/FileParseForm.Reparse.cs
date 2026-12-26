@@ -45,8 +45,10 @@ namespace RGBJWMain.Forms
         {
             if (_parsing || jwProjectPathModel == null) return;
             // 2026年11月29日 自動解析のときは、今回使った設定を初期値にし、顧客設定は解析結果の保存時に保存する
+            using (var card = RGBControls.Controls.DrillWaitCard.Show(this, "解析設定を開いています…", "設定を読み込み中"))
             using (var dlg = AutoImport != null ? CreateAutoReparseDialog() : new CustomerDesignSetting(jwProjectPathModel))
             {
+                card.CloseWhenReady(dlg);
                 if (dlg.ShowDialog(this) != DialogResult.OK) return;
                 if (AutoImport != null) AfterAutoReparseDialog(dlg);
             }

@@ -745,11 +745,21 @@ namespace RGBJWMain.Controls
                                 SelectedBeam.AbsolutePD = SelectedBeam.BottomLeft.Y;
                             }
                             // 2026年11月22日 同じ階の梁を「前へ／次へ」で切り替えられるよう、梁の一覧も渡す
-                            NewJwBeamForm jsForm = new NewJwBeamForm(SelectedBeam, _canvasDraw.jwCanvas, _canvasDraw.jwCanvas.Beams);
-                            //JwSingleBeamForm jwSingleBeamDraw = new JwSingleBeamForm(SelectedBeam);
-                            //jwSingleBeamDraw.Show();
-                            jsForm.IsNewBeam = IsNewCanvas;
-                            jsForm.Show();
+                            var card = RGBControls.Controls.DrillWaitCard.Show(this, $"梁 {SelectedBeam.BeamCode} を開いています…", "梁図を準備中");
+                            try
+                            {
+                                NewJwBeamForm jsForm = new NewJwBeamForm(SelectedBeam, _canvasDraw.jwCanvas, _canvasDraw.jwCanvas.Beams);
+                                //JwSingleBeamForm jwSingleBeamDraw = new JwSingleBeamForm(SelectedBeam);
+                                //jwSingleBeamDraw.Show();
+                                jsForm.IsNewBeam = IsNewCanvas;
+                                card.CloseWhenReady(jsForm);
+                                jsForm.Show();
+                            }
+                            catch
+                            {
+                                card.Dispose(); // 開けなかったときに残さない（開けたら画面の表示後に消える）
+                                throw;
+                            }
                         }
                         else
                         {

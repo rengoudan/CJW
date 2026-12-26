@@ -97,7 +97,15 @@ namespace RGBControls.Pages
         {
             var main = await FindMainAsync(mainId);
             if (main == null) return;
+            ShowBeamStats(main);
+        }
+
+        /// <summary>梁統計を開く（ホーム・右クリックメニュー共用）。</summary>
+        private void ShowBeamStats(JwProjectMainData main)
+        {
+            using var card = RGBControls.Controls.DrillWaitCard.Show(this, "梁統計を開いています…", "全階の梁を集計中");
             using var f = new ShowAllBeams(main);
+            card.CloseWhenReady(f, f.DataLoaded);
             f.ShowDialog();
         }
 

@@ -293,6 +293,10 @@ namespace RGBControls.Forms
             table1.Columns = cols;
         }
 
+        /// <summary>最初の読み込みの終わり（失敗しても完了になる）。待ち表示（DrillWaitCard）を消す合図。</summary>
+        internal Task DataLoaded => _dataLoaded.Task;
+        private readonly TaskCompletionSource _dataLoaded = new();
+
         private async void ShowAllBeams_Load(object sender, EventArgs e)
         {
             try
@@ -301,8 +305,10 @@ namespace RGBControls.Forms
             }
             catch (Exception ex)
             {
+                _dataLoaded.TrySetResult(); // エラー画面に待ち表示を重ねない
                 RGBControls.Errors.ErrorReporter.Report(ex, "梁統計を集計できませんでした。");
             }
+            finally { _dataLoaded.TrySetResult(); }
         }
 
         /// <summary>集計し直して表示する（keepCode の梁番号を選び直す）。</summary>
@@ -443,29 +449,46 @@ namespace RGBControls.Forms
             }
         }
 
+        private bool _openingBeam;
+
         /// <summary>ダブルクリック：その階の図データを作り、梁画面（前へ／次へ・工区・29/35 も使える）を開く。閉じたら再集計。</summary>
         private async Task OpenBeamDetailAsync(MemberRow m)
         {
             if (!_subs.TryGetValue(m.Beam.JwProjectSubDataId, out var sub)) return;
+            if (_openingBeam) return; // 読み込み中のダブルクリックで二重に開かない
+            _openingBeam = true;
+            using var card = RGBControls.Controls.DrillWaitCard.Show(this, $"梁 {m.BeamCode} を開いています…", "図面データを読み込み中");
             JwCanvas? canvas = null;
-            await SpinRunner.RunAsync(this, async () =>
+            // 読み込み中は操作できないようにする（共有の DbContext を同時に使わない）
+            var disabled = Controls.Cast<Control>().Where(c => c.Enabled).ToList();
+            try
             {
+                foreach (var c in disabled) c.Enabled = false;
                 await JwProjectMainService.LoadSubCollectionAsync(sub);
                 await JwProjectMainService.LoadBeamCollectionsAsync(sub);
                 JwFileConsts.JwScale = sub.Scale; // 階画面を開くときと同じ
                 canvas = sub.DataToCanvas();
-            });
+            }
+            finally
+            {
+                foreach (var c in disabled) c.Enabled = true;
+                _openingBeam = false;
+            }
+            if (IsDisposed) return;
             var beam = canvas?.Beams.FirstOrDefault(b => b.Id == m.Beam.Id);
             if (canvas == null || beam == null)
             {
+                card.Dispose();
                 UiMsg.ShowWarning("この梁の図データを作成できませんでした。");
                 return;
             }
             // 図で梁をクリックしたときと同じく、描画の基準位置を設定する
             if (beam.DirectionType == BeamDirectionType.Horizontal) beam.AbsolutePD = beam.TopLeft.X;
             if (beam.DirectionType == BeamDirectionType.Vertical) beam.AbsolutePD = beam.BottomLeft.Y;
+            card.Step = "梁図を準備中";
             using (var f = new NewJwBeamForm(beam, canvas, canvas.Beams))
             {
+                card.CloseWhenReady(f);
                 f.ShowDialog(this);
             }
             await ReloadAsync(m.Beam.BeamCode); // 工区・CSV 出力・29/35 の変更を反映
