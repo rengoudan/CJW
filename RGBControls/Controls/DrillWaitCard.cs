@@ -100,10 +100,28 @@ namespace RGBControls.Controls
                     return;
                 }
                 // 開く画面の上に出すため最前面にしているので、ほかのアプリに切り替えている間は隠す
-                double opacity = IsOurAppActive() ? 1 : 0;
-                if (Opacity != opacity) Opacity = opacity;
+                SetVisibleAlpha(IsOurAppActive());
                 if (_step.Text != _card._step) _step.Text = _card._step;
                 _drill.Step();
+            }
+
+            /// <summary>
+            /// WS_EX_LAYERED の窓は SetLayeredWindowAttributes を呼ぶまで画面に出ない（窓はあっても見えない）。
+            /// Form.Opacity は 1 のとき何も設定しないので使わず、直接設定する。
+            /// </summary>
+            private void SetVisibleAlpha(bool visible)
+            {
+                if (_shown == visible) return;
+                if (SetLayeredWindowAttributes(Handle, 0, visible ? (byte)255 : (byte)0, 2 /* LWA_ALPHA */)) _shown = visible;
+            }
+
+            private bool? _shown;
+
+            protected override void OnHandleCreated(EventArgs e)
+            {
+                base.OnHandleCreated(e);
+                _shown = null;
+                SetVisibleAlpha(IsOurAppActive());
             }
 
             protected override void OnPaint(PaintEventArgs e)
@@ -141,6 +159,7 @@ namespace RGBControls.Controls
                 return pid == (uint)Environment.ProcessId;
             }
 
+            [DllImport("user32.dll")] private static extern bool SetLayeredWindowAttributes(IntPtr hWnd, uint colorKey, byte alpha, uint flags);
             [DllImport("user32.dll")] private static extern IntPtr GetForegroundWindow();
             [DllImport("user32.dll")] private static extern uint GetWindowThreadProcessId(IntPtr hWnd, out uint processId);
         }
